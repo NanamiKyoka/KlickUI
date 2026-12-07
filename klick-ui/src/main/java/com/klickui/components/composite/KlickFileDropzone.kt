@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.klickui.R
 import com.klickui.components.KlickIconBadge
 import com.klickui.components.KlickIconButton
+import com.klickui.components.KlickStatusBadge
 import com.klickui.components.KlickSurface
 import com.klickui.components.KlickText
 import com.klickui.components.KlickTextStyle
@@ -137,7 +138,6 @@ fun KlickFileDropzone(
                 }
             }
         } else {
-            val tagColor = selectedAccent.resolve(colors)
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = KlickTheme.shapes.medium,
@@ -166,21 +166,10 @@ fun KlickFileDropzone(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
                         ) {
-                            KlickSurface(
-                                shape = KlickTheme.shapes.small,
-                                backgroundColor = tagColor,
-                                contentColor = colors.contentColorFor(tagColor),
-                                borderColor = colors.outlineAccent,
-                                shadowEnabled = false,
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                            ) {
-                                KlickText(
-                                    text = file.typeTag,
-                                    style = KlickTextStyle.LabelSmall,
-                                    color = colors.contentColorFor(tagColor),
-                                    maxLines = 1,
-                                )
-                            }
+                            KlickStatusBadge(
+                                text = file.typeTag,
+                                accent = selectedAccent,
+                            )
                             KlickText(
                                 text = file.sizeLabel,
                                 style = KlickTextStyle.LabelSmall,

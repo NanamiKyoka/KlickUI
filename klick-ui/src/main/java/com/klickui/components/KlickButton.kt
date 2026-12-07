@@ -41,6 +41,7 @@ fun KlickButton(
     variant: KlickButtonVariant = KlickButtonVariant.Primary,
     accent: KlickAccent = KlickAccent.Yellow,
     enabled: Boolean = true,
+    loading: Boolean = false,
     leadingIcon: ImageVector? = null,
     trailingIcon: ImageVector? = null,
     shape: Shape = KlickTheme.shapes.medium,
@@ -50,6 +51,7 @@ fun KlickButton(
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
+    val interactive = enabled && !loading
 
     val containerColor = when {
         !enabled -> colors.canvas
@@ -75,8 +77,9 @@ fun KlickButton(
         backgroundColor = containerColor,
         contentColor = contentColor,
         borderColor = borderColor,
-        shadowEnabled = enabled,
-        enabled = enabled,
+        shadowEnabled = interactive,
+        pressed = loading && enabled,
+        enabled = interactive,
         onClick = onClick,
         role = Role.Button,
         interactionSource = resolvedInteraction,
@@ -87,7 +90,16 @@ fun KlickButton(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
-            if (leadingIcon != null) {
+            if (loading) {
+                KlickLoadingIndicator(
+                    size = 16.dp,
+                    strokeWidth = 2.dp,
+                    color = contentColor,
+                    trackColor = containerColor,
+                    borderColor = borderColor,
+                )
+                Spacer(modifier = Modifier.width(spacing.gutterSm))
+            } else if (leadingIcon != null) {
                 Icon(
                     imageVector = leadingIcon,
                     contentDescription = null,
@@ -103,7 +115,7 @@ fun KlickButton(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (trailingIcon != null) {
+            if (!loading && trailingIcon != null) {
                 Spacer(modifier = Modifier.width(spacing.gutterSm))
                 Icon(
                     imageVector = trailingIcon,

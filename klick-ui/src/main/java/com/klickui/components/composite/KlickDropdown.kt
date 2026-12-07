@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.klickui.R
+import com.klickui.components.KlickDivider
 import com.klickui.components.KlickSurface
 import com.klickui.components.KlickText
 import com.klickui.components.KlickTextStyle
@@ -294,7 +294,7 @@ fun <T> KlickDropdown(
                                         }
                                     }
                                     if (index < options.lastIndex) {
-                                        HorizontalDivider(
+                                        KlickDivider(
                                             thickness = 1.dp,
                                             color = colors.outline.copy(alpha = 0.2f),
                                         )

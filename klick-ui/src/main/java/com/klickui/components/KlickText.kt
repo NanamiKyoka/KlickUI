@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,17 +43,28 @@ fun KlickText(
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
     textDecoration: TextDecoration? = null,
+    fontFamily: FontFamily? = null,
+    fontFeatureSettings: String? = null,
 ) {
     val resolvedColor = when {
         color != Color.Unspecified -> color
         muted -> KlickTheme.colors.onSurfaceMuted
         else -> LocalContentColor.current
     }
+    val baseStyle = style.toTextStyle()
+    val resolvedStyle = if (fontFamily != null || fontFeatureSettings != null) {
+        baseStyle.copy(
+            fontFamily = fontFamily ?: baseStyle.fontFamily,
+            fontFeatureSettings = fontFeatureSettings ?: baseStyle.fontFeatureSettings,
+        )
+    } else {
+        baseStyle
+    }
     Text(
         text = text,
         modifier = modifier,
         color = resolvedColor,
-        style = style.toTextStyle(),
+        style = resolvedStyle,
         textAlign = textAlign,
         overflow = overflow,
         softWrap = softWrap,
