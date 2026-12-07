@@ -44,6 +44,8 @@ import com.klickui.components.KlickSurface
 import com.klickui.components.KlickSwitch
 import com.klickui.components.KlickText
 import com.klickui.components.KlickTextStyle
+import com.klickui.components.composite.KlickSettingRow
+import com.klickui.icons.KlickIcons
 import com.klickui.theme.KlickAccent
 import com.klickui.theme.KlickMotion
 import com.klickui.theme.KlickTheme
@@ -255,7 +257,7 @@ fun TokensScreen() {
 
 @Composable
 fun SearchScreen(
-    onOpenComponent: (ComponentPage) -> Unit,
+    onOpenCategory: (ComponentCategory) -> Unit,
 ) {
     val spacing = KlickTheme.spacing
     var query by remember { mutableStateOf("") }
@@ -263,9 +265,9 @@ fun SearchScreen(
     val trimmed = query.trim()
     val filtered = remember(trimmed) {
         if (trimmed.isEmpty()) {
-            ShowcaseCatalog.allGroups
+            ShowcaseCatalog.allCategories
         } else {
-            ShowcaseCatalog.allGroups.filter { item ->
+            ShowcaseCatalog.allCategories.filter { item ->
                 item.title.contains(trimmed, ignoreCase = true) ||
                     item.subtitle.contains(trimmed, ignoreCase = true) ||
                     item.keywords.any { it.contains(trimmed, ignoreCase = true) }
@@ -279,7 +281,7 @@ fun SearchScreen(
             filtered.map { item ->
                 KlickSearchSuggestion(
                     title = item.title,
-                    tag = item.page.name,
+                    tag = if (item.implemented) item.category.name else "占位",
                     icon = item.icon,
                 )
             }
@@ -290,7 +292,7 @@ fun SearchScreen(
         KlickSearchBar(
             query = query,
             onQueryChange = { query = it },
-            placeholder = "搜索 100+ 组件与设计令牌...",
+            placeholder = "搜索基础组件、组合组件或分类...",
             suggestions = suggestions,
             showSuggestions = suggestions.isNotEmpty(),
             onSuggestionClick = { suggestion ->
@@ -308,9 +310,9 @@ fun SearchScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(spacing.gutterXs),
                 ) {
-                    KlickText(text = "未找到匹配组件", style = KlickTextStyle.LabelLarge)
+                    KlickText(text = "未找到匹配组件分类", style = KlickTextStyle.LabelLarge)
                     KlickText(
-                        text = "试试搜索 “Surface”、“Button” 或 “弹窗”",
+                        text = "试试搜索 “Dropdown”、“Segmented”、“Stepper” 或 “Dropzone”",
                         style = KlickTextStyle.BodyMedium,
                         muted = true,
                     )
@@ -321,7 +323,7 @@ fun SearchScreen(
                 filtered.forEach { item ->
                     KlickSurface(
                         modifier = Modifier.fillMaxWidth(),
-                        onClick = { onOpenComponent(item.page) },
+                        onClick = { onOpenCategory(item.category) },
                         contentPadding = PaddingValues(spacing.gutterLg),
                     ) {
                         Row(
@@ -367,44 +369,16 @@ fun SettingsScreen(
     val spacing = KlickTheme.spacing
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
-        KlickSurface(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(spacing.gutterLg),
+        KlickSettingRow(
+            title = if (darkTheme) "深色极客模式" else "浅色清爽模式",
+            subtitle = if (darkTheme) "3dp #000000 硬投影 · 3dp 按压贴合" else "2dp #1E1E1E 硬投影 · 2dp 按压贴合",
+            icon = if (darkTheme) Icons.Outlined.DarkMode else Icons.Outlined.LightMode,
+            accent = KlickAccent.Yellow,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    KlickText(
-                        text = if (darkTheme) "深色极客模式" else "浅色清爽模式",
-                        style = KlickTextStyle.TitleMedium,
-                    )
-                    Spacer(modifier = Modifier.height(spacing.gutterXs))
-                    KlickText(
-                        text = if (darkTheme) "3dp #000000 硬投影 · 3dp 按压贴合" else "2dp #1E1E1E 硬投影 · 2dp 按压贴合",
-                        style = KlickTextStyle.LabelSmall,
-                        muted = true,
-                    )
-                }
-                Spacer(modifier = Modifier.width(spacing.gutterMd))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
-                ) {
-                    KlickIconBadge(
-                        icon = if (darkTheme) Icons.Outlined.DarkMode else Icons.Outlined.LightMode,
-                        accent = KlickAccent.Yellow,
-                        size = 32.dp,
-                        iconSize = 18.dp,
-                    )
-                    KlickSwitch(
-                        checked = darkTheme,
-                        onCheckedChange = { onToggleTheme() },
-                    )
-                }
-            }
+            KlickSwitch(
+                checked = darkTheme,
+                onCheckedChange = { onToggleTheme() },
+            )
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
@@ -429,36 +403,22 @@ fun SettingsScreen(
             }
         }
 
-        KlickSurface(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(spacing.gutterLg),
+        KlickSettingRow(
+            title = "布局方向 (LTR / RTL)",
+            subtitle = if (rtlLayout) "当前：从右到左 (RTL)" else "当前：从左到右 (LTR)",
+            icon = if (rtlLayout) {
+                Icons.AutoMirrored.Outlined.FormatTextdirectionLToR
+            } else {
+                Icons.AutoMirrored.Outlined.FormatTextdirectionRToL
+            },
+            accent = KlickAccent.Mint,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    KlickText(text = "布局方向 (LTR / RTL)", style = KlickTextStyle.TitleMedium)
-                    Spacer(modifier = Modifier.height(spacing.gutterXs))
-                    KlickText(
-                        text = if (rtlLayout) "当前：从右到左 (RTL)" else "当前：从左到右 (LTR)",
-                        style = KlickTextStyle.LabelSmall,
-                        muted = true,
-                    )
-                }
-                Spacer(modifier = Modifier.width(spacing.gutterMd))
-                KlickButton(
-                    text = if (rtlLayout) "切至 LTR" else "切至 RTL",
-                    leadingIcon = if (rtlLayout) {
-                        Icons.AutoMirrored.Outlined.FormatTextdirectionLToR
-                    } else {
-                        Icons.AutoMirrored.Outlined.FormatTextdirectionRToL
-                    },
-                    variant = KlickButtonVariant.Surface,
-                    onClick = onToggleRtl,
-                )
-            }
+            KlickButton(
+                text = if (rtlLayout) "切至 LTR" else "切至 RTL",
+                variant = KlickButtonVariant.Surface,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
+                onClick = onToggleRtl,
+            )
         }
 
         KlickSurface(
@@ -468,7 +428,7 @@ fun SettingsScreen(
             KlickText(text = "关于 KlickUI", style = KlickTextStyle.TitleMedium)
             Spacer(modifier = Modifier.height(spacing.gutterXs))
             KlickText(
-                text = "KlickUI · 轻新粗野主义（Soft Neo-Brutalism）Jetpack Compose 组件库，严格禁用模糊阴影与水波纹。",
+                text = "KlickUI · 轻新粗野主义 Jetpack Compose 组件库与业务组合组件展示目录。",
                 style = KlickTextStyle.BodyMedium,
                 muted = true,
             )

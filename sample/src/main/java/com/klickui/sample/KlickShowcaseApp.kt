@@ -34,6 +34,16 @@ import com.klickui.components.KlickIconButton
 import com.klickui.components.KlickToastBanner
 import com.klickui.components.KlickToastTone
 import com.klickui.components.KlickTopBar
+import com.klickui.sample.demos.ButtonsDemo
+import com.klickui.sample.demos.CardsAndRowsDemo
+import com.klickui.sample.demos.ControlsDemo
+import com.klickui.sample.demos.InputsDemo
+import com.klickui.sample.demos.MenusDemo
+import com.klickui.sample.demos.NavigationDemo
+import com.klickui.sample.demos.OverlaysDemo
+import com.klickui.sample.demos.PlannedCategoryDemo
+import com.klickui.sample.demos.SurfacesDemo
+import com.klickui.sample.demos.TypographyDemo
 import com.klickui.theme.KlickAccent
 import com.klickui.theme.KlickTheme
 import kotlinx.coroutines.delay
@@ -50,8 +60,8 @@ fun KlickShowcaseApp(
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
 
-    var selectedTab by rememberSaveable { mutableStateOf(ShowcaseTab.Components) }
-    var detailPage by rememberSaveable { mutableStateOf<ComponentPage?>(null) }
+    var selectedTab by rememberSaveable { mutableStateOf(ShowcaseTab.Catalog) }
+    var activeCategory by rememberSaveable { mutableStateOf<ComponentCategory?>(null) }
     var dockVisible by rememberSaveable { mutableStateOf(true) }
 
     var toastMessage by remember { mutableStateOf("") }
@@ -69,7 +79,7 @@ fun KlickShowcaseApp(
         }
     }
 
-    LaunchedEffect(selectedTab, detailPage) {
+    LaunchedEffect(selectedTab, activeCategory) {
         dockVisible = true
         listState.scrollToItem(0)
     }
@@ -98,11 +108,11 @@ fun KlickShowcaseApp(
         toastSeq += 1
     }
 
-    BackHandler(enabled = detailPage != null || selectedTab != ShowcaseTab.Components) {
-        if (detailPage != null) {
-            detailPage = null
+    BackHandler(enabled = activeCategory != null || selectedTab != ShowcaseTab.Catalog) {
+        if (activeCategory != null) {
+            activeCategory = null
         } else {
-            selectedTab = ShowcaseTab.Components
+            selectedTab = ShowcaseTab.Catalog
         }
     }
 
@@ -116,7 +126,7 @@ fun KlickShowcaseApp(
         }
     }
 
-    val activeTitle = detailPage?.title ?: selectedTab.title
+    val activeTitle = activeCategory?.title ?: selectedTab.title
 
     Box(
         modifier = Modifier
@@ -127,7 +137,7 @@ fun KlickShowcaseApp(
         LazyColumn(
             state = listState,
             modifier = Modifier
-                .widthIn(max = 460.dp)
+                .widthIn(max = 520.dp)
                 .fillMaxSize()
                 .statusBarsPadding(),
             contentPadding = PaddingValues(
@@ -141,8 +151,8 @@ fun KlickShowcaseApp(
             item(key = "header") {
                 KlickTopBar(
                     title = activeTitle,
-                    onNavigateBack = if (detailPage != null) {
-                        { detailPage = null }
+                    onNavigateBack = if (activeCategory != null) {
+                        { activeCategory = null }
                     } else {
                         null
                     },
@@ -156,26 +166,38 @@ fun KlickShowcaseApp(
                 )
             }
 
-            item(key = detailPage?.name ?: selectedTab.name) {
-                val activeDetail = detailPage
-                if (activeDetail != null) {
-                    ComponentDetailScreen(
-                        page = activeDetail,
-                        dockVisible = dockVisible,
-                        onToggleDockVisible = { dockVisible = !dockVisible },
-                        onShowToast = ::showToast,
-                    )
+            item(key = activeCategory?.name ?: selectedTab.name) {
+                val category = activeCategory
+                if (category != null) {
+                    when (category) {
+                        ComponentCategory.Surfaces -> SurfacesDemo(::showToast)
+                        ComponentCategory.Buttons -> ButtonsDemo(::showToast)
+                        ComponentCategory.Controls -> ControlsDemo(::showToast)
+                        ComponentCategory.Inputs -> InputsDemo(::showToast)
+                        ComponentCategory.Menus -> MenusDemo(::showToast)
+                        ComponentCategory.CardsAndRows -> CardsAndRowsDemo(::showToast)
+                        ComponentCategory.Navigation -> NavigationDemo(
+                            dockVisible = dockVisible,
+                            onToggleDockVisible = { dockVisible = !dockVisible },
+                            onShowToast = ::showToast,
+                        )
+                        ComponentCategory.Overlays -> OverlaysDemo(::showToast)
+                        ComponentCategory.Typography -> TypographyDemo()
+                        ComponentCategory.Progress,
+                        ComponentCategory.DataDisplay,
+                        -> PlannedCategoryDemo(ShowcaseCatalog.findEntry(category))
+                    }
                 } else {
                     when (selectedTab) {
-                        ShowcaseTab.Components -> CatalogHomeScreen(
-                            onOpenComponent = { page -> detailPage = page },
+                        ShowcaseTab.Catalog -> CatalogHomeScreen(
+                            onOpenCategory = { activeCategory = it },
                             onShowToast = ::showToast,
                         )
 
                         ShowcaseTab.Tokens -> TokensScreen()
 
                         ShowcaseTab.Search -> SearchScreen(
-                            onOpenComponent = { page -> detailPage = page },
+                            onOpenCategory = { activeCategory = it },
                         )
 
                         ShowcaseTab.Settings -> SettingsScreen(
@@ -194,7 +216,7 @@ fun KlickShowcaseApp(
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .widthIn(max = 460.dp)
+                .widthIn(max = 520.dp)
                 .fillMaxWidth()
                 .navigationBarsPadding(),
         ) {
@@ -211,9 +233,8 @@ fun KlickShowcaseApp(
                 items = navItems,
                 selectedIndex = selectedTab.ordinal,
                 onSelect = { index ->
-                    val targetTab = ShowcaseTab.entries[index]
-                    selectedTab = targetTab
-                    detailPage = null
+                    selectedTab = ShowcaseTab.entries[index]
+                    activeCategory = null
                 },
                 visible = dockVisible,
                 activeIndicatorColor = navAccent.resolve(colors),
