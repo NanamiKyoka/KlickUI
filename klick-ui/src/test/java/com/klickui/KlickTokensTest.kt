@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.klickui.theme.KlickAccent
 import com.klickui.theme.KlickMotion
 import com.klickui.theme.KlickShapes
 import com.klickui.theme.KlickSpacing
@@ -20,7 +21,7 @@ import org.junit.Test
 
 class KlickTokensTest {
     @Test
-    fun lightColorsMatchDesignSpec() {
+    fun lightColorsAndContrastMatchDesignSpec() {
         val light = klickLightColors()
         assertFalse(light.isDark)
         assertEquals(Color(0xFFF7F7F5), light.canvas)
@@ -33,16 +34,18 @@ class KlickTokensTest {
         assertEquals(Color(0xFF1E1E1E), light.outlineNav)
         assertEquals(Color(0xFF1E1E1E), light.outlineAccent)
         assertEquals(Color(0xFF1E1E1E), light.shadow)
-        assertEquals(Color(0xFFFFE14D), light.accentYellow)
-        assertEquals(Color(0xFFFF6B6B), light.accentCoral)
-        assertEquals(Color(0xFF2EC4B6), light.accentMint)
-        assertEquals(Color(0xFF3A86FF), light.accentBlue)
-        assertEquals(Color(0xFF9B5DE5), light.accentPurple)
-        assertEquals(Color(0xFFA855F7), light.accentElectricPurple)
+        assertEquals(Color(0xFFFFE14D), KlickAccent.Yellow.resolve(light))
+        assertEquals(Color(0xFFFF6B6B), KlickAccent.Coral.resolve(light))
+        assertEquals(Color(0xFF2EC4B6), KlickAccent.Mint.resolve(light))
+        assertEquals(Color(0xFF3A86FF), KlickAccent.Blue.resolve(light))
+        assertEquals(Color(0xFF9B5DE5), KlickAccent.Purple.resolve(light))
+        assertEquals(Color(0xFFA855F7), KlickAccent.ElectricPurple.resolve(light))
+        assertEquals(Color(0xFF1E1E1E), light.badgeIconColorFor(light.accentYellow))
+        assertEquals(Color(0xFFFFFFFF), light.badgeIconColorFor(light.accentCoral))
     }
 
     @Test
-    fun darkColorsMatchDesignSpec() {
+    fun darkColorsAndContrastMatchDesignSpec() {
         val dark = klickDarkColors()
         assertTrue(dark.isDark)
         assertEquals(Color(0xFF141416), dark.canvas)
@@ -57,6 +60,13 @@ class KlickTokensTest {
         assertEquals(Color(0xFF4B4B52), dark.outlineNav)
         assertEquals(Color(0xFF000000), dark.outlineAccent)
         assertEquals(Color(0xFF000000), dark.shadow)
+        for (accent in KlickAccent.entries) {
+            val resolved = accent.resolve(dark)
+            assertTrue(dark.isDopamineAccent(resolved))
+            assertEquals(Color(0xFF111111), dark.contentColorFor(resolved))
+            assertEquals(Color(0xFF111111), dark.badgeIconColorFor(resolved))
+            assertEquals(Color(0xFF000000), dark.borderColorFor(resolved))
+        }
     }
 
     @Test
@@ -120,15 +130,23 @@ class KlickTokensTest {
         assertEquals(1.5.dp, lightElevation.borderWidth)
         assertEquals(2.dp, lightElevation.shadowOffset)
         assertEquals(2.dp, lightElevation.pressTranslation)
-        assertEquals(1.dp, lightElevation.searchFocusTranslation)
+        assertEquals(2.dp, lightElevation.searchFocusTranslation)
 
         val darkElevation = klickDarkElevation()
         assertEquals(1.5.dp, darkElevation.borderWidth)
         assertEquals(3.dp, darkElevation.shadowOffset)
-        assertEquals(2.dp, darkElevation.pressTranslation)
-        assertEquals(2.dp, darkElevation.searchFocusTranslation)
+        assertEquals(3.dp, darkElevation.pressTranslation)
+        assertEquals(3.dp, darkElevation.searchFocusTranslation)
 
+        assertEquals(80, KlickMotion.StateSwitchDurationMillis)
         assertEquals(100, KlickMotion.PressDownDurationMillis)
+        assertEquals(100, KlickMotion.PressReleaseDurationMillis)
+        assertEquals(100, KlickMotion.NavItemPressDurationMillis)
+        assertEquals(150, KlickMotion.SurfaceExitDurationMillis)
+        assertEquals(150, KlickMotion.ModalExitDurationMillis)
+        assertEquals(180, KlickMotion.NavPillSlideDurationMillis)
+        assertEquals(180, KlickMotion.NavDockSlideDurationMillis)
         assertEquals(200, KlickMotion.SurfaceEnterDurationMillis)
+        assertEquals(200, KlickMotion.ModalEnterDurationMillis)
     }
 }

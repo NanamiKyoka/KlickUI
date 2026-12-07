@@ -3,6 +3,26 @@ package com.klickui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+
+enum class KlickAccent {
+    Yellow,
+    Coral,
+    Mint,
+    Blue,
+    Purple,
+    ElectricPurple,
+    ;
+
+    fun resolve(colors: KlickColors): Color = when (this) {
+        Yellow -> colors.accentYellow
+        Coral -> colors.accentCoral
+        Mint -> colors.accentMint
+        Blue -> colors.accentBlue
+        Purple -> colors.accentPurple
+        ElectricPurple -> colors.accentElectricPurple
+    }
+}
 
 @Immutable
 data class KlickColors(
@@ -28,7 +48,34 @@ data class KlickColors(
     val accentBlue: Color,
     val accentPurple: Color,
     val accentElectricPurple: Color,
-)
+) {
+    fun isDopamineAccent(color: Color): Boolean =
+        color == accentYellow ||
+            color == accentCoral ||
+            color == accentMint ||
+            color == accentBlue ||
+            color == accentPurple ||
+            color == accentElectricPurple
+
+    fun badgeIconColorFor(accentColor: Color): Color = when {
+        isDark -> ink
+        accentColor == accentYellow -> ink
+        accentColor.luminance() >= 0.65f -> ink
+        else -> onAccentIcon
+    }
+
+    fun contentColorFor(backgroundColor: Color): Color = when {
+        isDark && isDopamineAccent(backgroundColor) -> ink
+        backgroundColor == primary -> onPrimary
+        backgroundColor == accentYellow || backgroundColor == accentMint || backgroundColor == accentCoral -> ink
+        backgroundColor == accentBlue || backgroundColor == accentPurple || backgroundColor == accentElectricPurple -> onAccentIcon
+        backgroundColor.luminance() < 0.25f -> Color.White
+        else -> onSurface
+    }
+
+    fun borderColorFor(backgroundColor: Color): Color =
+        if (isDopamineAccent(backgroundColor)) outlineAccent else outline
+}
 
 fun klickLightColors(): KlickColors = KlickColors(
     isDark = false,

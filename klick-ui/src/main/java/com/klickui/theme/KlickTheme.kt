@@ -1,7 +1,12 @@
 package com.klickui.theme
 
+import androidx.compose.foundation.IndicationNodeFactory
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -9,7 +14,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.node.DelegatableNode
 
+private object KlickNoIndication : IndicationNodeFactory {
+    override fun create(interactionSource: InteractionSource): DelegatableNode = object : Modifier.Node() {}
+
+    override fun hashCode(): Int = -1
+
+    override fun equals(other: Any?): Boolean = other === this
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KlickTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -59,6 +75,8 @@ fun KlickTheme(
         LocalKlickSpacing provides spacing,
         LocalKlickElevation provides elevation,
         LocalContentColor provides colors.onSurface,
+        LocalIndication provides KlickNoIndication,
+        LocalRippleConfiguration provides null,
     ) {
         MaterialTheme(
             colorScheme = materialColorScheme,

@@ -5,19 +5,70 @@ import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.tween
 
 object KlickMotion {
+    const val StateSwitchDurationMillis = 80
     const val PressDownDurationMillis = 100
+    const val PressReleaseDurationMillis = 100
+    const val NavItemPressDurationMillis = 100
+    const val SurfaceExitDurationMillis = 150
+    const val ModalExitDurationMillis = 150
+    const val NavPillSlideDurationMillis = 180
+    const val NavDockSlideDurationMillis = 180
     const val SurfaceEnterDurationMillis = 200
+    const val ModalEnterDurationMillis = 200
 
-    val PressDownEasing = CubicBezierEasing(0f, 0f, 0.58f, 1f)
-    val SurfaceEnterEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+    val StandardEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+    val SnappyBrakeEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 
-    fun <T> pressSpec(): TweenSpec<T> = tween(
+    fun <T> pressDownSpec(): TweenSpec<T> = tween(
         durationMillis = PressDownDurationMillis,
-        easing = PressDownEasing,
+        easing = StandardEasing,
+    )
+
+    fun <T> pressReleaseSpec(): TweenSpec<T> = tween(
+        durationMillis = PressReleaseDurationMillis,
+        easing = SnappyBrakeEasing,
+    )
+
+    fun <T> pressSpec(pressed: Boolean): TweenSpec<T> =
+        if (pressed) pressDownSpec() else pressReleaseSpec()
+
+    fun <T> stateSwitchSpec(): TweenSpec<T> = tween(
+        durationMillis = StateSwitchDurationMillis,
+        easing = StandardEasing,
     )
 
     fun <T> surfaceEnterSpec(): TweenSpec<T> = tween(
         durationMillis = SurfaceEnterDurationMillis,
-        easing = SurfaceEnterEasing,
+        easing = StandardEasing,
+    )
+
+    fun <T> surfaceExitSpec(): TweenSpec<T> = tween(
+        durationMillis = SurfaceExitDurationMillis,
+        easing = StandardEasing,
+    )
+
+    fun <T> modalEnterSpec(): TweenSpec<T> = tween(
+        durationMillis = ModalEnterDurationMillis,
+        easing = SnappyBrakeEasing,
+    )
+
+    fun <T> modalExitSpec(): TweenSpec<T> = tween(
+        durationMillis = ModalExitDurationMillis,
+        easing = StandardEasing,
+    )
+
+    fun <T> navPillSlideSpec(): TweenSpec<T> = tween(
+        durationMillis = NavPillSlideDurationMillis,
+        easing = SnappyBrakeEasing,
+    )
+
+    fun <T> navItemPressSpec(): TweenSpec<T> = tween(
+        durationMillis = NavItemPressDurationMillis,
+        easing = StandardEasing,
+    )
+
+    fun <T> navDockSlideSpec(): TweenSpec<T> = tween(
+        durationMillis = NavDockSlideDurationMillis,
+        easing = StandardEasing,
     )
 }
