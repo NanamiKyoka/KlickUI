@@ -6,14 +6,13 @@ import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SmartButton
-import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material.icons.outlined.ViewCarousel
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.klickui.theme.KlickColors
+import com.klickui.icons.KlickIcons
+import com.klickui.theme.KlickAccent
 
 enum class ShowcaseTab(
     val label: String,
@@ -27,31 +26,20 @@ enum class ShowcaseTab(
 }
 
 enum class ComponentPage(val title: String) {
-    Surface("KlickSurface"),
-    Buttons("KlickButton"),
-    Cards("KlickCard"),
-    SearchBar("KlickSearchBar"),
-    BottomBar("KlickFloatingBottomBar"),
-    SheetsAndDialogs("Modal & Dialog"),
-    Typography("KlickText"),
+    Foundation("基础容器与图标"),
+    Controls("交互按钮与表单"),
+    CardsAndGrids("卡片与工具矩阵"),
+    NavigationAndSearch("导航与检索"),
+    OverlaysAndFeedback("弹窗与反馈"),
 }
 
-enum class AccentToken(val label: String) {
-    Yellow("电光黄"),
-    Coral("珊瑚粉"),
-    Mint("霓虹薄荷"),
-    Blue("宝蓝"),
-    Purple("香芋紫"),
-    ElectricPurple("电光紫"),
-}
-
-fun AccentToken.resolve(colors: KlickColors): Color = when (this) {
-    AccentToken.Yellow -> colors.accentYellow
-    AccentToken.Coral -> colors.accentCoral
-    AccentToken.Mint -> colors.accentMint
-    AccentToken.Blue -> colors.accentBlue
-    AccentToken.Purple -> colors.accentPurple
-    AccentToken.ElectricPurple -> colors.accentElectricPurple
+fun KlickAccent.displayLabel(): String = when (this) {
+    KlickAccent.Yellow -> "电光黄"
+    KlickAccent.Coral -> "珊瑚粉"
+    KlickAccent.Mint -> "霓虹薄荷"
+    KlickAccent.Blue -> "宝蓝"
+    KlickAccent.Purple -> "香芋紫"
+    KlickAccent.ElectricPurple -> "电光紫"
 }
 
 @Immutable
@@ -60,70 +48,71 @@ data class ComponentCatalogItem(
     val title: String,
     val subtitle: String,
     val icon: ImageVector,
-    val accent: AccentToken,
+    val accent: KlickAccent,
     val keywords: List<String>,
 )
 
+@Immutable
+data class ToolMatrixSpecimen(
+    val title: String,
+    val icon: ImageVector,
+    val accent: KlickAccent,
+    val targetPage: ComponentPage,
+)
+
 object ShowcaseCatalog {
-    val featuredSurface = ComponentCatalogItem(
-        page = ComponentPage.Surface,
-        title = "KlickSurface 物理按压材质",
-        subtitle = "1.5dp 描边 · 硬偏移投影 · 100ms 位移",
-        icon = Icons.Outlined.TouchApp,
-        accent = AccentToken.Yellow,
-        keywords = listOf("surface", "modifier", "klickSurface", "shadow", "press", "物理", "按压", "描边", "投影"),
-    )
-
-    val items: List<ComponentCatalogItem> = listOf(
+    val bentoGroups: List<ComponentCatalogItem> = listOf(
         ComponentCatalogItem(
-            page = ComponentPage.Buttons,
-            title = "KlickButton",
-            subtitle = "主按钮、图标按钮与禁用态",
+            page = ComponentPage.Foundation,
+            title = "基础容器",
+            subtitle = "KlickSurface · KlickIconBadge · KlickText",
+            icon = Icons.Outlined.TouchApp,
+            accent = KlickAccent.Yellow,
+            keywords = listOf("surface", "badge", "text", "foundation", "容器", "图标", "排版"),
+        ),
+        ComponentCatalogItem(
+            page = ComponentPage.Controls,
+            title = "按钮与控件",
+            subtitle = "Button · Switch · Chip · Field · Slider",
             icon = Icons.Outlined.SmartButton,
-            accent = AccentToken.Coral,
-            keywords = listOf("button", "icon", "primary", "accent", "destructive", "按钮"),
+            accent = KlickAccent.Coral,
+            keywords = listOf("button", "iconbutton", "switch", "chip", "textfield", "slider", "按钮", "开关", "滑块"),
         ),
         ComponentCatalogItem(
-            page = ComponentPage.Cards,
-            title = "KlickCard",
-            subtitle = "Bento 高亮卡与 3 列矩阵卡",
+            page = ComponentPage.CardsAndGrids,
+            title = "卡片矩阵",
+            subtitle = "BentoCard · ToolGridCard · SectionHeader",
             icon = Icons.Outlined.Dashboard,
-            accent = AccentToken.Mint,
-            keywords = listOf("card", "bento", "tool", "action", "卡片"),
+            accent = KlickAccent.Mint,
+            keywords = listOf("bento", "card", "grid", "section", "卡片", "矩阵"),
         ),
         ComponentCatalogItem(
-            page = ComponentPage.SearchBar,
-            title = "KlickSearchBar",
-            subtitle = "聚焦微沉与建议下拉",
-            icon = Icons.Outlined.Search,
-            accent = AccentToken.Blue,
-            keywords = listOf("search", "input", "suggestions", "搜索", "输入框"),
-        ),
-        ComponentCatalogItem(
-            page = ComponentPage.BottomBar,
-            title = "FloatingBottomBar",
-            subtitle = "64dp 悬浮胶囊四标签导航",
+            page = ComponentPage.NavigationAndSearch,
+            title = "导航检索",
+            subtitle = "FloatingBottomBar · SearchBar · TopBar",
             icon = Icons.Outlined.ViewCarousel,
-            accent = AccentToken.Yellow,
-            keywords = listOf("bottom", "bar", "navigation", "tab", "capsule", "底部", "导航栏", "胶囊"),
-        ),
-        ComponentCatalogItem(
-            page = ComponentPage.SheetsAndDialogs,
-            title = "Modal & Dialog",
-            subtitle = "底部抽屉、标准与警示弹窗",
-            icon = Icons.Outlined.ViewAgenda,
-            accent = AccentToken.ElectricPurple,
-            keywords = listOf("modal", "sheet", "dialog", "alert", "toast", "抽屉", "弹窗"),
-        ),
-        ComponentCatalogItem(
-            page = ComponentPage.Typography,
-            title = "KlickText",
-            subtitle = "8 级无衬线粗体排版系统",
-            icon = Icons.Outlined.TextFields,
-            accent = AccentToken.Purple,
-            keywords = listOf("text", "typography", "headline", "label", "body", "文字", "排版"),
+            accent = KlickAccent.ElectricPurple,
+            keywords = listOf("bottombar", "topbar", "searchbar", "navigation", "导航", "搜索"),
         ),
     )
 
-    val allSearchable: List<ComponentCatalogItem> = listOf(featuredSurface) + items
+    val overlayGroup = ComponentCatalogItem(
+        page = ComponentPage.OverlaysAndFeedback,
+        title = "弹窗与反馈",
+        subtitle = "ModalDialog · AlertDialog · BottomDrawer · ToastBanner",
+        icon = Icons.Outlined.ViewAgenda,
+        accent = KlickAccent.Blue,
+        keywords = listOf("modal", "alert", "drawer", "toast", "dialog", "弹窗", "抽屉", "提示"),
+    )
+
+    val allGroups: List<ComponentCatalogItem> = bentoGroups + overlayGroup
+
+    val toolSpecimens: List<ToolMatrixSpecimen> = listOf(
+        ToolMatrixSpecimen("图片压缩", KlickIcons.Compress, KlickAccent.Coral, ComponentPage.CardsAndGrids),
+        ToolMatrixSpecimen("格式转换", KlickIcons.SwapHoriz, KlickAccent.Blue, ComponentPage.Controls),
+        ToolMatrixSpecimen("二维码", KlickIcons.QrCodeScanner, KlickAccent.Mint, ComponentPage.NavigationAndSearch),
+        ToolMatrixSpecimen("水平仪", KlickIcons.Straighten, KlickAccent.Purple, ComponentPage.Foundation),
+        ToolMatrixSpecimen("倒计时", KlickIcons.Timer, KlickAccent.ElectricPurple, ComponentPage.OverlaysAndFeedback),
+        ToolMatrixSpecimen("计算器", KlickIcons.Calculate, KlickAccent.Yellow, ComponentPage.Foundation),
+    )
 }

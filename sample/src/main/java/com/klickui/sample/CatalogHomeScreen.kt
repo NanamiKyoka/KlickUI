@@ -2,170 +2,251 @@ package com.klickui.sample
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.klickui.components.KlickCard
+import com.klickui.components.KlickBentoCard
+import com.klickui.components.KlickButton
+import com.klickui.components.KlickButtonVariant
+import com.klickui.components.KlickChip
+import com.klickui.components.KlickIconBadge
+import com.klickui.components.KlickSectionHeader
+import com.klickui.components.KlickSurface
+import com.klickui.components.KlickSwitch
 import com.klickui.components.KlickText
 import com.klickui.components.KlickTextStyle
+import com.klickui.components.KlickToastTone
+import com.klickui.components.KlickToolGridCard
 import com.klickui.icons.KlickIcons
+import com.klickui.theme.KlickAccent
 import com.klickui.theme.KlickTheme
 
 @Composable
 fun CatalogHomeScreen(
     onOpenComponent: (ComponentPage) -> Unit,
+    onShowToast: (String, KlickToastTone) -> Unit,
 ) {
-    val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
-    val featured = ShowcaseCatalog.featuredSurface
-    val rows = ShowcaseCatalog.items.chunked(2)
+    val bentoGroups = ShowcaseCatalog.bentoGroups
+    val overlayGroup = ShowcaseCatalog.overlayGroup
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         KlickText(
-            text = "轻新粗野主义 · 物理按压触感组件库",
+            text = "轻新粗野主义 · 零水波纹 · 机械按压组件体系",
             style = KlickTextStyle.BodyMedium,
             muted = true,
         )
 
-        KlickCard(
-            modifier = Modifier.fillMaxWidth(),
-            backgroundColor = featured.accent.resolve(colors),
-            contentColor = colors.onAccent,
-            borderColor = colors.outlineAccent,
-            onClick = { onOpenComponent(featured.page) },
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+            KlickSectionHeader(title = "核心组件分组")
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(spacing.gutterMd),
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(KlickTheme.shapes.small)
-                        .background(colors.accentBadgeBackground),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = featured.icon,
-                        contentDescription = null,
-                        tint = colors.onAccentIcon,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-                Icon(
-                    imageVector = KlickIcons.ArrowOutward,
-                    contentDescription = null,
-                    tint = colors.onAccent,
-                    modifier = Modifier.size(18.dp),
+                KlickBentoCard(
+                    title = bentoGroups[0].title,
+                    icon = bentoGroups[0].icon,
+                    accent = bentoGroups[0].accent,
+                    onClick = { onOpenComponent(bentoGroups[0].page) },
+                    modifier = Modifier.weight(7f),
+                )
+                KlickBentoCard(
+                    title = bentoGroups[1].title,
+                    icon = bentoGroups[1].icon,
+                    accent = bentoGroups[1].accent,
+                    onClick = { onOpenComponent(bentoGroups[1].page) },
+                    modifier = Modifier.weight(5f),
                 )
             }
-            Spacer(modifier = Modifier.height(spacing.gutterMd))
-            KlickText(
-                text = featured.title,
-                style = KlickTextStyle.HeadlineMedium,
-                color = colors.onAccent,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(modifier = Modifier.height(spacing.gutterXs))
-            KlickText(
-                text = featured.subtitle,
-                style = KlickTextStyle.LabelSmall,
-                color = colors.onAccent.copy(alpha = 0.78f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
 
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
-            KlickText(
-                text = "探索组件",
-                style = KlickTextStyle.HeadlineMedium,
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
-                rows.forEach { rowItems ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(IntrinsicSize.Min),
-                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterMd),
-                    ) {
-                        rowItems.forEach { item ->
-                            CatalogComponentTile(
-                                item = item,
-                                onClick = { onOpenComponent(item.page) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
-                            )
-                        }
-                        if (rowItems.size == 1) {
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+            ) {
+                KlickBentoCard(
+                    title = bentoGroups[2].title,
+                    icon = bentoGroups[2].icon,
+                    accent = bentoGroups[2].accent,
+                    onClick = { onOpenComponent(bentoGroups[2].page) },
+                    modifier = Modifier.weight(5f),
+                )
+                KlickBentoCard(
+                    title = bentoGroups[3].title,
+                    icon = bentoGroups[3].icon,
+                    accent = bentoGroups[3].accent,
+                    onClick = { onOpenComponent(bentoGroups[3].page) },
+                    modifier = Modifier.weight(7f),
+                )
+            }
+
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { onOpenComponent(overlayGroup.page) },
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    KlickIconBadge(
+                        icon = overlayGroup.icon,
+                        accent = overlayGroup.accent,
+                    )
+                    Spacer(modifier = Modifier.width(spacing.gutterMd))
+                    Column(modifier = Modifier.weight(1f)) {
+                        KlickText(
+                            text = overlayGroup.title,
+                            style = KlickTextStyle.TitleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        KlickText(
+                            text = overlayGroup.subtitle,
+                            style = KlickTextStyle.LabelSmall,
+                            muted = true,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+            KlickSectionHeader(title = "3 列工具矩阵 (KlickToolGridCard)")
+            ShowcaseCatalog.toolSpecimens.chunked(3).forEach { rowItems ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+                ) {
+                    rowItems.forEach { tool ->
+                        KlickToolGridCard(
+                            title = tool.title,
+                            icon = tool.icon,
+                            accent = tool.accent,
+                            onClick = {
+                                onShowToast("打开工具：${tool.title}", KlickToastTone.Success)
+                                onOpenComponent(tool.targetPage)
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+            KlickSectionHeader(title = "浅色 / 深色极客双模式同屏对比")
+            DualModeComparisonBlock(
+                onAction = { modeLabel ->
+                    onShowToast("已体验 $modeLabel 模式按压反馈", KlickToastTone.Default)
+                },
+            )
         }
     }
 }
 
 @Composable
-fun CatalogComponentTile(
-    item: ComponentCatalogItem,
-    onClick: () -> Unit,
+fun DualModeComparisonBlock(
+    onAction: (String) -> Unit,
     modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        KlickTheme(darkTheme = false) {
+            DualModeSpecimenPanel(
+                label = "Light Mode · 2dp #1E1E1E 硬投影",
+                onAction = { onAction("Light") },
+            )
+        }
+        KlickTheme(darkTheme = true) {
+            DualModeSpecimenPanel(
+                label = "Dark Geek Mode · 3dp #000000 硬投影",
+                onAction = { onAction("Dark Geek") },
+            )
+        }
+    }
+}
+
+@Composable
+private fun DualModeSpecimenPanel(
+    label: String,
+    onAction: () -> Unit,
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
-    val badgeColor = item.accent.resolve(colors)
-    val iconTint = if (item.accent == AccentToken.Yellow) colors.onAccent else colors.onAccentIcon
 
-    KlickCard(
-        modifier = modifier,
-        onClick = onClick,
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.canvas, KlickTheme.shapes.large)
+            .padding(spacing.gutterMd),
+        verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(KlickTheme.shapes.small)
-                .background(badgeColor),
-            contentAlignment = Alignment.Center,
+        KlickText(
+            text = label,
+            style = KlickTextStyle.LabelMedium,
+            color = colors.onSurface,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = item.icon,
-                contentDescription = null,
-                tint = iconTint,
-                modifier = Modifier.size(22.dp),
+            KlickButton(
+                text = "主按钮",
+                variant = KlickButtonVariant.Primary,
+                onClick = onAction,
+            )
+            KlickButton(
+                text = "禁用",
+                enabled = false,
+                onClick = {},
+            )
+            KlickChip(
+                label = "筛选",
+                selected = true,
+                leadingIcon = KlickIcons.Check,
+                onClick = onAction,
+            )
+            KlickSwitch(
+                checked = true,
+                onCheckedChange = { onAction() },
             )
         }
-        Spacer(modifier = Modifier.height(spacing.gutterMd))
-        KlickText(
-            text = item.title,
-            style = KlickTextStyle.TitleMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(modifier = Modifier.height(spacing.gutterXs))
-        KlickText(
-            text = item.subtitle,
-            style = KlickTextStyle.LabelSmall,
-            muted = true,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+        ) {
+            KlickBentoCard(
+                title = "Bento 撞色",
+                icon = KlickIcons.Bolt,
+                accent = KlickAccent.Yellow,
+                onClick = onAction,
+                minHeight = 88.dp,
+                modifier = Modifier.weight(1.2f),
+            )
+            KlickToolGridCard(
+                title = "图片压缩",
+                icon = KlickIcons.Compress,
+                accent = KlickAccent.Mint,
+                onClick = onAction,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }

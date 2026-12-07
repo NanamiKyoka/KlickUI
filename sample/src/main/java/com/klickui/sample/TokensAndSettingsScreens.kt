@@ -2,20 +2,16 @@ package com.klickui.sample
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -33,19 +29,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.klickui.components.KlickButton
 import com.klickui.components.KlickButtonVariant
-import com.klickui.components.KlickCard
+import com.klickui.components.KlickChip
+import com.klickui.components.KlickIconBadge
 import com.klickui.components.KlickSearchBar
+import com.klickui.components.KlickSearchSuggestion
+import com.klickui.components.KlickSectionHeader
+import com.klickui.components.KlickSurface
+import com.klickui.components.KlickSwitch
 import com.klickui.components.KlickText
 import com.klickui.components.KlickTextStyle
-import com.klickui.modifier.klickSurface
+import com.klickui.theme.KlickAccent
 import com.klickui.theme.KlickMotion
 import com.klickui.theme.KlickTheme
+import java.util.Locale
 
 @Composable
 fun TokensScreen() {
@@ -56,7 +58,7 @@ fun TokensScreen() {
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
-            KlickText(text = "语义色板 (${if (colors.isDark) "Dark Geek" else "Light"})", style = KlickTextStyle.HeadlineMedium)
+            KlickSectionHeader(title = "语义色板 (${if (colors.isDark) "Dark Geek" else "Light"})")
             val semanticTokens = listOf(
                 "canvas" to colors.canvas,
                 "surface" to colors.surface,
@@ -68,7 +70,10 @@ fun TokensScreen() {
                 "outlineAccent" to colors.outlineAccent,
                 "shadow" to colors.shadow,
             )
-            KlickCard(modifier = Modifier.fillMaxWidth()) {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
                     semanticTokens.forEach { (name, color) ->
                         Row(
@@ -101,7 +106,7 @@ fun TokensScreen() {
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
-            KlickText(text = "多巴胺撞色板", style = KlickTextStyle.HeadlineMedium)
+            KlickSectionHeader(title = "多巴胺撞色板")
             val accentTokens = listOf(
                 "accentYellow" to colors.accentYellow,
                 "accentCoral" to colors.accentCoral,
@@ -110,7 +115,10 @@ fun TokensScreen() {
                 "accentPurple" to colors.accentPurple,
                 "accentElectricPurple" to colors.accentElectricPurple,
             )
-            KlickCard(modifier = Modifier.fillMaxWidth()) {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
                     accentTokens.chunked(2).forEach { pair ->
                         Row(
@@ -143,7 +151,7 @@ fun TokensScreen() {
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
-            KlickText(text = "圆角令牌 (Shapes)", style = KlickTextStyle.HeadlineMedium)
+            KlickSectionHeader(title = "圆角令牌 (Shapes)")
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
@@ -155,11 +163,12 @@ fun TokensScreen() {
                     "pill\n999dp" to shapes.pill,
                 )
                 shapeItems.forEach { (label, shape) ->
-                    Box(
+                    KlickSurface(
                         modifier = Modifier
                             .weight(1f)
-                            .height(64.dp)
-                            .klickSurface(shape = shape, backgroundColor = colors.surface),
+                            .height(64.dp),
+                        shape = shape,
+                        backgroundColor = colors.surface,
                         contentAlignment = Alignment.Center,
                     ) {
                         KlickText(
@@ -173,7 +182,7 @@ fun TokensScreen() {
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
-            KlickText(text = "间距比例尺 (Spacing)", style = KlickTextStyle.HeadlineMedium)
+            KlickSectionHeader(title = "间距比例尺 (Spacing)")
             val spacingItems: List<Pair<String, Dp>> = listOf(
                 "gutterXs" to spacing.gutterXs,
                 "gutterSm" to spacing.gutterSm,
@@ -181,7 +190,10 @@ fun TokensScreen() {
                 "gutterLg / pageMargin" to spacing.gutterLg,
                 "gutterXl / section" to spacing.gutterXl,
             )
-            KlickCard(modifier = Modifier.fillMaxWidth()) {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
                     spacingItems.forEach { (name, dpValue) ->
                         Row(
@@ -215,20 +227,23 @@ fun TokensScreen() {
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
-            KlickText(text = "结构描边、硬投影与动效", style = KlickTextStyle.HeadlineMedium)
-            KlickCard(modifier = Modifier.fillMaxWidth()) {
+            KlickSectionHeader(title = "描边、硬投影与动效时长")
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterXs)) {
                     KlickText(
                         text = "描边宽度：${elevation.borderWidth.value}dp",
                         style = KlickTextStyle.LabelLarge,
                     )
                     KlickText(
-                        text = "硬偏移投影：${elevation.shadowOffset.value.toInt()}dp（按压位移 ${elevation.pressTranslation.value.toInt()}dp / 搜索聚焦 ${elevation.searchFocusTranslation.value.toInt()}dp）",
+                        text = "硬投影：${elevation.shadowOffset.value.toInt()}dp · 按压贴合位移：${elevation.pressTranslation.value.toInt()}dp",
                         style = KlickTextStyle.BodyMedium,
                         muted = true,
                     )
                     KlickText(
-                        text = "按压动效：${KlickMotion.PressDownDurationMillis}ms ease-out · 进场动效：${KlickMotion.SurfaceEnterDurationMillis}ms",
+                        text = "state-switch ${KlickMotion.StateSwitchDurationMillis}ms · press ${KlickMotion.PressDownDurationMillis}ms · nav ${KlickMotion.NavPillSlideDurationMillis}ms · modal ${KlickMotion.ModalEnterDurationMillis}/${KlickMotion.ModalExitDurationMillis}ms",
                         style = KlickTextStyle.BodyMedium,
                         muted = true,
                     )
@@ -248,31 +263,46 @@ fun SearchScreen(
     val trimmed = query.trim()
     val filtered = remember(trimmed) {
         if (trimmed.isEmpty()) {
-            ShowcaseCatalog.allSearchable
+            ShowcaseCatalog.allGroups
         } else {
-            ShowcaseCatalog.allSearchable.filter { item ->
+            ShowcaseCatalog.allGroups.filter { item ->
                 item.title.contains(trimmed, ignoreCase = true) ||
                     item.subtitle.contains(trimmed, ignoreCase = true) ||
                     item.keywords.any { it.contains(trimmed, ignoreCase = true) }
             }
         }
     }
-    val suggestions = remember(trimmed) {
-        if (trimmed.isEmpty()) emptyList()
-        else filtered.map { it.title }.filter { it != trimmed }.take(4)
+    val suggestions = remember(trimmed, filtered) {
+        if (trimmed.isEmpty()) {
+            emptyList()
+        } else {
+            filtered.map { item ->
+                KlickSearchSuggestion(
+                    title = item.title,
+                    tag = item.page.name,
+                    icon = item.icon,
+                )
+            }
+        }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         KlickSearchBar(
             query = query,
             onQueryChange = { query = it },
-            placeholder = "搜索 KlickUI 组件与令牌...",
+            placeholder = "搜索 100+ 组件与设计令牌...",
             suggestions = suggestions,
-            onSuggestionClick = { query = it },
+            showSuggestions = suggestions.isNotEmpty(),
+            onSuggestionClick = { suggestion ->
+                query = suggestion.title
+            },
         )
 
         if (filtered.isEmpty()) {
-            KlickCard(modifier = Modifier.fillMaxWidth()) {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -280,7 +310,7 @@ fun SearchScreen(
                 ) {
                     KlickText(text = "未找到匹配组件", style = KlickTextStyle.LabelLarge)
                     KlickText(
-                        text = "试试搜索 “Surface”、“Button” 或 “胶囊”",
+                        text = "试试搜索 “Surface”、“Button” 或 “弹窗”",
                         style = KlickTextStyle.BodyMedium,
                         muted = true,
                     )
@@ -288,24 +318,34 @@ fun SearchScreen(
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
-                filtered.chunked(2).forEach { rowItems ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(IntrinsicSize.Min),
-                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+                filtered.forEach { item ->
+                    KlickSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { onOpenComponent(item.page) },
+                        contentPadding = PaddingValues(spacing.gutterLg),
                     ) {
-                        rowItems.forEach { item ->
-                            CatalogComponentTile(
-                                item = item,
-                                onClick = { onOpenComponent(item.page) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
-                            )
-                        }
-                        if (rowItems.size == 1) {
-                            Spacer(modifier = Modifier.weight(1f))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            KlickIconBadge(icon = item.icon, accent = item.accent)
+                            Spacer(modifier = Modifier.width(spacing.gutterMd))
+                            Column(modifier = Modifier.weight(1f)) {
+                                KlickText(
+                                    text = item.title,
+                                    style = KlickTextStyle.TitleMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                KlickText(
+                                    text = item.subtitle,
+                                    style = KlickTextStyle.LabelSmall,
+                                    muted = true,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                     }
                 }
@@ -319,16 +359,18 @@ fun SearchScreen(
 fun SettingsScreen(
     darkTheme: Boolean,
     onToggleTheme: () -> Unit,
-    navAccent: AccentToken,
-    onNavAccentChange: (AccentToken) -> Unit,
+    navAccent: KlickAccent,
+    onNavAccentChange: (KlickAccent) -> Unit,
     rtlLayout: Boolean,
     onToggleRtl: () -> Unit,
 ) {
-    val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
-        KlickCard(modifier = Modifier.fillMaxWidth()) {
+        KlickSurface(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(spacing.gutterLg),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -341,49 +383,56 @@ fun SettingsScreen(
                     )
                     Spacer(modifier = Modifier.height(spacing.gutterXs))
                     KlickText(
-                        text = if (darkTheme) "3dp 纯黑硬投影 + 石墨卡片表面" else "2dp 炭黑硬投影 + 柔和灰白画布",
+                        text = if (darkTheme) "3dp #000000 硬投影 · 3dp 按压贴合" else "2dp #1E1E1E 硬投影 · 2dp 按压贴合",
                         style = KlickTextStyle.LabelSmall,
                         muted = true,
                     )
                 }
                 Spacer(modifier = Modifier.width(spacing.gutterMd))
-                KlickButton(
-                    text = if (darkTheme) "切至浅色" else "切至深色",
-                    leadingIcon = if (darkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                    variant = KlickButtonVariant.Accent,
-                    accentColor = colors.accentYellow,
-                    onClick = onToggleTheme,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                ) {
+                    KlickIconBadge(
+                        icon = if (darkTheme) Icons.Outlined.DarkMode else Icons.Outlined.LightMode,
+                        accent = KlickAccent.Yellow,
+                        size = 32.dp,
+                        iconSize = 18.dp,
+                    )
+                    KlickSwitch(
+                        checked = darkTheme,
+                        onCheckedChange = { onToggleTheme() },
+                    )
+                }
             }
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
-            KlickText(text = "导航胶囊激活色", style = KlickTextStyle.HeadlineMedium)
-            KlickCard(modifier = Modifier.fillMaxWidth()) {
+            KlickSectionHeader(title = "导航胶囊激活色")
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
                     verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
                 ) {
-                    listOf(
-                        AccentToken.Yellow,
-                        AccentToken.Mint,
-                        AccentToken.Coral,
-                        AccentToken.Blue,
-                        AccentToken.ElectricPurple,
-                    ).forEach { token ->
-                        KlickButton(
-                            text = token.label,
-                            variant = if (token == navAccent) KlickButtonVariant.Accent else KlickButtonVariant.Surface,
-                            accentColor = token.resolve(colors),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            onClick = { onNavAccentChange(token) },
+                    KlickAccent.entries.forEach { accent ->
+                        KlickChip(
+                            label = accent.displayLabel(),
+                            selected = accent == navAccent,
+                            selectedAccent = accent,
+                            onClick = { onNavAccentChange(accent) },
                         )
                     }
                 }
             }
         }
 
-        KlickCard(modifier = Modifier.fillMaxWidth()) {
+        KlickSurface(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(spacing.gutterLg),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -412,11 +461,14 @@ fun SettingsScreen(
             }
         }
 
-        KlickCard(modifier = Modifier.fillMaxWidth()) {
+        KlickSurface(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(spacing.gutterLg),
+        ) {
             KlickText(text = "关于 KlickUI", style = KlickTextStyle.TitleMedium)
             Spacer(modifier = Modifier.height(spacing.gutterXs))
             KlickText(
-                text = "KlickUI v0.1.0 · 轻新粗野主义（Soft Neo-Brutalism）Jetpack Compose 组件库，提供 1.5dp 结构描边、硬偏移投影与 100ms 物理按压手感。",
+                text = "KlickUI · 轻新粗野主义（Soft Neo-Brutalism）Jetpack Compose 组件库，严格禁用模糊阴影与水波纹。",
                 style = KlickTextStyle.BodyMedium,
                 muted = true,
             )
@@ -428,8 +480,8 @@ private fun Color.toHexString(): String {
     val argb = toArgb()
     val alpha = (argb ushr 24) and 0xFF
     return if (alpha == 0xFF) {
-        String.format("#%06X", argb and 0xFFFFFF)
+        String.format(Locale.US, "#%06X", argb and 0xFFFFFF)
     } else {
-        String.format("#%08X", argb)
+        String.format(Locale.US, "#%08X", argb)
     }
 }

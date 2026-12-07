@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import com.klickui.theme.KlickAccent
 import com.klickui.theme.KlickTheme
 
 class MainActivity : ComponentActivity() {
@@ -24,7 +25,7 @@ class MainActivity : ComponentActivity() {
             val systemDark = isSystemInDarkTheme()
             var darkTheme by rememberSaveable { mutableStateOf(systemDark) }
             var rtlLayout by rememberSaveable { mutableStateOf(false) }
-            var navAccent by rememberSaveable { mutableStateOf(AccentToken.Yellow) }
+            var navAccent by rememberSaveable { mutableStateOf(KlickAccent.Yellow) }
 
             LaunchedEffect(darkTheme) {
                 enableEdgeToEdge(
