@@ -1,0 +1,341 @@
+package com.klickui.components.composite
+
+import android.content.res.Configuration
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
+import com.klickui.components.KlickSurface
+import com.klickui.components.KlickText
+import com.klickui.components.KlickTextStyle
+import com.klickui.icons.KlickIcons
+import com.klickui.theme.KlickAccent
+import com.klickui.theme.KlickMotion
+import com.klickui.theme.KlickTheme
+import kotlinx.coroutines.delay
+
+@Composable
+fun <T> KlickDropdown(
+    options: List<T>,
+    selectedOption: T,
+    onOptionSelected: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    optionLabel: (T) -> String = { it.toString() },
+    label: String? = null,
+    placeholder: String = "请选择",
+    accent: KlickAccent = KlickAccent.Yellow,
+    compact: Boolean = false,
+    enabled: Boolean = true,
+    expanded: Boolean? = null,
+    onExpandedChange: ((Boolean) -> Unit)? = null,
+) {
+    val colors = KlickTheme.colors
+    val spacing = KlickTheme.spacing
+    val elevation = KlickTheme.elevation
+    val density = LocalDensity.current
+
+    var internalExpanded by remember { mutableStateOf(false) }
+    val isExpanded = expanded ?: internalExpanded
+    fun setExpanded(value: Boolean) {
+        if (onExpandedChange != null) {
+            onExpandedChange(value)
+        } else {
+            internalExpanded = value
+        }
+    }
+
+    var shouldShowPopup by remember { mutableStateOf(isExpanded) }
+    var animatingOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(isExpanded) {
+        if (isExpanded) {
+            shouldShowPopup = true
+            animatingOpen = true
+        } else if (shouldShowPopup) {
+            animatingOpen = false
+            delay(KlickMotion.ModalExitDurationMillis.toLong())
+            shouldShowPopup = false
+        }
+    }
+
+    var triggerWidthPx by remember { mutableIntStateOf(0) }
+    var triggerHeightPx by remember { mutableIntStateOf(0) }
+
+    val arrowRotation by animateFloatAsState(
+        targetValue = if (isExpanded) 180f else 0f,
+        animationSpec = tween(
+            durationMillis = KlickMotion.ModalExitDurationMillis,
+            easing = KlickMotion.StandardEasing,
+        ),
+        label = "klickDropdownArrow",
+    )
+    val triggerBorderColor by animateColorAsState(
+        targetValue = when {
+            !enabled -> colors.outline
+            isExpanded && colors.isDark -> accent.resolve(colors)
+            isExpanded -> colors.onSurface
+            else -> colors.outline
+        },
+        animationSpec = KlickMotion.stateSwitchSpec(),
+        label = "klickDropdownBorder",
+    )
+
+    val triggerShape = if (compact) KlickTheme.shapes.small else KlickTheme.shapes.medium
+    val triggerPadding = if (compact) {
+        PaddingValues(horizontal = 10.dp, vertical = 7.dp)
+    } else {
+        PaddingValues(horizontal = 14.dp, vertical = 11.dp)
+    }
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(spacing.gutterXs),
+    ) {
+        if (!label.isNullOrBlank()) {
+            KlickText(
+                text = label,
+                style = KlickTextStyle.LabelMedium,
+                color = colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+
+        Box {
+            KlickSurface(
+                modifier = Modifier
+                    .then(if (compact) Modifier else Modifier.fillMaxWidth())
+                    .onSizeChanged { size ->
+                        triggerWidthPx = size.width
+                        triggerHeightPx = size.height
+                    },
+                shape = triggerShape,
+                backgroundColor = if (enabled) colors.surface else colors.canvas,
+                contentColor = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                borderColor = triggerBorderColor,
+                shadowEnabled = enabled,
+                pressed = isExpanded && enabled,
+                pressTranslation = if (compact) 1.dp else elevation.pressTranslation,
+                enabled = enabled,
+                onClick = { setExpanded(!isExpanded) },
+                role = Role.DropdownList,
+                contentPadding = triggerPadding,
+            ) {
+                Row(
+                    modifier = if (compact) Modifier else Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    val selectedText = if (options.contains(selectedOption)) {
+                        optionLabel(selectedOption)
+                    } else {
+                        placeholder
+                    }
+                    KlickText(
+                        text = selectedText,
+                        style = if (compact) KlickTextStyle.LabelMedium else KlickTextStyle.BodyMedium,
+                        color = if (!enabled) colors.onSurfaceMuted else colors.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = if (compact) Modifier else Modifier.weight(1f),
+                    )
+                    Spacer(modifier = Modifier.width(if (compact) spacing.gutterXs else spacing.gutterSm))
+                    Icon(
+                        imageVector = KlickIcons.KeyboardArrowDown,
+                        contentDescription = null,
+                        tint = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                        modifier = Modifier
+                            .size(18.dp)
+                            .graphicsLayer { rotationZ = arrowRotation },
+                    )
+                }
+            }
+
+            if (shouldShowPopup && options.isNotEmpty()) {
+                val verticalGapPx = with(density) { 6.dp.roundToPx() }
+                val menuScale by animateFloatAsState(
+                    targetValue = if (animatingOpen) 1f else 0.96f,
+                    animationSpec = if (animatingOpen) KlickMotion.modalEnterSpec() else KlickMotion.modalExitSpec(),
+                    label = "klickDropdownScale",
+                )
+                val menuAlpha by animateFloatAsState(
+                    targetValue = if (animatingOpen) 1f else 0f,
+                    animationSpec = if (animatingOpen) KlickMotion.modalEnterSpec() else KlickMotion.modalExitSpec(),
+                    label = "klickDropdownAlpha",
+                )
+                val menuOffsetY by animateDpAsState(
+                    targetValue = if (animatingOpen) 0.dp else (-6).dp,
+                    animationSpec = if (animatingOpen) KlickMotion.modalEnterSpec() else KlickMotion.modalExitSpec(),
+                    label = "klickDropdownOffsetY",
+                )
+                val minMenuWidth = with(density) { triggerWidthPx.toDp() }.coerceAtLeast(112.dp)
+
+                Popup(
+                    alignment = Alignment.TopStart,
+                    offset = IntOffset(0, triggerHeightPx + verticalGapPx),
+                    onDismissRequest = { setExpanded(false) },
+                    properties = PopupProperties(focusable = true),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .padding(end = elevation.shadowOffset, bottom = elevation.shadowOffset)
+                            .graphicsLayer {
+                                transformOrigin = TransformOrigin(0.5f, 0f)
+                                scaleX = menuScale
+                                scaleY = menuScale
+                                alpha = menuAlpha
+                                translationY = menuOffsetY.toPx()
+                            },
+                    ) {
+                        KlickSurface(
+                            modifier = Modifier.widthIn(min = minMenuWidth, max = 340.dp),
+                            shape = KlickTheme.shapes.medium,
+                            backgroundColor = colors.surface,
+                            borderColor = colors.outline,
+                            shadowEnabled = true,
+                        ) {
+                            Column(modifier = Modifier.widthIn(min = minMenuWidth)) {
+                                options.forEachIndexed { index, option ->
+                                    val isSelected = option == selectedOption
+                                    val accentColor = accent.resolve(colors)
+                                    val rowBackground by animateColorAsState(
+                                        targetValue = if (isSelected) accentColor else colors.surface,
+                                        animationSpec = KlickMotion.stateSwitchSpec(),
+                                        label = "klickDropdownRowBg",
+                                    )
+                                    val rowContent by animateColorAsState(
+                                        targetValue = if (isSelected) {
+                                            colors.contentColorFor(accentColor)
+                                        } else {
+                                            colors.onSurface
+                                        },
+                                        animationSpec = KlickMotion.stateSwitchSpec(),
+                                        label = "klickDropdownRowFg",
+                                    )
+
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .background(rowBackground)
+                                            .clickable(
+                                                interactionSource = remember(index) { MutableInteractionSource() },
+                                                indication = null,
+                                                onClick = {
+                                                    onOptionSelected(option)
+                                                    setExpanded(false)
+                                                },
+                                            )
+                                            .padding(horizontal = 14.dp, vertical = 11.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                    ) {
+                                        KlickText(
+                                            text = optionLabel(option),
+                                            style = if (isSelected) KlickTextStyle.LabelLarge else KlickTextStyle.BodyMedium,
+                                            color = rowContent,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        if (isSelected) {
+                                            Spacer(modifier = Modifier.width(spacing.gutterSm))
+                                            Icon(
+                                                imageVector = KlickIcons.Check,
+                                                contentDescription = null,
+                                                tint = rowContent,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                        }
+                                    }
+                                    if (index < options.lastIndex) {
+                                        HorizontalDivider(
+                                            thickness = 1.dp,
+                                            color = colors.outline.copy(alpha = 0.2f),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Preview(name = "KlickDropdown Light", showBackground = true)
+@Composable
+private fun KlickDropdownLightPreview() {
+    KlickDropdownPreviewContent(darkTheme = false)
+}
+
+@Preview(
+    name = "KlickDropdown Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
+@Composable
+private fun KlickDropdownDarkPreview() {
+    KlickDropdownPreviewContent(darkTheme = true)
+}
+
+@Composable
+private fun KlickDropdownPreviewContent(darkTheme: Boolean) {
+    KlickTheme(darkTheme = darkTheme) {
+        Column(
+            modifier = Modifier
+                .background(KlickTheme.colors.canvas)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            KlickDropdown(
+                options = listOf("PNG 无损", "WebP 高效", "JPEG 标准"),
+                selectedOption = "PNG 无损",
+                onOptionSelected = {},
+                label = "导出格式",
+            )
+            KlickDropdown(
+                options = listOf("px", "dp", "rem"),
+                selectedOption = "dp",
+                onOptionSelected = {},
+                compact = true,
+                accent = KlickAccent.Mint,
+            )
+        }
+    }
+}
