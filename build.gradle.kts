@@ -16,7 +16,7 @@ subprojects {
     plugins.withId("com.android.library") {
         apply(plugin = "maven-publish")
         configure<LibraryExtension> {
-            compileSdk { version = release(36) }
+            compileSdk { version = release(37) }
             defaultConfig {
                 minSdk = 24
                 testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
