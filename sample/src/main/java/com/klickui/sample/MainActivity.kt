@@ -7,11 +7,14 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.klickui.theme.KlickTheme
 
 class MainActivity : ComponentActivity() {
@@ -20,6 +23,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val systemDark = isSystemInDarkTheme()
             var darkTheme by rememberSaveable { mutableStateOf(systemDark) }
+            var rtlLayout by rememberSaveable { mutableStateOf(false) }
+            var navAccent by rememberSaveable { mutableStateOf(AccentToken.Yellow) }
 
             LaunchedEffect(darkTheme) {
                 enableEdgeToEdge(
@@ -37,10 +42,18 @@ class MainActivity : ComponentActivity() {
             }
 
             KlickTheme(darkTheme = darkTheme) {
-                KlickDemoApp(
-                    darkTheme = darkTheme,
-                    onToggleTheme = { darkTheme = !darkTheme },
-                )
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides if (rtlLayout) LayoutDirection.Rtl else LayoutDirection.Ltr,
+                ) {
+                    KlickShowcaseApp(
+                        darkTheme = darkTheme,
+                        onToggleTheme = { darkTheme = !darkTheme },
+                        navAccent = navAccent,
+                        onNavAccentChange = { navAccent = it },
+                        rtlLayout = rtlLayout,
+                        onToggleRtl = { rtlLayout = !rtlLayout },
+                    )
+                }
             }
         }
     }
