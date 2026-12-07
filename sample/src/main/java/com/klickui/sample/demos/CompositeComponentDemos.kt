@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.klickui.components.KlickBentoCard
 import com.klickui.components.KlickSectionHeader
+import com.klickui.components.KlickStatusBadge
 import com.klickui.components.KlickSurface
 import com.klickui.components.KlickSwitch
 import com.klickui.components.KlickText
@@ -177,6 +178,8 @@ fun MenusDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     var format by remember { mutableStateOf("JSON Tokens") }
     var themeMode by remember { mutableStateOf("双模式自适应") }
     var compactUnit by remember { mutableStateOf("dp") }
+    val longPresets = remember { (1..12).map { "预设模板 #$it (${it * 10}%)" } }
+    var selectedPreset by remember { mutableStateOf(longPresets[2]) }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(
@@ -204,6 +207,17 @@ fun MenusDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                     },
                     label = "主题策略（霓虹薄荷高亮）",
                     accent = KlickAccent.Mint,
+                )
+
+                KlickDropdown(
+                    options = longPresets,
+                    selectedOption = selectedPreset,
+                    onOptionSelected = {
+                        selectedPreset = it
+                        onShowToast("已选择：$it", KlickToastTone.Default)
+                    },
+                    label = "长列表限高滚动菜单 (maxHeight = 280.dp)",
+                    accent = KlickAccent.Blue,
                 )
 
                 Row(
@@ -325,7 +339,7 @@ fun CardsAndRowsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                     )
                 }
 
-                KlickSectionHeader(title = "3 列紧凑网格卡片")
+                KlickSectionHeader(title = "3 列紧凑网格卡片（支持长按与角标）")
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(spacing.gutterMd),
@@ -335,6 +349,10 @@ fun CardsAndRowsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                         icon = KlickIcons.Layers,
                         accent = KlickAccent.Coral,
                         onClick = { onShowToast("描边规范", KlickToastTone.Default) },
+                        onLongClick = { onShowToast("长按：置顶描边规范", KlickToastTone.Warning) },
+                        badge = {
+                            KlickStatusBadge(text = "HOT", accent = KlickAccent.Yellow)
+                        },
                         modifier = Modifier.weight(1f),
                     )
                     KlickToolGridCard(
@@ -342,6 +360,7 @@ fun CardsAndRowsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                         icon = KlickIcons.Bolt,
                         accent = KlickAccent.Blue,
                         onClick = { onShowToast("动效曲线", KlickToastTone.Default) },
+                        onLongClick = { onShowToast("长按：查看动效曲线", KlickToastTone.Success) },
                         modifier = Modifier.weight(1f),
                     )
                     KlickToolGridCard(

@@ -20,9 +20,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.klickui.components.KlickButton
 import com.klickui.components.KlickButtonVariant
+import com.klickui.components.KlickCheckbox
 import com.klickui.components.KlickChip
+import com.klickui.components.KlickFloatingActionButton
 import com.klickui.components.KlickIconBadge
 import com.klickui.components.KlickIconButton
+import com.klickui.components.KlickRadioButton
+import com.klickui.components.KlickRangeSlider
 import com.klickui.components.KlickSectionHeader
 import com.klickui.components.KlickSlider
 import com.klickui.components.KlickSurface
@@ -172,11 +176,12 @@ fun SurfacesDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 fun ButtonsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
+    var isButtonLoading by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(
-            title = "KlickButton 全变体与禁用态",
-            subtitle = "Primary / Accent / Surface / Destructive · 100ms 物理按压",
+            title = "KlickButton 全变体、加载态与禁用态",
+            subtitle = "Primary / Accent / Surface / Destructive · loading 态禁用点击并平贴阴影",
         ) {
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
@@ -210,7 +215,58 @@ fun ButtonsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                         onClick = { onShowToast("点击破坏性按钮", KlickToastTone.Error) },
                     )
                     KlickButton(
+                        text = if (isButtonLoading) "处理中..." else "点我切换加载态",
+                        variant = KlickButtonVariant.Accent,
+                        accent = KlickAccent.Yellow,
+                        loading = isButtonLoading,
+                        onClick = {
+                            isButtonLoading = true
+                            onShowToast("已进入加载态", KlickToastTone.Warning)
+                        },
+                    )
+                    if (isButtonLoading) {
+                        KlickButton(
+                            text = "重置加载",
+                            variant = KlickButtonVariant.Surface,
+                            onClick = { isButtonLoading = false },
+                        )
+                    }
+                    KlickButton(
                         text = "禁用态",
+                        enabled = false,
+                        onClick = {},
+                    )
+                }
+            }
+        }
+
+        DemoSection(
+            title = "KlickFloatingActionButton 悬浮操作按钮",
+            subtitle = "标准图标 FAB 与扩展文本 FAB · 100ms 物理按压",
+        ) {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+                    verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                ) {
+                    KlickFloatingActionButton(
+                        icon = KlickIcons.Add,
+                        contentDescription = "新建任务",
+                        accent = KlickAccent.Yellow,
+                        onClick = { onShowToast("触发标准 FAB", KlickToastTone.Default) },
+                    )
+                    KlickFloatingActionButton(
+                        text = "快速导出",
+                        icon = KlickIcons.Bolt,
+                        accent = KlickAccent.Mint,
+                        onClick = { onShowToast("触发 Extended FAB", KlickToastTone.Success) },
+                    )
+                    KlickFloatingActionButton(
+                        icon = KlickIcons.Add,
+                        contentDescription = "禁用 FAB",
                         enabled = false,
                         onClick = {},
                     )
@@ -271,6 +327,10 @@ fun ControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     var labeledValue by remember { mutableFloatStateOf(0.72f) }
     var steppedValue by remember { mutableFloatStateOf(0.5f) }
     var rawSlider by remember { mutableFloatStateOf(0.4f) }
+    var rangeValues by remember { mutableStateOf(20f..75f) }
+    var checkExif by remember { mutableStateOf(true) }
+    var checkWebp by remember { mutableStateOf(false) }
+    var selectedCodec by remember { mutableStateOf("PNG") }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(
@@ -335,6 +395,57 @@ fun ControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                         onValueChange = {},
                         enabled = false,
                     )
+                    KlickText(
+                        text = "KlickRangeSlider 区间选择：${rangeValues.start.roundToInt()} – ${rangeValues.endInclusive.roundToInt()}",
+                        style = KlickTextStyle.LabelMedium,
+                        muted = true,
+                    )
+                    KlickRangeSlider(
+                        value = rangeValues,
+                        onValueChange = { rangeValues = it },
+                        valueRange = 0f..100f,
+                        steps = 19,
+                        activeTrackColor = colors.accentMint,
+                    )
+                }
+            }
+        }
+
+        DemoSection(
+            title = "KlickCheckbox & KlickRadioButton",
+            subtitle = "方形复选框与圆形单选框 · 80ms 状态切换与标签重载",
+        ) {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                    KlickCheckbox(
+                        checked = checkExif,
+                        onCheckedChange = { checkExif = it },
+                        label = "保留 EXIF 拍摄信息",
+                        subtitle = "保持原始拍摄时间与色彩配置",
+                        checkedAccent = KlickAccent.Yellow,
+                    )
+                    KlickCheckbox(
+                        checked = checkWebp,
+                        onCheckedChange = { checkWebp = it },
+                        label = "启用无损 WebP 压缩",
+                        checkedAccent = KlickAccent.Mint,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.gutterLg)) {
+                        listOf("PNG", "WebP", "JPEG").forEach { codec ->
+                            KlickRadioButton(
+                                selected = selectedCodec == codec,
+                                onClick = {
+                                    selectedCodec = codec
+                                    onShowToast("选择格式：$codec", KlickToastTone.Default)
+                                },
+                                label = codec,
+                                selectedAccent = KlickAccent.Blue,
+                            )
+                        }
+                    }
                 }
             }
         }

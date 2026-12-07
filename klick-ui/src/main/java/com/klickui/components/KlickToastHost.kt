@@ -19,8 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.klickui.theme.KlickMotion
 import com.klickui.theme.KlickTheme
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -56,7 +55,6 @@ class KlickToastHostState internal constructor(
     private val queueMutex = Mutex()
     private var nextId = 1L
     private var activeJob: Job? = null
-    private var activeCompletion: CompletableDeferred<Unit>? = null
 
     var currentToast by mutableStateOf<KlickToastData?>(null)
         private set
@@ -81,7 +79,6 @@ class KlickToastHostState internal constructor(
         when (policy) {
             KlickToastQueuePolicy.Replace -> {
                 activeJob?.cancel()
-                activeCompletion?.complete(Unit)
                 displaySingle(toast)
             }
             KlickToastQueuePolicy.Queue -> {
@@ -95,47 +92,37 @@ class KlickToastHostState internal constructor(
     fun dismiss() {
         activeJob?.cancel()
         activeJob = null
-        activeCompletion?.complete(Unit)
-        activeCompletion = null
         isVisible = false
         currentToast = null
     }
 
     private suspend fun displaySingle(toast: KlickToastData) = coroutineScope {
-        val completion = CompletableDeferred<Unit>()
-        activeCompletion = completion
-        val job = launch {
+        val job = launch(start = CoroutineStart.UNDISPATCHED) {
+            val thisJob = coroutineContext[Job]
+            activeJob = thisJob
             currentToast = toast
             isVisible = true
             try {
-                delayProvider(toast.durationMillis)
+                try {
+                    delayProvider(toast.durationMillis)
+                } finally {
+                    if (currentToast?.id == toast.id) {
+                        isVisible = false
+                    }
+                }
+                if (currentToast?.id == toast.id) {
+                    delayProvider(KlickMotion.SurfaceExitDurationMillis.toLong())
+                    if (currentToast?.id == toast.id) {
+                        currentToast = null
+                    }
+                }
             } finally {
-                if (currentToast?.id == toast.id) {
-                    isVisible = false
-                }
-            }
-            if (currentToast?.id == toast.id) {
-                delayProvider(KlickMotion.SurfaceExitDurationMillis.toLong())
-                if (currentToast?.id == toast.id) {
-                    currentToast = null
+                if (activeJob === thisJob) {
+                    activeJob = null
                 }
             }
         }
-        activeJob = job
-        try {
-            job.join()
-        } catch (cancelled: CancellationException) {
-            job.cancel()
-            throw cancelled
-        } finally {
-            if (activeJob === job) {
-                activeJob = null
-            }
-            if (activeCompletion === completion) {
-                activeCompletion = null
-            }
-            completion.complete(Unit)
-        }
+        job.join()
     }
 }
 

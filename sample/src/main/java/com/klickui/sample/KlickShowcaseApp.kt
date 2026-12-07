@@ -19,9 +19,9 @@ import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -31,22 +31,25 @@ import androidx.compose.ui.unit.dp
 import com.klickui.components.KlickBottomBarItem
 import com.klickui.components.KlickFloatingBottomBar
 import com.klickui.components.KlickIconButton
-import com.klickui.components.KlickToastBanner
+import com.klickui.components.KlickToastHost
+import com.klickui.components.KlickToastQueuePolicy
 import com.klickui.components.KlickToastTone
 import com.klickui.components.KlickTopBar
+import com.klickui.components.rememberKlickToastHostState
 import com.klickui.sample.demos.ButtonsDemo
 import com.klickui.sample.demos.CardsAndRowsDemo
 import com.klickui.sample.demos.ControlsDemo
+import com.klickui.sample.demos.DataDisplayDemo
 import com.klickui.sample.demos.InputsDemo
 import com.klickui.sample.demos.MenusDemo
 import com.klickui.sample.demos.NavigationDemo
 import com.klickui.sample.demos.OverlaysDemo
-import com.klickui.sample.demos.PlannedCategoryDemo
+import com.klickui.sample.demos.ProgressDemo
 import com.klickui.sample.demos.SurfacesDemo
 import com.klickui.sample.demos.TypographyDemo
 import com.klickui.theme.KlickAccent
 import com.klickui.theme.KlickTheme
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun KlickShowcaseApp(
@@ -64,20 +67,10 @@ fun KlickShowcaseApp(
     var activeCategory by rememberSaveable { mutableStateOf<ComponentCategory?>(null) }
     var dockVisible by rememberSaveable { mutableStateOf(true) }
 
-    var toastMessage by remember { mutableStateOf("") }
-    var toastTone by remember { mutableStateOf(KlickToastTone.Default) }
-    var toastSeq by remember { mutableIntStateOf(0) }
-    var toastVisible by remember { mutableStateOf(false) }
+    val toastHostState = rememberKlickToastHostState()
+    val toastScope = rememberCoroutineScope()
 
     val listState = rememberLazyListState()
-
-    LaunchedEffect(toastSeq) {
-        if (toastSeq > 0) {
-            toastVisible = true
-            delay(1800L)
-            toastVisible = false
-        }
-    }
 
     LaunchedEffect(selectedTab, activeCategory) {
         dockVisible = true
@@ -102,10 +95,18 @@ fun KlickShowcaseApp(
         }
     }
 
-    fun showToast(message: String, tone: KlickToastTone = KlickToastTone.Default) {
-        toastMessage = message
-        toastTone = tone
-        toastSeq += 1
+    fun showToast(
+        message: String,
+        tone: KlickToastTone = KlickToastTone.Default,
+        policy: KlickToastQueuePolicy = KlickToastQueuePolicy.Replace,
+    ) {
+        toastScope.launch {
+            toastHostState.showToast(
+                message = message,
+                tone = tone,
+                policy = policy,
+            )
+        }
     }
 
     BackHandler(enabled = activeCategory != null || selectedTab != ShowcaseTab.Catalog) {
@@ -181,11 +182,15 @@ fun KlickShowcaseApp(
                             onToggleDockVisible = { dockVisible = !dockVisible },
                             onShowToast = ::showToast,
                         )
-                        ComponentCategory.Overlays -> OverlaysDemo(::showToast)
+                        ComponentCategory.Overlays -> OverlaysDemo(
+                            onShowToast = { msg, tone -> showToast(msg, tone) },
+                            onEnqueueToast = { msg, tone ->
+                                showToast(msg, tone, KlickToastQueuePolicy.Queue)
+                            },
+                        )
                         ComponentCategory.Typography -> TypographyDemo()
-                        ComponentCategory.Progress,
-                        ComponentCategory.DataDisplay,
-                        -> PlannedCategoryDemo(ShowcaseCatalog.findEntry(category))
+                        ComponentCategory.Progress -> ProgressDemo(::showToast)
+                        ComponentCategory.DataDisplay -> DataDisplayDemo(::showToast)
                     }
                 } else {
                     when (selectedTab) {
@@ -220,10 +225,8 @@ fun KlickShowcaseApp(
                 .fillMaxWidth()
                 .navigationBarsPadding(),
         ) {
-            KlickToastBanner(
-                message = toastMessage,
-                visible = toastVisible,
-                tone = toastTone,
+            KlickToastHost(
+                hostState = toastHostState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 96.dp),

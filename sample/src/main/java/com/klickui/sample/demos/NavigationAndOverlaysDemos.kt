@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -26,21 +29,23 @@ import com.klickui.components.KlickBottomDrawerContent
 import com.klickui.components.KlickButton
 import com.klickui.components.KlickButtonVariant
 import com.klickui.components.KlickFloatingBottomBar
-import com.klickui.components.KlickIconBadge
 import com.klickui.components.KlickIconButton
 import com.klickui.components.KlickModalDialog
 import com.klickui.components.KlickModalDialogContent
+import com.klickui.components.KlickNavRailItem
+import com.klickui.components.KlickNavigationRail
 import com.klickui.components.KlickSearchBar
 import com.klickui.components.KlickSearchSuggestion
 import com.klickui.components.KlickSurface
 import com.klickui.components.KlickSwitch
+import com.klickui.components.KlickTabRow
 import com.klickui.components.KlickText
+import com.klickui.components.KlickTextField
 import com.klickui.components.KlickTextStyle
 import com.klickui.components.KlickToastBanner
 import com.klickui.components.KlickToastTone
 import com.klickui.components.KlickTopBar
 import com.klickui.icons.KlickIcons
-import com.klickui.sample.CatalogCategoryEntry
 import com.klickui.theme.KlickAccent
 import com.klickui.theme.KlickTheme
 
@@ -53,6 +58,8 @@ fun NavigationDemo(
     val spacing = KlickTheme.spacing
     var query by remember { mutableStateOf("Dropdown") }
     var previewTab by remember { mutableIntStateOf(0) }
+    var railIndex by remember { mutableIntStateOf(0) }
+    var pageTabIndex by remember { mutableIntStateOf(0) }
     var showSuggestions by remember { mutableStateOf(true) }
 
     val allSuggestions = remember {
@@ -97,7 +104,7 @@ fun NavigationDemo(
                     contentPadding = PaddingValues(spacing.gutterMd),
                 ) {
                     KlickTopBar(
-                        title = "二级组件页",
+                        title = "二级组件页（多按钮）",
                         onNavigateBack = { onShowToast("点击返回", KlickToastTone.Default) },
                         actions = {
                             KlickIconButton(
@@ -105,10 +112,30 @@ fun NavigationDemo(
                                 contentDescription = "收藏",
                                 onClick = { onShowToast("收藏组件", KlickToastTone.Success) },
                             )
+                            KlickIconButton(
+                                icon = KlickIcons.Share,
+                                contentDescription = "分享",
+                                onClick = { onShowToast("分享组件", KlickToastTone.Default) },
+                            )
                         },
                     )
                 }
             }
+        }
+
+        DemoSection(
+            title = "KlickTabRow 页内标签栏",
+            subtitle = "180ms 滑块指示条 + 80ms 标签状态切换",
+        ) {
+            KlickTabRow(
+                tabs = listOf("参数设置", "批量队列", "输出日志"),
+                selectedIndex = pageTabIndex,
+                onSelect = {
+                    pageTabIndex = it
+                    onShowToast("切换标签：第 ${it + 1} 项", KlickToastTone.Default)
+                },
+                accent = KlickAccent.Yellow,
+            )
         }
 
         DemoSection(
@@ -167,15 +194,61 @@ fun NavigationDemo(
                 )
             }
         }
+
+        DemoSection(
+            title = "KlickNavigationRail 宽屏侧边悬浮胶囊栏",
+            subtitle = "竖向 180ms 胶囊滑动 + 100ms 微缩按压 · 适配平板与横屏布局",
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+                verticalAlignment = Alignment.Top,
+            ) {
+                KlickNavigationRail(
+                    items = listOf(
+                        KlickNavRailItem("目录", KlickIcons.Widgets),
+                        KlickNavRailItem("令牌", KlickIcons.Layers),
+                        KlickNavRailItem("搜索", KlickIcons.Search),
+                        KlickNavRailItem("设置", KlickIcons.Tune),
+                    ),
+                    selectedIndex = railIndex,
+                    onSelect = {
+                        railIndex = it
+                        onShowToast("侧边导航：索引 $it", KlickToastTone.Default)
+                    },
+                )
+                KlickSurface(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(spacing.gutterLg),
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
+                        KlickText(
+                            text = "宽屏内容面板 · 当前选中第 ${railIndex + 1} 项",
+                            style = KlickTextStyle.TitleMedium,
+                        )
+                        KlickText(
+                            text = "在平板 / 展开态折叠屏中可切换为 KlickNavigationRail 配合双栏主从内容区。",
+                            style = KlickTextStyle.BodyMedium,
+                            muted = true,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
 @Composable
-fun OverlaysDemo(onShowToast: (String, KlickToastTone) -> Unit) {
+fun OverlaysDemo(
+    onShowToast: (String, KlickToastTone) -> Unit,
+    onEnqueueToast: (String, KlickToastTone) -> Unit = onShowToast,
+) {
     val spacing = KlickTheme.spacing
     var showModal by remember { mutableStateOf(false) }
+    var modalConfirmEnabled by remember { mutableStateOf(false) }
     var showAlert by remember { mutableStateOf(false) }
     var showDrawer by remember { mutableStateOf(false) }
+    var drawerInput by remember { mutableStateOf("output_v2") }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(
@@ -208,8 +281,8 @@ fun OverlaysDemo(onShowToast: (String, KlickToastTone) -> Unit) {
         }
 
         DemoSection(
-            title = "KlickToastBanner 多状态提示",
-            subtitle = "硬投影悬浮胶囊提示条",
+            title = "KlickToastHost 队列托管提示",
+            subtitle = "支持 Replace 立即覆盖与 Queue 顺序排队",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
@@ -236,6 +309,15 @@ fun OverlaysDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                         onClick = { onShowToast("校验未通过", KlickToastTone.Error) },
                     )
                 }
+                KlickButton(
+                    text = "连发两条排队 Toast (Queue)",
+                    variant = KlickButtonVariant.Surface,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        onEnqueueToast("第 1 条：正在校验参数...", KlickToastTone.Default)
+                        onEnqueueToast("第 2 条：排队完成并导出！", KlickToastTone.Success)
+                    },
+                )
                 Box(modifier = Modifier.fillMaxWidth()) {
                     KlickToastBanner(
                         message = "KlickToastBanner 静态预览",
@@ -291,17 +373,55 @@ fun OverlaysDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     KlickModalDialog(
         visible = showModal,
         onDismissRequest = { showModal = false },
-        title = "标准确认弹窗",
+        title = "标准确认弹窗（滚动与确认开关）",
         subtitle = "modal-enter 200ms · modal-exit 150ms",
-        onConfirm = {
-            showModal = false
-            onShowToast("已确认标准弹窗", KlickToastTone.Success)
+        confirmEnabled = modalConfirmEnabled,
+        footer = {
+            KlickButton(
+                text = "详情",
+                variant = KlickButtonVariant.Surface,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                onClick = { onShowToast("自定义 footer 第 3 按钮", KlickToastTone.Default) },
+            )
+            KlickButton(
+                text = "取消",
+                variant = KlickButtonVariant.Surface,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                onClick = { showModal = false },
+            )
+            KlickButton(
+                text = "确认",
+                variant = KlickButtonVariant.Accent,
+                accent = KlickAccent.Yellow,
+                enabled = modalConfirmEnabled,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                onClick = {
+                    showModal = false
+                    onShowToast("已确认标准弹窗", KlickToastTone.Success)
+                },
+            )
         },
     ) {
-        KlickText(
-            text = "点击外部遮罩、关闭按钮或操作键均触发 150ms 机械退场。",
-            style = KlickTextStyle.BodyMedium,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                KlickText(text = "允许确认提交", style = KlickTextStyle.LabelMedium)
+                KlickSwitch(
+                    checked = modalConfirmEnabled,
+                    onCheckedChange = { modalConfirmEnabled = it },
+                )
+            }
+            repeat(8) { idx ->
+                KlickText(
+                    text = "更新日志第 ${idx + 1} 条：长内容在弹窗内自动滚动，不会将底部自定义操作栏顶出可视区域。",
+                    style = KlickTextStyle.BodyMedium,
+                    muted = true,
+                )
+            }
+        }
     }
 
     KlickAlertDialog(
@@ -325,8 +445,8 @@ fun OverlaysDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     KlickBottomDrawer(
         visible = showDrawer,
         onDismissRequest = { showDrawer = false },
-        title = "组件参数抽屉",
-        subtitle = "向下拖拽超过 96dp 即可关闭",
+        title = "可滚动与输入抽屉",
+        subtitle = "顶部拖拽或下拉到顶关闭 · 支持 imePadding",
         footer = {
             KlickButton(
                 text = "完成",
@@ -334,68 +454,29 @@ fun OverlaysDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
                     showDrawer = false
-                    onShowToast("已收起抽屉", KlickToastTone.Success)
+                    onShowToast("已保存：$drawerInput", KlickToastTone.Success)
                 },
             )
         },
     ) {
-        KlickText(
-            text = "顶部保留 1.5.dp 描边与硬朗指示条，入场 200ms / 退场 150ms。",
-            style = KlickTextStyle.BodyMedium,
-            muted = true,
-        )
-    }
-}
-
-@Composable
-fun PlannedCategoryDemo(entry: CatalogCategoryEntry) {
-    val colors = KlickTheme.colors
-    val spacing = KlickTheme.spacing
-
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
-        KlickSurface(
-            modifier = Modifier.fillMaxWidth(),
-            backgroundColor = entry.accent.resolve(colors),
-            borderColor = colors.outlineAccent,
-            contentPadding = PaddingValues(spacing.gutterLg),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                KlickIconBadge(
-                    icon = entry.icon,
-                    backgroundColor = colors.accentBadgeBackground,
-                    iconTint = colors.onAccentIcon,
-                )
-                Spacer(modifier = Modifier.width(spacing.gutterMd))
-                Column(modifier = Modifier.weight(1f)) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
+            KlickTextField(
+                value = drawerInput,
+                onValueChange = { drawerInput = it },
+                label = "输出文件名",
+            )
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 180.dp),
+                verticalArrangement = Arrangement.spacedBy(spacing.gutterXs),
+            ) {
+                items((1..12).toList()) { row ->
                     KlickText(
-                        text = "${entry.title} · 架构占位",
-                        style = KlickTextStyle.HeadlineMedium,
-                        color = colors.contentColorFor(entry.accent.resolve(colors)),
+                        text = "预设参数项 #$row · 列表可自由上下滚动",
+                        style = KlickTextStyle.BodyMedium,
+                        muted = true,
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    KlickText(
-                        text = "该分类已在组件目录预留扩展入口，后续按同一套 Token 规范交付。",
-                        style = KlickTextStyle.LabelSmall,
-                        color = colors.contentColorFor(entry.accent.resolve(colors)).copy(alpha = 0.85f),
-                    )
-                }
-            }
-        }
-
-        DemoSection(
-            title = "计划接入组件",
-            subtitle = "复用 KlickSurface、KlickIconBadge 与 KlickMotion",
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
-                entry.plannedComponents.forEach { spec ->
-                    KlickSurface(
-                        modifier = Modifier.fillMaxWidth(),
-                        backgroundColor = colors.surface,
-                        shadowEnabled = false,
-                        contentPadding = PaddingValues(spacing.gutterLg),
-                    ) {
-                        KlickText(text = spec, style = KlickTextStyle.BodyMedium)
-                    }
                 }
             }
         }
