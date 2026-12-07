@@ -15,10 +15,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -34,6 +37,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -41,6 +45,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import com.klickui.R
 import com.klickui.components.KlickSurface
 import com.klickui.components.KlickText
 import com.klickui.components.KlickTextStyle
@@ -58,7 +63,7 @@ fun <T> KlickDropdown(
     modifier: Modifier = Modifier,
     optionLabel: (T) -> String = { it.toString() },
     label: String? = null,
-    placeholder: String = "请选择",
+    placeholder: String? = null,
     accent: KlickAccent = KlickAccent.Yellow,
     compact: Boolean = false,
     enabled: Boolean = true,
@@ -69,6 +74,7 @@ fun <T> KlickDropdown(
     val spacing = KlickTheme.spacing
     val elevation = KlickTheme.elevation
     val density = LocalDensity.current
+    val resolvedPlaceholder = placeholder ?: stringResource(R.string.klick_select_placeholder)
 
     var internalExpanded by remember { mutableStateOf(false) }
     val isExpanded = expanded ?: internalExpanded
@@ -164,7 +170,7 @@ fun <T> KlickDropdown(
                     val selectedText = if (options.contains(selectedOption)) {
                         optionLabel(selectedOption)
                     } else {
-                        placeholder
+                        resolvedPlaceholder
                     }
                     KlickText(
                         text = selectedText,
@@ -229,7 +235,12 @@ fun <T> KlickDropdown(
                             borderColor = colors.outline,
                             shadowEnabled = true,
                         ) {
-                            Column(modifier = Modifier.widthIn(min = minMenuWidth)) {
+                            Column(
+                                modifier = Modifier
+                                    .widthIn(min = minMenuWidth)
+                                    .heightIn(max = 280.dp)
+                                    .verticalScroll(rememberScrollState()),
+                            ) {
                                 options.forEachIndexed { index, option ->
                                     val isSelected = option == selectedOption
                                     val accentColor = accent.resolve(colors)

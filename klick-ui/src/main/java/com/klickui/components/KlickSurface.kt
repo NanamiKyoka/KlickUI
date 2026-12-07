@@ -2,9 +2,10 @@ package com.klickui.components
 
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -65,6 +66,7 @@ fun resolveKlickPressMetrics(
     )
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun KlickSurface(
     modifier: Modifier = Modifier,
@@ -80,6 +82,7 @@ fun KlickSurface(
     pressed: Boolean = false,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
     role: Role? = null,
     interactionSource: MutableInteractionSource? = null,
     contentPadding: PaddingValues = PaddingValues(0.dp),
@@ -103,13 +106,14 @@ fun KlickSurface(
         shadowEnabled = shadowEnabled,
     )
 
-    val clickableModifier = if (onClick != null) {
-        Modifier.clickable(
+    val clickableModifier = if (onClick != null || onLongClick != null) {
+        Modifier.combinedClickable(
             interactionSource = resolvedInteraction,
             indication = null,
             enabled = enabled,
             role = role,
-            onClick = onClick,
+            onClick = onClick ?: {},
+            onLongClick = onLongClick,
         )
     } else {
         Modifier

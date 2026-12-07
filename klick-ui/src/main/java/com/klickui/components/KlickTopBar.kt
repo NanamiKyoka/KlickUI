@@ -9,16 +9,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.klickui.R
 import com.klickui.icons.KlickIcons
 import com.klickui.theme.KlickTheme
 
@@ -27,11 +30,12 @@ fun KlickTopBar(
     title: String,
     modifier: Modifier = Modifier,
     onNavigateBack: (() -> Unit)? = null,
-    navigationDescription: String = "返回",
+    navigationDescription: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
+    val resolvedNavDescription = navigationDescription ?: stringResource(R.string.klick_navigate_back)
 
     if (onNavigateBack == null) {
         Row(
@@ -60,7 +64,7 @@ fun KlickTopBar(
         ) {
             KlickIconButton(
                 icon = KlickIcons.ArrowBack,
-                contentDescription = navigationDescription,
+                contentDescription = resolvedNavDescription,
                 onClick = onNavigateBack,
             )
             Spacer(modifier = Modifier.width(spacing.gutterSm))
@@ -75,7 +79,9 @@ fun KlickTopBar(
             )
             Spacer(modifier = Modifier.width(spacing.gutterSm))
             Box(
-                modifier = Modifier.size(width = 40.dp, height = 40.dp),
+                modifier = Modifier
+                    .widthIn(min = 40.dp)
+                    .heightIn(min = 40.dp),
                 contentAlignment = Alignment.CenterEnd,
             ) {
                 Row(

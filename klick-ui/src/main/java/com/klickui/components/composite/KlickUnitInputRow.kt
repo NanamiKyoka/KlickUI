@@ -31,12 +31,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.klickui.R
 import com.klickui.components.KlickSurface
 import com.klickui.components.KlickText
 import com.klickui.components.KlickTextStyle
@@ -160,12 +162,13 @@ fun <T> KlickUnitInputRow(
 fun KlickSwapButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    contentDescription: String = "互换单位",
+    contentDescription: String? = null,
     icon: ImageVector = KlickIcons.SwapHoriz,
     accent: KlickAccent = KlickAccent.Yellow,
     enabled: Boolean = true,
 ) {
     val colors = KlickTheme.colors
+    val resolvedContentDescription = contentDescription ?: stringResource(R.string.klick_swap_units)
     var swapTurns by remember { mutableIntStateOf(0) }
     val rotation by animateFloatAsState(
         targetValue = swapTurns * 180f,
@@ -197,7 +200,7 @@ fun KlickSwapButton(
     ) {
         Icon(
             imageVector = icon,
-            contentDescription = contentDescription,
+            contentDescription = resolvedContentDescription,
             tint = iconColor,
             modifier = Modifier
                 .size(20.dp)

@@ -1,0 +1,20 @@
+<resources>
+    <string name="klick_navigate_back">Navigate back</string>
+    <string name="klick_close">Close</string>
+    <string name="klick_close_drawer">Close drawer</string>
+    <string name="klick_confirm">Confirm</string>
+    <string name="klick_cancel">Cancel</string>
+    <string name="klick_delete">Delete</string>
+    <string name="klick_keep">Keep</string>
+    <string name="klick_search_placeholder">Search tools...</string>
+    <string name="klick_clear_search">Clear search</string>
+    <string name="klick_select_placeholder">Select</string>
+    <string name="klick_import_file">Import file</string>
+    <string name="klick_clear_file">Clear file</string>
+    <string name="klick_decrease">Decrease</string>
+    <string name="klick_increase">Increase</string>
+    <string name="klick_copy">Copy</string>
+    <string name="klick_share">Share</string>
+    <string name="klick_export">Export</string>
+    <string name="klick_swap_units">Swap units</string>
+</resources>

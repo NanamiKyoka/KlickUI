@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -33,6 +34,8 @@ fun KlickToolGridCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    onLongClick: (() -> Unit)? = null,
+    badge: (@Composable () -> Unit)? = null,
     interactionSource: MutableInteractionSource? = null,
 ) {
     val colors = KlickTheme.colors
@@ -48,38 +51,46 @@ fun KlickToolGridCard(
         shadowEnabled = enabled,
         enabled = enabled,
         onClick = onClick,
+        onLongClick = onLongClick,
         role = Role.Button,
         interactionSource = resolvedInteraction,
         contentPadding = PaddingValues(spacing.gutterMd),
         contentAlignment = Alignment.Center,
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            KlickIconBadge(
-                icon = icon,
-                accent = accent,
-                backgroundColor = if (enabled) accent.resolve(colors) else colors.surface,
-                iconTint = if (enabled) {
-                    colors.badgeIconColorFor(accent.resolve(colors))
-                } else {
-                    colors.onSurfaceMuted
-                },
-                size = 40.dp,
-                iconSize = 22.dp,
-            )
-            Spacer(modifier = Modifier.height(spacing.gutterSm))
-            KlickText(
-                text = title,
-                style = KlickTextStyle.LabelMedium,
-                color = if (enabled) colors.onSurface else colors.onSurfaceMuted,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis,
-            )
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                KlickIconBadge(
+                    icon = icon,
+                    accent = accent,
+                    backgroundColor = if (enabled) accent.resolve(colors) else colors.surface,
+                    iconTint = if (enabled) {
+                        colors.badgeIconColorFor(accent.resolve(colors))
+                    } else {
+                        colors.onSurfaceMuted
+                    },
+                    size = 40.dp,
+                    iconSize = 22.dp,
+                )
+                Spacer(modifier = Modifier.height(spacing.gutterSm))
+                KlickText(
+                    text = title,
+                    style = KlickTextStyle.LabelMedium,
+                    color = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (badge != null) {
+                Box(modifier = Modifier.align(Alignment.TopEnd)) {
+                    badge()
+                }
+            }
         }
     }
 }

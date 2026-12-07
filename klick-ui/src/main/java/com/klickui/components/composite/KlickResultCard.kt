@@ -16,9 +16,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.klickui.R
 import com.klickui.components.KlickIconButton
 import com.klickui.components.KlickSurface
 import com.klickui.components.KlickText
@@ -38,6 +40,9 @@ fun KlickResultCard(
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
+    val copyDescription = stringResource(R.string.klick_copy)
+    val shareDescription = stringResource(R.string.klick_share)
+    val exportDescription = stringResource(R.string.klick_export)
     val resolvedBodyBg = contentBackgroundColor ?: colors.canvas
 
     KlickSurface(
@@ -68,7 +73,7 @@ fun KlickResultCard(
                     if (onCopy != null) {
                         KlickIconButton(
                             icon = KlickIcons.ContentCopy,
-                            contentDescription = "复制",
+                            contentDescription = copyDescription,
                             size = 34.dp,
                             iconSize = 18.dp,
                             backgroundColor = colors.surface,
@@ -78,7 +83,7 @@ fun KlickResultCard(
                     if (onShare != null) {
                         KlickIconButton(
                             icon = KlickIcons.Share,
-                            contentDescription = "分享",
+                            contentDescription = shareDescription,
                             size = 34.dp,
                             iconSize = 18.dp,
                             backgroundColor = colors.surface,
@@ -88,7 +93,7 @@ fun KlickResultCard(
                     if (onExport != null) {
                         KlickIconButton(
                             icon = KlickIcons.Download,
-                            contentDescription = "导出",
+                            contentDescription = exportDescription,
                             size = 34.dp,
                             iconSize = 18.dp,
                             backgroundColor = colors.accentYellow,

@@ -13,12 +13,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,10 +35,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.klickui.R
 import com.klickui.icons.KlickIcons
 import com.klickui.theme.KlickAccent
 import com.klickui.theme.KlickMotion
@@ -101,11 +110,14 @@ fun KlickModalDialog(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    confirmText: String = "确认",
-    dismissText: String? = "取消",
+    confirmText: String? = null,
+    dismissText: String? = null,
+    showDismissButton: Boolean = true,
+    confirmEnabled: Boolean = true,
     onConfirm: () -> Unit = onDismissRequest,
     confirmAccent: KlickAccent = KlickAccent.Yellow,
     dismissOnClickOutside: Boolean = true,
+    footer: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     KlickAnimatedModalHost(
@@ -132,8 +144,12 @@ fun KlickModalDialog(
 
         Box(
             modifier = Modifier
-                .padding(horizontal = KlickTheme.spacing.gutterLg)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(horizontal = KlickTheme.spacing.gutterLg, vertical = KlickTheme.spacing.gutterLg)
                 .widthIn(max = 380.dp)
+                .heightIn(max = 560.dp)
                 .fillMaxWidth()
                 .graphicsLayer {
                     scaleX = scale
@@ -153,8 +169,11 @@ fun KlickModalDialog(
                 onDismissRequest = onDismissRequest,
                 confirmText = confirmText,
                 dismissText = dismissText,
+                showDismissButton = showDismissButton,
+                confirmEnabled = confirmEnabled,
                 onConfirm = onConfirm,
                 confirmAccent = confirmAccent,
+                footer = footer,
                 modifier = modifier,
                 content = content,
             )
@@ -168,14 +187,20 @@ fun KlickModalDialogContent(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    confirmText: String = "确认",
-    dismissText: String? = "取消",
+    confirmText: String? = null,
+    dismissText: String? = null,
+    showDismissButton: Boolean = true,
+    confirmEnabled: Boolean = true,
     onConfirm: () -> Unit = onDismissRequest,
     confirmAccent: KlickAccent = KlickAccent.Yellow,
+    footer: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
+    val resolvedConfirmText = confirmText ?: stringResource(R.string.klick_confirm)
+    val resolvedDismissText = dismissText ?: stringResource(R.string.klick_cancel)
+    val closeDescription = stringResource(R.string.klick_close)
 
     KlickSurface(
         modifier = modifier.fillMaxWidth(),
@@ -197,7 +222,7 @@ fun KlickModalDialogContent(
                 )
                 KlickIconButton(
                     icon = KlickIcons.Close,
-                    contentDescription = "关闭",
+                    contentDescription = closeDescription,
                     size = 32.dp,
                     iconSize = 18.dp,
                     backgroundColor = colors.canvas,
@@ -215,28 +240,40 @@ fun KlickModalDialogContent(
             }
 
             Spacer(modifier = Modifier.height(spacing.gutterMd))
-            content()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                content = content,
+            )
             Spacer(modifier = Modifier.height(spacing.gutterLg))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (!dismissText.isNullOrBlank()) {
+                if (footer != null) {
+                    footer()
+                } else {
+                    if (showDismissButton && resolvedDismissText.isNotBlank()) {
+                        KlickButton(
+                            text = resolvedDismissText,
+                            variant = KlickButtonVariant.Surface,
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                            onClick = onDismissRequest,
+                        )
+                    }
                     KlickButton(
-                        text = dismissText,
-                        variant = KlickButtonVariant.Surface,
+                        text = resolvedConfirmText,
+                        variant = KlickButtonVariant.Accent,
+                        accent = confirmAccent,
+                        enabled = confirmEnabled,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                        onClick = onDismissRequest,
+                        onClick = onConfirm,
                     )
                 }
-                KlickButton(
-                    text = confirmText,
-                    variant = KlickButtonVariant.Accent,
-                    accent = confirmAccent,
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                    onClick = onConfirm,
-                )
             }
         }
     }

@@ -24,10 +24,12 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.klickui.R
 import com.klickui.components.KlickIconBadge
 import com.klickui.components.KlickIconButton
 import com.klickui.components.KlickSurface
@@ -51,7 +53,7 @@ fun KlickFileDropzone(
     onPickFile: () -> Unit,
     onClearFile: () -> Unit,
     modifier: Modifier = Modifier,
-    emptyTitle: String = "导入文件",
+    emptyTitle: String? = null,
     emptyAccent: KlickAccent = KlickAccent.Blue,
     selectedAccent: KlickAccent = KlickAccent.Mint,
     dashed: Boolean = true,
@@ -60,6 +62,8 @@ fun KlickFileDropzone(
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
     val elevation = KlickTheme.elevation
+    val resolvedEmptyTitle = emptyTitle ?: stringResource(R.string.klick_import_file)
+    val clearFileDescription = stringResource(R.string.klick_clear_file)
 
     AnimatedContent(
         targetState = selectedFile,
@@ -124,7 +128,7 @@ fun KlickFileDropzone(
                     )
                     Spacer(modifier = Modifier.height(spacing.gutterSm))
                     KlickText(
-                        text = emptyTitle,
+                        text = resolvedEmptyTitle,
                         style = KlickTextStyle.TitleMedium,
                         color = if (enabled) colors.onSurface else colors.onSurfaceMuted,
                         maxLines = 1,
@@ -194,7 +198,7 @@ fun KlickFileDropzone(
                     Spacer(modifier = Modifier.width(spacing.gutterSm))
                     KlickIconButton(
                         icon = KlickIcons.Close,
-                        contentDescription = "清除文件",
+                        contentDescription = clearFileDescription,
                         size = 34.dp,
                         iconSize = 18.dp,
                         backgroundColor = colors.canvas,

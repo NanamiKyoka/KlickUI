@@ -33,10 +33,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.klickui.R
 import com.klickui.icons.KlickIcons
 import com.klickui.theme.KlickMotion
 import com.klickui.theme.KlickTheme
@@ -53,7 +55,7 @@ fun KlickSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "搜索 100+ 实用工具...",
+    placeholder: String? = null,
     suggestions: List<KlickSearchSuggestion> = emptyList(),
     showSuggestions: Boolean = false,
     onSuggestionClick: (KlickSearchSuggestion) -> Unit = {},
@@ -64,6 +66,8 @@ fun KlickSearchBar(
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
+    val resolvedPlaceholder = placeholder ?: stringResource(R.string.klick_search_placeholder)
+    val clearDescription = stringResource(R.string.klick_clear_search)
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
     val isFocused by resolvedInteraction.collectIsFocusedAsState()
 
@@ -125,7 +129,7 @@ fun KlickSearchBar(
                         decorationBox = { innerTextField ->
                             if (query.isEmpty()) {
                                 KlickText(
-                                    text = placeholder,
+                                    text = resolvedPlaceholder,
                                     style = KlickTextStyle.BodyMedium,
                                     color = colors.onSurfaceMuted,
                                     maxLines = 1,
@@ -152,7 +156,7 @@ fun KlickSearchBar(
                     ) {
                         Icon(
                             imageVector = KlickIcons.Close,
-                            contentDescription = "清除搜索",
+                            contentDescription = clearDescription,
                             tint = colors.onSurfaceMuted,
                             modifier = Modifier.size(18.dp),
                         )
