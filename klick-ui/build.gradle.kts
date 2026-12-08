@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.klickui"
+    namespace = "com.nanami.klickui"
 }
 
 dependencies {

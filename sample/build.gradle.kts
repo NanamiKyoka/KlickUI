@@ -4,10 +4,10 @@ plugins {
 }
 
 android {
-    namespace = "com.klickui.sample"
+    namespace = "com.nanami.klickui.sample"
     compileSdk { version = release(37) }
     defaultConfig {
-        applicationId = "com.klickui.sample"
+        applicationId = "com.nanami.klickui.sample"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

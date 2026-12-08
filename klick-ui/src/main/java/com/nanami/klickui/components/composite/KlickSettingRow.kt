@@ -1,0 +1,146 @@
+package com.nanami.klickui.components.composite
+
+import android.content.res.Configuration
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.nanami.klickui.components.KlickIconBadge
+import com.nanami.klickui.components.KlickSurface
+import com.nanami.klickui.components.KlickSwitch
+import com.nanami.klickui.components.KlickText
+import com.nanami.klickui.components.KlickTextStyle
+import com.nanami.klickui.icons.KlickIcons
+import com.nanami.klickui.theme.KlickAccent
+import com.nanami.klickui.theme.KlickTheme
+
+@Composable
+fun KlickSettingRow(
+    title: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    accent: KlickAccent = KlickAccent.Yellow,
+    subtitle: String? = null,
+    onClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    trailing: @Composable () -> Unit = {},
+) {
+    val colors = KlickTheme.colors
+    val spacing = KlickTheme.spacing
+
+    KlickSurface(
+        modifier = modifier.fillMaxWidth(),
+        shape = KlickTheme.shapes.medium,
+        backgroundColor = if (enabled) colors.surface else colors.canvas,
+        contentColor = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+        borderColor = colors.outline,
+        shadowEnabled = enabled,
+        enabled = enabled,
+        onClick = onClick,
+        role = if (onClick != null) Role.Button else null,
+        contentPadding = PaddingValues(horizontal = spacing.gutterLg, vertical = spacing.gutterMd),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            KlickIconBadge(
+                icon = icon,
+                accent = accent,
+                backgroundColor = if (enabled) accent.resolve(colors) else colors.surface,
+                iconTint = if (enabled) {
+                    colors.badgeIconColorFor(accent.resolve(colors))
+                } else {
+                    colors.onSurfaceMuted
+                },
+                size = 36.dp,
+                iconSize = 20.dp,
+            )
+            Spacer(modifier = Modifier.width(spacing.gutterMd))
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                KlickText(
+                    text = title,
+                    style = KlickTextStyle.TitleMedium,
+                    color = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (!subtitle.isNullOrBlank()) {
+                    KlickText(
+                        text = subtitle,
+                        style = KlickTextStyle.LabelSmall,
+                        muted = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(spacing.gutterMd))
+            Box(contentAlignment = Alignment.CenterEnd) {
+                trailing()
+            }
+        }
+    }
+}
+
+@Preview(name = "KlickSettingRow Light", showBackground = true)
+@Composable
+private fun KlickSettingRowLightPreview() {
+    KlickSettingRowPreviewContent(darkTheme = false)
+}
+
+@Preview(
+    name = "KlickSettingRow Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
+@Composable
+private fun KlickSettingRowDarkPreview() {
+    KlickSettingRowPreviewContent(darkTheme = true)
+}
+
+@Composable
+private fun KlickSettingRowPreviewContent(darkTheme: Boolean) {
+    KlickTheme(darkTheme = darkTheme) {
+        Column(
+            modifier = Modifier
+                .background(KlickTheme.colors.canvas)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            KlickSettingRow(
+                title = "物理按压触感",
+                subtitle = "100ms press-down 机械反馈",
+                icon = KlickIcons.TouchApp,
+                accent = KlickAccent.Yellow,
+            ) {
+                KlickSwitch(checked = true, onCheckedChange = {})
+            }
+            KlickSettingRow(
+                title = "布局方向",
+                icon = KlickIcons.Tune,
+                accent = KlickAccent.Mint,
+                onClick = {},
+            ) {
+                KlickText(text = "LTR", style = KlickTextStyle.LabelMedium, muted = true)
+            }
+        }
+    }
+}
