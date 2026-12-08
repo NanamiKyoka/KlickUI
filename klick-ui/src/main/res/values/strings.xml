@@ -17,4 +17,7 @@
     <string name="klick_share">Share</string>
     <string name="klick_export">Export</string>
     <string name="klick_swap_units">Swap units</string>
+    <string name="klick_expand">Expand</string>
+    <string name="klick_collapse">Collapse</string>
+    <string name="klick_empty_state_title">Nothing here yet</string>
 </resources>

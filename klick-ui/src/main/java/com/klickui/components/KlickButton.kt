@@ -16,11 +16,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.klickui.icons.KlickIcons
 import com.klickui.theme.KlickAccent
@@ -31,6 +34,33 @@ enum class KlickButtonVariant {
     Accent,
     Surface,
     Destructive,
+    Ghost,
+}
+
+internal data class KlickButtonStyleSpec(
+    val shadowEnabled: Boolean,
+    val borderWidth: Dp,
+    val pressTranslation: Dp,
+)
+
+internal fun resolveKlickButtonStyleSpec(
+    variant: KlickButtonVariant,
+    interactive: Boolean,
+    defaultBorderWidth: Dp,
+    defaultPressTranslation: Dp,
+    borderWidthOverride: Dp? = null,
+): KlickButtonStyleSpec = when (variant) {
+    KlickButtonVariant.Ghost -> KlickButtonStyleSpec(
+        shadowEnabled = false,
+        borderWidth = (borderWidthOverride ?: 0.dp).coerceAtLeast(0.dp),
+        pressTranslation = if (interactive) 1.dp else 0.dp,
+    )
+
+    else -> KlickButtonStyleSpec(
+        shadowEnabled = interactive,
+        borderWidth = (borderWidthOverride ?: defaultBorderWidth).coerceAtLeast(0.dp),
+        pressTranslation = defaultPressTranslation,
+    )
 }
 
 @Composable
@@ -45,29 +75,55 @@ fun KlickButton(
     leadingIcon: ImageVector? = null,
     trailingIcon: ImageVector? = null,
     shape: Shape = KlickTheme.shapes.medium,
+    borderWidth: Dp? = null,
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
     interactionSource: MutableInteractionSource? = null,
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
+    val elevation = KlickTheme.elevation
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
     val interactive = enabled && !loading
+    val styleSpec = resolveKlickButtonStyleSpec(
+        variant = variant,
+        interactive = interactive,
+        defaultBorderWidth = elevation.borderWidth,
+        defaultPressTranslation = elevation.pressTranslation,
+        borderWidthOverride = borderWidth,
+    )
 
-    val containerColor = when {
-        !enabled -> colors.canvas
-        variant == KlickButtonVariant.Primary && colors.isDark -> colors.accentYellow
-        variant == KlickButtonVariant.Primary -> colors.primary
-        variant == KlickButtonVariant.Accent -> accent.resolve(colors)
-        variant == KlickButtonVariant.Surface -> colors.surface
-        variant == KlickButtonVariant.Destructive -> colors.accentCoral
-        else -> colors.surface
+    val containerColor = if (variant == KlickButtonVariant.Ghost) {
+        if (!enabled) {
+            Color.Transparent
+        } else {
+            val pressProgress = rememberKlickPressProgress(
+                interactionSource = resolvedInteraction,
+                pressed = loading && enabled,
+                enabled = interactive,
+            )
+            val pressedTint = colors.onSurface.copy(alpha = if (colors.isDark) 0.12f else 0.08f)
+            lerp(Color.Transparent, pressedTint, pressProgress.value)
+        }
+    } else {
+        when {
+            !enabled -> colors.canvas
+            variant == KlickButtonVariant.Primary && colors.isDark -> colors.accentYellow
+            variant == KlickButtonVariant.Primary -> colors.primary
+            variant == KlickButtonVariant.Accent -> accent.resolve(colors)
+            variant == KlickButtonVariant.Surface -> colors.surface
+            variant == KlickButtonVariant.Destructive -> colors.accentCoral
+            else -> colors.surface
+        }
     }
     val contentColor = when {
         !enabled -> colors.onSurfaceMuted
+        variant == KlickButtonVariant.Ghost -> colors.onSurface
         else -> colors.contentColorFor(containerColor)
     }
     val borderColor = when {
+        !enabled && variant == KlickButtonVariant.Ghost -> colors.outline.copy(alpha = 0.45f)
         !enabled -> colors.outline
+        variant == KlickButtonVariant.Ghost -> colors.outline
         else -> colors.borderColorFor(containerColor)
     }
 
@@ -77,7 +133,9 @@ fun KlickButton(
         backgroundColor = containerColor,
         contentColor = contentColor,
         borderColor = borderColor,
-        shadowEnabled = interactive,
+        borderWidth = styleSpec.borderWidth,
+        shadowEnabled = styleSpec.shadowEnabled,
+        pressTranslation = styleSpec.pressTranslation,
         pressed = loading && enabled,
         enabled = interactive,
         onClick = onClick,
@@ -95,7 +153,7 @@ fun KlickButton(
                     size = 16.dp,
                     strokeWidth = 2.dp,
                     color = contentColor,
-                    trackColor = containerColor,
+                    trackColor = if (variant == KlickButtonVariant.Ghost) colors.surface else containerColor,
                     borderColor = borderColor,
                 )
                 Spacer(modifier = Modifier.width(spacing.gutterSm))
@@ -182,6 +240,20 @@ private fun KlickButtonPreviewContent(darkTheme: Boolean) {
                 KlickButton(
                     text = "禁用态",
                     enabled = false,
+                    onClick = {},
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                KlickButton(
+                    text = "Ghost",
+                    variant = KlickButtonVariant.Ghost,
+                    onClick = {},
+                )
+                KlickButton(
+                    text = "Ghost 细描边",
+                    variant = KlickButtonVariant.Ghost,
+                    borderWidth = 1.dp,
+                    leadingIcon = KlickIcons.Edit,
                     onClick = {},
                 )
             }

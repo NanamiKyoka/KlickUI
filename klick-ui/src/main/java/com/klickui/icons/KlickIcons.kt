@@ -939,6 +939,113 @@ object KlickIcons {
         }
     }
 
+    val MoreVert: ImageVector by lazy {
+        materialIcon("MoreVert") {
+            moveTo(12f, 8f)
+            curveToRelative(1.1f, 0f, 2f, -0.9f, 2f, -2f)
+            reflectiveCurveToRelative(-0.9f, -2f, -2f, -2f)
+            reflectiveCurveToRelative(-2f, 0.9f, -2f, 2f)
+            reflectiveCurveToRelative(0.9f, 2f, 2f, 2f)
+            close()
+            moveTo(12f, 10f)
+            curveToRelative(-1.1f, 0f, -2f, 0.9f, -2f, 2f)
+            reflectiveCurveToRelative(0.9f, 2f, 2f, 2f)
+            reflectiveCurveToRelative(2f, -0.9f, 2f, -2f)
+            reflectiveCurveToRelative(-0.9f, -2f, -2f, -2f)
+            close()
+            moveTo(12f, 16f)
+            curveToRelative(-1.1f, 0f, -2f, 0.9f, -2f, 2f)
+            reflectiveCurveToRelative(0.9f, 2f, 2f, 2f)
+            reflectiveCurveToRelative(2f, -0.9f, 2f, -2f)
+            reflectiveCurveToRelative(-0.9f, -2f, -2f, -2f)
+            close()
+        }
+    }
+
+    val Edit: ImageVector by lazy {
+        materialIcon("Edit") {
+            moveTo(3f, 17.25f)
+            verticalLineTo(21f)
+            horizontalLineToRelative(3.75f)
+            lineTo(17.81f, 9.94f)
+            lineToRelative(-3.75f, -3.75f)
+            lineTo(3f, 17.25f)
+            close()
+            moveTo(20.71f, 7.04f)
+            curveToRelative(0.39f, -0.39f, 0.39f, -1.02f, 0f, -1.41f)
+            lineToRelative(-2.34f, -2.34f)
+            curveToRelative(-0.39f, -0.39f, -1.02f, -0.39f, -1.41f, 0f)
+            lineToRelative(-1.83f, 1.83f)
+            lineToRelative(3.75f, 3.75f)
+            lineToRelative(1.83f, -1.83f)
+            close()
+        }
+    }
+
+    val Delete: ImageVector by lazy {
+        materialIcon("Delete") {
+            moveTo(6f, 19f)
+            curveToRelative(0f, 1.1f, 0.9f, 2f, 2f, 2f)
+            horizontalLineToRelative(8f)
+            curveToRelative(1.1f, 0f, 2f, -0.9f, 2f, -2f)
+            verticalLineTo(7f)
+            horizontalLineTo(6f)
+            verticalLineToRelative(12f)
+            close()
+            moveTo(19f, 4f)
+            horizontalLineToRelative(-3.5f)
+            lineToRelative(-1f, -1f)
+            horizontalLineToRelative(-5f)
+            lineToRelative(-1f, 1f)
+            horizontalLineTo(5f)
+            verticalLineToRelative(2f)
+            horizontalLineToRelative(14f)
+            verticalLineTo(4f)
+            close()
+        }
+    }
+
+    val DragHandle: ImageVector by lazy {
+        materialIcon("DragHandle") {
+            moveTo(20f, 9f)
+            horizontalLineTo(4f)
+            verticalLineToRelative(2f)
+            horizontalLineToRelative(16f)
+            verticalLineTo(9f)
+            close()
+            moveTo(4f, 15f)
+            horizontalLineToRelative(16f)
+            verticalLineToRelative(-2f)
+            horizontalLineTo(4f)
+            verticalLineToRelative(2f)
+            close()
+        }
+    }
+
+    val Inbox: ImageVector by lazy {
+        materialIcon("Inbox") {
+            moveTo(19f, 3f)
+            horizontalLineTo(4.99f)
+            curveToRelative(-1.11f, 0f, -1.98f, 0.89f, -1.98f, 2f)
+            lineTo(3f, 19f)
+            curveToRelative(0f, 1.1f, 0.88f, 2f, 1.99f, 2f)
+            horizontalLineTo(19f)
+            curveToRelative(1.1f, 0f, 2f, -0.9f, 2f, -2f)
+            verticalLineTo(5f)
+            curveToRelative(0f, -1.11f, -0.9f, -2f, -2f, -2f)
+            close()
+            moveTo(19f, 15f)
+            horizontalLineToRelative(-4f)
+            curveToRelative(0f, 1.66f, -1.35f, 3f, -3f, 3f)
+            reflectiveCurveToRelative(-3f, -1.34f, -3f, -3f)
+            horizontalLineTo(4.99f)
+            verticalLineTo(5f)
+            horizontalLineTo(19f)
+            verticalLineToRelative(10f)
+            close()
+        }
+    }
+
     private fun materialIcon(
         name: String,
         block: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit,

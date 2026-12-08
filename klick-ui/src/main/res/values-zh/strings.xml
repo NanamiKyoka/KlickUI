@@ -17,4 +17,7 @@
     <string name="klick_share">分享</string>
     <string name="klick_export">导出</string>
     <string name="klick_swap_units">互换单位</string>
+    <string name="klick_expand">展开</string>
+    <string name="klick_collapse">收起</string>
+    <string name="klick_empty_state_title">暂无内容</string>
 </resources>
