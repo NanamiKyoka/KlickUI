@@ -1,5 +1,7 @@
 package com.klickui.sample.demos
 
+import android.content.res.Configuration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -16,11 +19,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.klickui.components.KlickButton
 import com.klickui.components.KlickButtonVariant
 import com.klickui.components.KlickDivider
 import com.klickui.components.KlickDividerOrientation
+import com.klickui.components.KlickEmptyState
 import com.klickui.components.KlickLoadingIndicator
 import com.klickui.components.KlickProgressBar
 import com.klickui.components.KlickStatusBadge
@@ -241,6 +246,62 @@ fun DataDisplayDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                     }
                 }
             }
+        }
+
+        DemoSection(
+            title = "KlickEmptyState 统一空状态占位",
+            subtitle = "居中图标徽章 + 标题 / 副标题 + 可选 Ghost / Primary 操作按钮",
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                KlickEmptyState(
+                    title = "暂无导出记录",
+                    subtitle = "点击下方按钮创建首个导出任务，或重置筛选条件。",
+                    accent = KlickAccent.Yellow,
+                    actionText = "新建任务",
+                    onAction = { onShowToast("创建首个导出任务", KlickToastTone.Success) },
+                    secondaryActionText = "重置筛选",
+                    onSecondaryAction = { onShowToast("已重置筛选条件", KlickToastTone.Default) },
+                )
+                KlickEmptyState(
+                    title = "无边框画布空态",
+                    subtitle = "适用于全屏空列表背景，无外层描边与硬投影。",
+                    icon = KlickIcons.UploadFile,
+                    accent = KlickAccent.Mint,
+                    bordered = false,
+                )
+            }
+        }
+    }
+}
+
+@Preview(name = "DataDisplayDemo Light", showBackground = true)
+@Composable
+private fun DataDisplayDemoLightPreview() {
+    KlickTheme(darkTheme = false) {
+        Column(
+            modifier = Modifier
+                .background(KlickTheme.colors.canvas)
+                .padding(16.dp),
+        ) {
+            DataDisplayDemo(onShowToast = { _, _ -> })
+        }
+    }
+}
+
+@Preview(
+    name = "DataDisplayDemo Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
+@Composable
+private fun DataDisplayDemoDarkPreview() {
+    KlickTheme(darkTheme = true) {
+        Column(
+            modifier = Modifier
+                .background(KlickTheme.colors.canvas)
+                .padding(16.dp),
+        ) {
+            DataDisplayDemo(onShowToast = { _, _ -> })
         }
     }
 }

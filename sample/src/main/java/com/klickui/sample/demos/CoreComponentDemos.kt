@@ -1,12 +1,16 @@
 package com.klickui.sample.demos
 
+import android.content.res.Configuration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.klickui.components.KlickButton
 import com.klickui.components.KlickButtonVariant
@@ -181,61 +186,121 @@ fun ButtonsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(
             title = "KlickButton 全变体、加载态与禁用态",
-            subtitle = "Primary / Accent / Surface / Destructive · loading 态禁用点击并平贴阴影",
+            subtitle = "Primary / Accent / Surface / Destructive / Ghost · loading 态禁用点击并平贴阴影",
         ) {
-            KlickSurface(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(spacing.gutterLg),
-            ) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
-                    verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                KlickSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(spacing.gutterLg),
                 ) {
-                    KlickButton(
-                        text = "主按钮",
-                        variant = KlickButtonVariant.Primary,
-                        onClick = { onShowToast("点击主按钮", KlickToastTone.Default) },
-                    )
-                    KlickButton(
-                        text = "多巴胺强调",
-                        variant = KlickButtonVariant.Accent,
-                        accent = KlickAccent.Mint,
-                        leadingIcon = KlickIcons.Bolt,
-                        onClick = { onShowToast("点击多巴胺按钮", KlickToastTone.Success) },
-                    )
-                    KlickButton(
-                        text = "次要操作",
-                        variant = KlickButtonVariant.Surface,
-                        trailingIcon = KlickIcons.ArrowForward,
-                        onClick = { onShowToast("点击次要按钮", KlickToastTone.Default) },
-                    )
-                    KlickButton(
-                        text = "破坏性操作",
-                        variant = KlickButtonVariant.Destructive,
-                        onClick = { onShowToast("点击破坏性按钮", KlickToastTone.Error) },
-                    )
-                    KlickButton(
-                        text = if (isButtonLoading) "处理中..." else "点我切换加载态",
-                        variant = KlickButtonVariant.Accent,
-                        accent = KlickAccent.Yellow,
-                        loading = isButtonLoading,
-                        onClick = {
-                            isButtonLoading = true
-                            onShowToast("已进入加载态", KlickToastTone.Warning)
-                        },
-                    )
-                    if (isButtonLoading) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                        verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                    ) {
                         KlickButton(
-                            text = "重置加载",
+                            text = "主按钮",
+                            variant = KlickButtonVariant.Primary,
+                            onClick = { onShowToast("点击主按钮", KlickToastTone.Default) },
+                        )
+                        KlickButton(
+                            text = "多巴胺强调",
+                            variant = KlickButtonVariant.Accent,
+                            accent = KlickAccent.Mint,
+                            leadingIcon = KlickIcons.Bolt,
+                            onClick = { onShowToast("点击多巴胺按钮", KlickToastTone.Success) },
+                        )
+                        KlickButton(
+                            text = "次要操作",
                             variant = KlickButtonVariant.Surface,
-                            onClick = { isButtonLoading = false },
+                            trailingIcon = KlickIcons.ArrowForward,
+                            onClick = { onShowToast("点击次要按钮", KlickToastTone.Default) },
+                        )
+                        KlickButton(
+                            text = "破坏性操作",
+                            variant = KlickButtonVariant.Destructive,
+                            onClick = { onShowToast("点击破坏性按钮", KlickToastTone.Error) },
+                        )
+                        KlickButton(
+                            text = "Ghost 无描边",
+                            variant = KlickButtonVariant.Ghost,
+                            onClick = { onShowToast("点击 Ghost 无描边按钮", KlickToastTone.Default) },
+                        )
+                        KlickButton(
+                            text = "Ghost 细描边",
+                            variant = KlickButtonVariant.Ghost,
+                            borderWidth = 1.dp,
+                            leadingIcon = KlickIcons.Edit,
+                            onClick = { onShowToast("点击 Ghost 细描边按钮", KlickToastTone.Default) },
+                        )
+                        KlickButton(
+                            text = if (isButtonLoading) "处理中..." else "点我切换加载态",
+                            variant = KlickButtonVariant.Accent,
+                            accent = KlickAccent.Yellow,
+                            loading = isButtonLoading,
+                            onClick = {
+                                isButtonLoading = true
+                                onShowToast("已进入加载态", KlickToastTone.Warning)
+                            },
+                        )
+                        if (isButtonLoading) {
+                            KlickButton(
+                                text = "重置加载",
+                                variant = KlickButtonVariant.Surface,
+                                onClick = { isButtonLoading = false },
+                            )
+                        }
+                        KlickButton(
+                            text = "禁用态",
+                            enabled = false,
+                            onClick = {},
+                        )
+                        KlickButton(
+                            text = "Ghost 禁用",
+                            variant = KlickButtonVariant.Ghost,
+                            borderWidth = 1.dp,
+                            enabled = false,
+                            onClick = {},
                         )
                     }
-                    KlickButton(
-                        text = "禁用态",
-                        enabled = false,
-                        onClick = {},
-                    )
+                }
+
+                KlickSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(spacing.gutterLg),
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
+                        KlickText(text = "高频行内操作区（Ghost 轻量按钮）", style = KlickTextStyle.TitleMedium)
+                        KlickText(
+                            text = "用于弹窗次操作、卡片底部工具栏等密集按钮区域，避免过多硬投影造成视觉拥挤。",
+                            style = KlickTextStyle.BodyMedium,
+                            muted = true,
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            KlickButton(
+                                text = "取消",
+                                variant = KlickButtonVariant.Ghost,
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
+                                onClick = { onShowToast("行内 Ghost：取消", KlickToastTone.Default) },
+                            )
+                            KlickButton(
+                                text = "详情",
+                                variant = KlickButtonVariant.Ghost,
+                                borderWidth = 1.dp,
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
+                                onClick = { onShowToast("行内 Ghost：详情", KlickToastTone.Default) },
+                            )
+                            Spacer(modifier = Modifier.weight(1f))
+                            KlickButton(
+                                text = "保存",
+                                variant = KlickButtonVariant.Primary,
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 7.dp),
+                                onClick = { onShowToast("保存更改", KlickToastTone.Success) },
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -545,6 +610,38 @@ fun TypographyDemo() {
                     )
                 }
             }
+        }
+    }
+}
+
+@Preview(name = "ButtonsDemo Light", showBackground = true)
+@Composable
+private fun ButtonsDemoLightPreview() {
+    KlickTheme(darkTheme = false) {
+        Column(
+            modifier = Modifier
+                .background(KlickTheme.colors.canvas)
+                .padding(16.dp),
+        ) {
+            ButtonsDemo(onShowToast = { _, _ -> })
+        }
+    }
+}
+
+@Preview(
+    name = "ButtonsDemo Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
+@Composable
+private fun ButtonsDemoDarkPreview() {
+    KlickTheme(darkTheme = true) {
+        Column(
+            modifier = Modifier
+                .background(KlickTheme.colors.canvas)
+                .padding(16.dp),
+        ) {
+            ButtonsDemo(onShowToast = { _, _ -> })
         }
     }
 }

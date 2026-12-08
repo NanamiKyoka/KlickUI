@@ -1,15 +1,18 @@
 package com.klickui.sample.demos
 
+import android.content.res.Configuration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -17,9 +20,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.klickui.components.KlickAlertDialog
 import com.klickui.components.KlickAlertDialogContent
@@ -28,12 +33,15 @@ import com.klickui.components.KlickBottomDrawer
 import com.klickui.components.KlickBottomDrawerContent
 import com.klickui.components.KlickButton
 import com.klickui.components.KlickButtonVariant
+import com.klickui.components.KlickFloatingActionButton
 import com.klickui.components.KlickFloatingBottomBar
 import com.klickui.components.KlickIconButton
+import com.klickui.components.KlickListItem
 import com.klickui.components.KlickModalDialog
 import com.klickui.components.KlickModalDialogContent
 import com.klickui.components.KlickNavRailItem
 import com.klickui.components.KlickNavigationRail
+import com.klickui.components.KlickScaffold
 import com.klickui.components.KlickSearchBar
 import com.klickui.components.KlickSearchSuggestion
 import com.klickui.components.KlickSurface
@@ -45,9 +53,11 @@ import com.klickui.components.KlickTextStyle
 import com.klickui.components.KlickToastBanner
 import com.klickui.components.KlickToastTone
 import com.klickui.components.KlickTopBar
+import com.klickui.components.rememberKlickToastHostState
 import com.klickui.icons.KlickIcons
 import com.klickui.theme.KlickAccent
 import com.klickui.theme.KlickTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun NavigationDemo(
@@ -61,6 +71,9 @@ fun NavigationDemo(
     var railIndex by remember { mutableIntStateOf(0) }
     var pageTabIndex by remember { mutableIntStateOf(0) }
     var showSuggestions by remember { mutableStateOf(true) }
+    var scaffoldTab by remember { mutableIntStateOf(0) }
+    val scaffoldToastState = rememberKlickToastHostState()
+    val scaffoldScope = rememberCoroutineScope()
 
     val allSuggestions = remember {
         listOf(
@@ -79,6 +92,89 @@ fun NavigationDemo(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
+        DemoSection(
+            title = "KlickScaffold 页面骨架（内嵌实时预览）",
+            subtitle = "统一 canvas 背景 · 安全区 insets · 托管 topBar / bottomBar / FAB / ToastHost 与底部避让",
+        ) {
+            KlickSurface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(420.dp),
+                shape = KlickTheme.shapes.large,
+            ) {
+                KlickScaffold(
+                    contentWindowInsets = WindowInsets(0),
+                    topBar = {
+                        KlickTopBar(
+                            title = "KlickScaffold",
+                            actions = {
+                                KlickIconButton(
+                                    icon = KlickIcons.MoreVert,
+                                    contentDescription = "更多",
+                                    onClick = {
+                                        scaffoldScope.launch {
+                                            scaffoldToastState.showToast(
+                                                message = "顶栏触发骨架内 Toast",
+                                                tone = KlickToastTone.Default,
+                                            )
+                                        }
+                                    },
+                                )
+                            },
+                        )
+                    },
+                    bottomBar = {
+                        KlickFloatingBottomBar(
+                            items = listOf(
+                                KlickBottomBarItem("目录", KlickIcons.Widgets),
+                                KlickBottomBarItem("文件", KlickIcons.GridView),
+                                KlickBottomBarItem("收藏", KlickIcons.Bookmark),
+                            ),
+                            selectedIndex = scaffoldTab,
+                            onSelect = { scaffoldTab = it },
+                        )
+                    },
+                    floatingActionButton = {
+                        KlickFloatingActionButton(
+                            icon = KlickIcons.Add,
+                            contentDescription = "新建",
+                            accent = KlickAccent.Yellow,
+                            onClick = {
+                                scaffoldScope.launch {
+                                    scaffoldToastState.showToast(
+                                        message = "FAB 已自动避让悬浮底栏",
+                                        tone = KlickToastTone.Success,
+                                    )
+                                }
+                            },
+                        )
+                    },
+                    toastHostState = scaffoldToastState,
+                ) { innerPadding ->
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = spacing.pageMargin,
+                            top = innerPadding.calculateTopPadding() + spacing.gutterXs,
+                            end = spacing.pageMargin,
+                            bottom = innerPadding.calculateBottomPadding(),
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                    ) {
+                        items((1..6).toList()) { idx ->
+                            KlickListItem(
+                                headline = "骨架列表项 #$idx (Tab ${scaffoldTab + 1})",
+                                supportingText = "底部内边距已自动为悬浮底栏留出避让空间",
+                                onClick = {
+                                    onShowToast("点击骨架内第 $idx 项", KlickToastTone.Default)
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         DemoSection(
             title = "KlickTopBar 双布局",
             subtitle = "首页大标题 (22sp Bold) vs 二级详情页返回 + 居中标题",
@@ -479,6 +575,46 @@ fun OverlaysDemo(
                     )
                 }
             }
+        }
+    }
+}
+
+@Preview(name = "NavigationDemo Light", showBackground = true)
+@Composable
+private fun NavigationDemoLightPreview() {
+    KlickTheme(darkTheme = false) {
+        Column(
+            modifier = Modifier
+                .background(KlickTheme.colors.canvas)
+                .padding(16.dp),
+        ) {
+            NavigationDemo(
+                dockVisible = true,
+                onToggleDockVisible = {},
+                onShowToast = { _, _ -> },
+            )
+        }
+    }
+}
+
+@Preview(
+    name = "NavigationDemo Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
+@Composable
+private fun NavigationDemoDarkPreview() {
+    KlickTheme(darkTheme = true) {
+        Column(
+            modifier = Modifier
+                .background(KlickTheme.colors.canvas)
+                .padding(16.dp),
+        ) {
+            NavigationDemo(
+                dockVisible = true,
+                onToggleDockVisible = {},
+                onShowToast = { _, _ -> },
+            )
         }
     }
 }

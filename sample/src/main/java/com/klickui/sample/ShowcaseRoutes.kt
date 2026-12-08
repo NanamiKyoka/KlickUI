@@ -75,10 +75,10 @@ object ShowcaseCatalog {
         CatalogCategoryEntry(
             category = ComponentCategory.Buttons,
             title = "按钮与操作",
-            subtitle = "Button · Loading · FAB · SwapButton",
+            subtitle = "Button · Ghost · Loading · FAB · Swap",
             icon = Icons.Outlined.SmartButton,
             accent = KlickAccent.Coral,
-            keywords = listOf("button", "iconbutton", "swap", "fab", "floating", "loading", "primary", "destructive", "按钮", "悬浮"),
+            keywords = listOf("button", "ghost", "iconbutton", "swap", "fab", "floating", "loading", "primary", "destructive", "按钮", "轻量", "悬浮"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.Controls,
@@ -99,26 +99,26 @@ object ShowcaseCatalog {
         CatalogCategoryEntry(
             category = ComponentCategory.Menus,
             title = "下拉与弹出菜单",
-            subtitle = "KlickDropdown · 150/200ms 浮层",
+            subtitle = "KlickDropdown · KlickPopupMenu · 浮层",
             icon = KlickIcons.KeyboardArrowDown,
             accent = KlickAccent.Yellow,
-            keywords = listOf("dropdown", "menu", "popup", "select", "下拉", "菜单", "选择器"),
+            keywords = listOf("dropdown", "menu", "popup", "popupmenu", "select", "下拉", "菜单", "弹出菜单", "选择器"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.CardsAndRows,
             title = "卡片与设置行",
-            subtitle = "ResultCard · SettingRow · Bento · GridCard",
+            subtitle = "ExpandableCard · ListItem · SettingRow · Bento",
             icon = Icons.Outlined.Dashboard,
             accent = KlickAccent.Purple,
-            keywords = listOf("resultcard", "settingrow", "bento", "gridcard", "section", "卡片", "设置行"),
+            keywords = listOf("expandable", "expandablecard", "listitem", "resultcard", "settingrow", "bento", "gridcard", "section", "卡片", "折叠", "列表行", "设置行"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.Navigation,
             title = "导航与检索栏",
-            subtitle = "TopBar · BottomBar · NavRail · TabRow · Search",
+            subtitle = "Scaffold · TopBar · BottomBar · NavRail · Search",
             icon = Icons.Outlined.ViewCarousel,
             accent = KlickAccent.ElectricPurple,
-            keywords = listOf("topbar", "bottombar", "rail", "navigationrail", "tabrow", "searchbar", "navigation", "导航", "标签", "搜索"),
+            keywords = listOf("scaffold", "topbar", "bottombar", "rail", "navigationrail", "tabrow", "searchbar", "navigation", "骨架", "导航", "标签", "搜索"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.Overlays,
@@ -148,10 +148,10 @@ object ShowcaseCatalog {
         CatalogCategoryEntry(
             category = ComponentCategory.DataDisplay,
             title = "数据与统计展示",
-            subtitle = "StatCard · KeyValueTable · Divider",
+            subtitle = "StatCard · KeyValueTable · EmptyState · Divider",
             icon = KlickIcons.Layers,
             accent = KlickAccent.Purple,
-            keywords = listOf("stat", "statcard", "table", "keyvalue", "divider", "data", "数据", "指标", "表格", "分割线"),
+            keywords = listOf("stat", "statcard", "table", "keyvalue", "empty", "emptystate", "divider", "data", "数据", "指标", "表格", "空状态", "分割线"),
             implemented = true,
         ),
     )

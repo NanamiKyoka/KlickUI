@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.klickui.components.KlickButton
 import com.klickui.components.KlickButtonVariant
 import com.klickui.components.KlickChip
+import com.klickui.components.KlickEmptyState
 import com.klickui.components.KlickIconBadge
 import com.klickui.components.KlickSearchBar
 import com.klickui.components.KlickSearchSuggestion
@@ -304,23 +305,14 @@ fun SearchScreen(
         )
 
         if (filtered.isEmpty()) {
-            KlickSurface(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(spacing.gutterLg),
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(spacing.gutterXs),
-                ) {
-                    KlickText(text = "未找到匹配组件分类", style = KlickTextStyle.LabelLarge)
-                    KlickText(
-                        text = "试试搜索 “Dropdown”、“Segmented”、“Stepper” 或 “Dropzone”",
-                        style = KlickTextStyle.BodyMedium,
-                        muted = true,
-                    )
-                }
-            }
+            KlickEmptyState(
+                title = "未找到匹配组件分类",
+                subtitle = "试试搜索 “PopupMenu”、“ExpandableCard”、“ListItem” 或 “Scaffold”",
+                icon = KlickIcons.Search,
+                accent = KlickAccent.Yellow,
+                actionText = "清空搜索词",
+                onAction = { query = "" },
+            )
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
                 filtered.forEach { item ->

@@ -1,10 +1,16 @@
 package com.klickui.sample.demos
 
+import android.content.res.Configuration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -13,8 +19,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.klickui.components.KlickBentoCard
+import com.klickui.components.KlickButton
+import com.klickui.components.KlickButtonVariant
+import com.klickui.components.KlickIconBadge
+import com.klickui.components.KlickIconButton
+import com.klickui.components.KlickListItem
 import com.klickui.components.KlickSectionHeader
 import com.klickui.components.KlickStatusBadge
 import com.klickui.components.KlickSurface
@@ -25,7 +37,12 @@ import com.klickui.components.KlickTextStyle
 import com.klickui.components.KlickToastTone
 import com.klickui.components.KlickToolGridCard
 import com.klickui.components.composite.KlickDropdown
+import com.klickui.components.composite.KlickExpandableCard
 import com.klickui.components.composite.KlickFileDropzone
+import com.klickui.components.composite.KlickPopupMenu
+import com.klickui.components.composite.KlickPopupMenuContent
+import com.klickui.components.composite.KlickPopupMenuEntry
+import com.klickui.components.composite.KlickPopupMenuGroup
 import com.klickui.components.composite.KlickResultCard
 import com.klickui.components.composite.KlickSelectedFile
 import com.klickui.components.composite.KlickSettingRow
@@ -181,8 +198,154 @@ fun MenusDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     var compactAdaptive by remember { mutableStateOf("自动") }
     val longPresets = remember { (1..12).map { "预设模板 #$it (${it * 10}%)" } }
     var selectedPreset by remember { mutableStateOf(longPresets[2]) }
+    var showLeftMenu by remember { mutableStateOf(false) }
+    var showRightMenu by remember { mutableStateOf(false) }
+    var showScrollableMenu by remember { mutableStateOf(false) }
+
+    val popupGroups = remember(onShowToast) {
+        listOf(
+            KlickPopupMenuGroup(
+                title = "快捷操作",
+                items = listOf(
+                    KlickPopupMenuEntry.Item(
+                        label = "编辑预设",
+                        icon = KlickIcons.Edit,
+                        highlighted = true,
+                        onClick = { onShowToast("点击：编辑预设", KlickToastTone.Default) },
+                    ),
+                    KlickPopupMenuEntry.Item(
+                        label = "复制配置",
+                        icon = KlickIcons.ContentCopy,
+                        supportingText = "生成副本至当前工作区",
+                        onClick = { onShowToast("已复制配置", KlickToastTone.Success) },
+                    ),
+                    KlickPopupMenuEntry.Item(
+                        label = "导出归档（禁用）",
+                        icon = KlickIcons.Download,
+                        enabled = false,
+                        onClick = {},
+                    ),
+                ),
+            ),
+            KlickPopupMenuGroup(
+                title = "危险操作",
+                items = listOf(
+                    KlickPopupMenuEntry.Item(
+                        label = "删除预设",
+                        icon = KlickIcons.Delete,
+                        destructive = true,
+                        onClick = { onShowToast("触发危险操作：删除预设", KlickToastTone.Error) },
+                    ),
+                ),
+            ),
+        )
+    }
+    val scrollableEntries = remember(onShowToast) {
+        buildList {
+            add(KlickPopupMenuEntry.SectionHeader("限高滚动分组"))
+            (1..10).forEach { idx ->
+                add(
+                    KlickPopupMenuEntry.Item(
+                        label = "工作区方案 #$idx",
+                        icon = if (idx == 2) KlickIcons.Star else KlickIcons.Layers,
+                        highlighted = idx == 2,
+                        onClick = { onShowToast("选择：工作区方案 #$idx", KlickToastTone.Default) },
+                    ),
+                )
+            }
+            add(KlickPopupMenuEntry.Divider)
+            add(
+                KlickPopupMenuEntry.Item(
+                    label = "清空历史记录",
+                    icon = KlickIcons.Delete,
+                    destructive = true,
+                    onClick = { onShowToast("已清空历史记录", KlickToastTone.Error) },
+                ),
+            )
+        }
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
+        DemoSection(
+            title = "KlickPopupMenu 锚定弹出操作菜单",
+            subtitle = "分组标题 · 图标 · 高亮 / 危险色 · 禁用态 · 分割线 · maxHeight 滚动与 RTL 校正",
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                KlickSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(spacing.gutterLg),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box {
+                            KlickIconButton(
+                                icon = KlickIcons.MoreVert,
+                                contentDescription = "左侧锚定菜单",
+                                onClick = { showLeftMenu = true },
+                            )
+                            KlickPopupMenu(
+                                expanded = showLeftMenu,
+                                onDismissRequest = { showLeftMenu = false },
+                                groups = popupGroups,
+                                horizontalAlignment = Alignment.Start,
+                            )
+                        }
+
+                        Box {
+                            KlickButton(
+                                text = "限高滚动菜单",
+                                variant = KlickButtonVariant.Surface,
+                                trailingIcon = KlickIcons.KeyboardArrowDown,
+                                onClick = { showScrollableMenu = true },
+                            )
+                            KlickPopupMenu(
+                                expanded = showScrollableMenu,
+                                onDismissRequest = { showScrollableMenu = false },
+                                entries = scrollableEntries,
+                                maxHeight = 220.dp,
+                                accent = KlickAccent.Mint,
+                            )
+                        }
+
+                        Box {
+                            KlickIconButton(
+                                icon = KlickIcons.MoreVert,
+                                contentDescription = "右对齐菜单",
+                                backgroundColor = KlickTheme.colors.accentYellow,
+                                onClick = { showRightMenu = true },
+                            )
+                            KlickPopupMenu(
+                                expanded = showRightMenu,
+                                onDismissRequest = { showRightMenu = false },
+                                groups = popupGroups,
+                                horizontalAlignment = Alignment.End,
+                            )
+                        }
+                    }
+                }
+
+                KlickPopupMenuContent(
+                    entries = remember(popupGroups) {
+                        buildList {
+                            popupGroups.forEachIndexed { index, group ->
+                                if (!group.title.isNullOrBlank()) {
+                                    add(KlickPopupMenuEntry.SectionHeader(group.title!!))
+                                }
+                                addAll(group.items)
+                                if (index < popupGroups.lastIndex) {
+                                    add(KlickPopupMenuEntry.Divider)
+                                }
+                            }
+                        }
+                    },
+                    onDismissRequest = {},
+                )
+            }
+        }
+
         DemoSection(
             title = "KlickDropdown 硬朗下拉选择器",
             subtitle = "150ms 箭头旋转 · 200ms/150ms 浮层进出场 · 80ms 选中反色",
@@ -261,8 +424,155 @@ fun CardsAndRowsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     val spacing = KlickTheme.spacing
     var hapticsEnabled by remember { mutableStateOf(true) }
     var highContrastEnabled by remember { mutableStateOf(true) }
+    var exportExpanded by remember { mutableStateOf(true) }
+    var queueExpanded by remember { mutableStateOf(false) }
+    var listLayerSelected by remember { mutableStateOf(true) }
+    var autoBackupEnabled by remember { mutableStateOf(true) }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
+        DemoSection(
+            title = "KlickExpandableCard 可折叠卡片容器",
+            subtitle = "受控展开态 · 计数标签 · klickHardShadowOverflow 防止内部硬投影裁切",
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                KlickExpandableCard(
+                    title = "高级导出管线",
+                    subtitle = "展开内部含硬投影控件，首帧不裁切且宽度对齐",
+                    count = 3,
+                    badgeAccent = KlickAccent.Mint,
+                    expanded = exportExpanded,
+                    onExpandedChange = { exportExpanded = it },
+                    leading = {
+                        KlickIconBadge(
+                            icon = KlickIcons.Tune,
+                            accent = KlickAccent.Mint,
+                            size = 36.dp,
+                            iconSize = 20.dp,
+                        )
+                    },
+                ) {
+                    KlickText(
+                        text = "内部支持任意表单、开关与带硬投影按钮组合。",
+                        style = KlickTextStyle.BodyMedium,
+                        muted = true,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
+                        KlickButton(
+                            text = "立即执行",
+                            variant = KlickButtonVariant.Primary,
+                            onClick = { onShowToast("执行高级导出", KlickToastTone.Success) },
+                        )
+                        KlickButton(
+                            text = "收起面板",
+                            variant = KlickButtonVariant.Ghost,
+                            borderWidth = 1.dp,
+                            onClick = { exportExpanded = false },
+                        )
+                    }
+                }
+
+                KlickExpandableCard(
+                    title = "待处理队列",
+                    subtitle = "点击展开查看详情",
+                    count = 128,
+                    badgeAccent = KlickAccent.Blue,
+                    expanded = queueExpanded,
+                    onExpandedChange = { queueExpanded = it },
+                ) {
+                    KlickText(
+                        text = "当前队列共 128 项任务（徽章自动截断为 99+）。",
+                        style = KlickTextStyle.BodyMedium,
+                        muted = true,
+                    )
+                }
+
+                KlickExpandableCard(
+                    title = "已锁定配置",
+                    badgeText = "LOCKED",
+                    expanded = false,
+                    enabled = false,
+                    onExpandedChange = {},
+                ) {}
+            }
+        }
+
+        DemoSection(
+            title = "KlickListItem 通用列表行",
+            subtitle = "支持自定义 leading / trailing 插槽、多按钮组合、开关、点击与长按",
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                KlickListItem(
+                    overlineText = "PRESET · 01",
+                    headline = "高对比度导出配置",
+                    supportingText = "支持多操作按钮组合与 Ghost 轻量操作",
+                    leading = {
+                        KlickIconBadge(
+                            icon = KlickIcons.Layers,
+                            accent = KlickAccent.Yellow,
+                            size = 36.dp,
+                            iconSize = 20.dp,
+                        )
+                    },
+                    trailing = {
+                        KlickButton(
+                            text = "编辑",
+                            variant = KlickButtonVariant.Ghost,
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                            onClick = { onShowToast("编辑高对比度配置", KlickToastTone.Default) },
+                        )
+                        KlickIconButton(
+                            icon = KlickIcons.ContentCopy,
+                            contentDescription = "复制",
+                            size = 34.dp,
+                            iconSize = 18.dp,
+                            onClick = { onShowToast("已复制列表项", KlickToastTone.Success) },
+                        )
+                    },
+                    onClick = { onShowToast("点击列表行", KlickToastTone.Default) },
+                    onLongClick = { onShowToast("长按：置顶列表项", KlickToastTone.Warning) },
+                )
+
+                KlickListItem(
+                    headline = "可拖拽与选中列表行",
+                    supportingText = "点击切换选中态，长按触发排序反馈",
+                    selected = listLayerSelected,
+                    accent = KlickAccent.Mint,
+                    leading = {
+                        Icon(
+                            imageVector = KlickIcons.DragHandle,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    },
+                    trailing = {
+                        KlickSwitch(
+                            checked = autoBackupEnabled,
+                            onCheckedChange = { autoBackupEnabled = it },
+                            checkedAccent = KlickAccent.Yellow,
+                        )
+                    },
+                    onClick = { listLayerSelected = !listLayerSelected },
+                    onLongClick = { onShowToast("长按触发拖拽排序", KlickToastTone.Default) },
+                )
+
+                KlickListItem(
+                    headline = "禁用列表行",
+                    supportingText = "无硬投影扁平状态",
+                    enabled = false,
+                    leading = {
+                        Icon(
+                            imageVector = KlickIcons.Tune,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    },
+                    trailing = {
+                        KlickText(text = "只读", style = KlickTextStyle.LabelSmall, muted = true)
+                    },
+                )
+            }
+        }
+
         DemoSection(
             title = "KlickResultCard 结果输出卡片",
             subtitle = "顶部复制 / 分享 / 导出按钮组 + 高对比度槽位",
@@ -382,6 +692,70 @@ fun CardsAndRowsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                     )
                 }
             }
+        }
+    }
+}
+
+@Preview(name = "MenusDemo Light", showBackground = true)
+@Composable
+private fun MenusDemoLightPreview() {
+    KlickTheme(darkTheme = false) {
+        Column(
+            modifier = Modifier
+                .background(KlickTheme.colors.canvas)
+                .padding(16.dp),
+        ) {
+            MenusDemo(onShowToast = { _, _ -> })
+        }
+    }
+}
+
+@Preview(
+    name = "MenusDemo Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
+@Composable
+private fun MenusDemoDarkPreview() {
+    KlickTheme(darkTheme = true) {
+        Column(
+            modifier = Modifier
+                .background(KlickTheme.colors.canvas)
+                .padding(16.dp),
+        ) {
+            MenusDemo(onShowToast = { _, _ -> })
+        }
+    }
+}
+
+@Preview(name = "CardsAndRowsDemo Light", showBackground = true)
+@Composable
+private fun CardsAndRowsDemoLightPreview() {
+    KlickTheme(darkTheme = false) {
+        Column(
+            modifier = Modifier
+                .background(KlickTheme.colors.canvas)
+                .padding(16.dp),
+        ) {
+            CardsAndRowsDemo(onShowToast = { _, _ -> })
+        }
+    }
+}
+
+@Preview(
+    name = "CardsAndRowsDemo Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
+@Composable
+private fun CardsAndRowsDemoDarkPreview() {
+    KlickTheme(darkTheme = true) {
+        Column(
+            modifier = Modifier
+                .background(KlickTheme.colors.canvas)
+                .padding(16.dp),
+        ) {
+            CardsAndRowsDemo(onShowToast = { _, _ -> })
         }
     }
 }
