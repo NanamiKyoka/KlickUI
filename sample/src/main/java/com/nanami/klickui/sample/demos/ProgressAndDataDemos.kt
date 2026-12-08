@@ -52,7 +52,6 @@ fun ProgressDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(
             title = "KlickProgressBar 线形进度条",
-            subtitle = "支持确定进度、分段刻度与循环不定态",
         ) {
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
@@ -87,7 +86,6 @@ fun ProgressDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickLoadingIndicator 机械风环形加载",
-            subtitle = "无模糊光晕，硬朗双层描边旋转弧",
         ) {
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
@@ -108,7 +106,6 @@ fun ProgressDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickStatusBadge 状态标签与计数徽章",
-            subtitle = "高对比度反色标签 · 圆点状态 · 99+ 截断",
         ) {
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
@@ -158,7 +155,6 @@ fun DataDisplayDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(
             title = "KlickStatCard 高对比度数据指标卡",
-            subtitle = "等宽防抖动数字 + 单位 + 趋势状态标签",
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -193,7 +189,6 @@ fun DataDisplayDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickKeyValueTable 键值参数表",
-            subtitle = "统一 KlickDivider 分隔 · 支持单行复制回调",
         ) {
             KlickKeyValueTable(
                 title = "输出图像规格",
@@ -224,7 +219,6 @@ fun DataDisplayDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickDivider 硬朗分割线",
-            subtitle = "水平与垂直方向统一样式",
         ) {
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
@@ -250,7 +244,6 @@ fun DataDisplayDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickEmptyState 统一空状态占位",
-            subtitle = "居中图标徽章 + 标题 / 副标题 + 可选 Ghost / Primary 操作按钮",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
                 KlickEmptyState(

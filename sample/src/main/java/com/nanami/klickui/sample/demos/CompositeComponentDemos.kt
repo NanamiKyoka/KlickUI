@@ -77,7 +77,6 @@ fun InputsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(
             title = "KlickStepperInput 数值步进输入框",
-            subtitle = "左右 100ms 物理按压按钮 + 等宽数字输入 + 边界自动禁用",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
                 KlickStepperInput(
@@ -100,7 +99,6 @@ fun InputsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickUnitInputRow & KlickSwapButton",
-            subtitle = "数字输入区 + 内嵌紧凑型 KlickDropdown + 双向互换旋转按钮",
         ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
@@ -141,7 +139,6 @@ fun InputsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickFileDropzone 文件导入交互卡片",
-            subtitle = "虚线/实线空态与已选实体卡片无缝切换",
         ) {
             KlickFileDropzone(
                 selectedFile = selectedFile,
@@ -162,7 +159,6 @@ fun InputsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickTextField 基础输入框",
-            subtitle = "默认、错误态与禁用态 · 80ms 描边切换",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
                 KlickTextField(
@@ -268,7 +264,6 @@ fun MenusDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(
             title = "KlickPopupMenu 锚定弹出操作菜单",
-            subtitle = "分组标题 · 图标 · 高亮 / 危险色 · 禁用态 · 分割线 · maxHeight 滚动与 RTL 校正",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
                 KlickSurface(
@@ -348,7 +343,6 @@ fun MenusDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickDropdown 硬朗下拉选择器",
-            subtitle = "150ms 箭头旋转 · 200ms/150ms 浮层进出场 · 80ms 选中反色",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
                 KlickDropdown(
@@ -432,7 +426,6 @@ fun CardsAndRowsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(
             title = "KlickExpandableCard 可折叠卡片容器",
-            subtitle = "受控展开态 · 计数标签 · klickHardShadowOverflow 防止内部硬投影裁切",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
                 KlickExpandableCard(
@@ -498,7 +491,6 @@ fun CardsAndRowsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickListItem 通用列表行",
-            subtitle = "支持自定义 leading / trailing 插槽、多按钮组合、开关、点击与长按",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
                 KlickListItem(
@@ -575,7 +567,6 @@ fun CardsAndRowsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickResultCard 结果输出卡片",
-            subtitle = "顶部复制 / 分享 / 导出按钮组 + 高对比度槽位",
         ) {
             KlickResultCard(
                 title = "组件 Token 输出摘要",
@@ -594,7 +585,6 @@ fun CardsAndRowsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickSettingRow 设置项行",
-            subtitle = "左侧 KlickIconBadge + 标题 + 右侧通用插槽",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
                 KlickSettingRow(
@@ -633,7 +623,6 @@ fun CardsAndRowsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickSectionHeader · KlickBentoCard · KlickToolGridCard",
-            subtitle = "不对称 Bento 布局与 3 列网格卡片规范展示",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
                 KlickSectionHeader(title = "Bento 撞色网格")

@@ -94,7 +94,6 @@ fun NavigationDemo(
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(
             title = "KlickScaffold 页面骨架（内嵌实时预览）",
-            subtitle = "统一 canvas 背景 · 安全区 insets · 托管 topBar / bottomBar / FAB / ToastHost 与底部避让",
         ) {
             KlickSurface(
                 modifier = Modifier
@@ -177,7 +176,6 @@ fun NavigationDemo(
 
         DemoSection(
             title = "KlickTopBar 双布局",
-            subtitle = "首页大标题 (22sp Bold) vs 二级详情页返回 + 居中标题",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
                 KlickSurface(
@@ -221,7 +219,6 @@ fun NavigationDemo(
 
         DemoSection(
             title = "KlickTabRow 页内标签栏",
-            subtitle = "180ms 滑块指示条 + 80ms 标签状态切换",
         ) {
             KlickTabRow(
                 tabs = listOf("参数设置", "批量队列", "输出日志"),
@@ -236,7 +233,6 @@ fun NavigationDemo(
 
         DemoSection(
             title = "KlickSearchBar 标准态与联想展开态",
-            subtitle = "80ms 联想面板展开过渡与一键清除",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
                 Row(
@@ -269,7 +265,6 @@ fun NavigationDemo(
 
         DemoSection(
             title = "KlickFloatingBottomBar 悬浮胶囊导航",
-            subtitle = "180ms nav-pill-slide · 100ms nav-item-press · 80ms 反色 · 180ms 显隐",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
                 KlickFloatingBottomBar(
@@ -293,7 +288,6 @@ fun NavigationDemo(
 
         DemoSection(
             title = "KlickNavigationRail 宽屏侧边悬浮胶囊栏",
-            subtitle = "竖向 180ms 胶囊滑动 + 100ms 微缩按压 · 适配平板与横屏布局",
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -349,7 +343,6 @@ fun OverlaysDemo(
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(
             title = "弹窗与底部抽屉触发",
-            subtitle = "modal-enter 200ms / modal-exit 150ms",
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -378,7 +371,6 @@ fun OverlaysDemo(
 
         DemoSection(
             title = "KlickToastHost 队列托管提示",
-            subtitle = "支持 Replace 立即覆盖与 Queue 顺序排队",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {

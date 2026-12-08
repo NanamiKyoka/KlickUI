@@ -48,24 +48,6 @@ import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickTheme
 import kotlin.math.roundToInt
 
-@Composable
-internal fun DemoSection(
-    title: String,
-    subtitle: String? = null,
-    content: @Composable () -> Unit,
-) {
-    val spacing = KlickTheme.spacing
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterXs)) {
-            KlickSectionHeader(title = title)
-            if (!subtitle.isNullOrBlank()) {
-                KlickText(text = subtitle, style = KlickTextStyle.LabelSmall, muted = true)
-            }
-        }
-        content()
-    }
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SurfacesDemo(onShowToast: (String, KlickToastTone) -> Unit) {
@@ -76,7 +58,6 @@ fun SurfacesDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(
             title = "KlickSurface 基础材质与形状",
-            subtitle = "1.5.dp 描边 · 硬投影 · 100ms 物理按压贴合",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
                 KlickSurface(
@@ -137,7 +118,6 @@ fun SurfacesDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickIconBadge 多巴胺图标底衬",
-            subtitle = "10.dp 圆角方形底衬 · 深色模式自动切换 #111111 前景",
         ) {
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
@@ -186,7 +166,6 @@ fun ButtonsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(
             title = "KlickButton 全变体、加载态与禁用态",
-            subtitle = "Primary / Accent / Surface / Destructive / Ghost · loading 态禁用点击并平贴阴影",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
                 KlickSurface(
@@ -307,7 +286,6 @@ fun ButtonsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickFloatingActionButton 悬浮操作按钮",
-            subtitle = "标准图标 FAB 与扩展文本 FAB · 100ms 物理按压",
         ) {
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
@@ -341,7 +319,6 @@ fun ButtonsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickIconButton & KlickSwapButton",
-            subtitle = "方形 / 圆形描边图标按钮 · 150ms 互换旋转动效",
         ) {
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
@@ -400,7 +377,6 @@ fun ControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(
             title = "KlickSegmentedControl 分段滑动控制器",
-            subtitle = "180ms nav-pill-slide 水平滑动 · 支持 2–4 个等宽选项",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
                 KlickSegmentedControl(
@@ -429,7 +405,6 @@ fun ControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickLabeledSlider 带数值铭牌滑块",
-            subtitle = "等宽数字防抖动铭牌 + KlickSlider 机械刻度",
         ) {
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
@@ -478,7 +453,6 @@ fun ControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickCheckbox & KlickRadioButton",
-            subtitle = "方形复选框与圆形单选框 · 80ms 状态切换与标签重载",
         ) {
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
@@ -517,7 +491,6 @@ fun ControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
         DemoSection(
             title = "KlickSwitch & KlickChip (80ms 状态切换)",
-            subtitle = "硬朗描边风开关与筛选胶囊",
         ) {
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
@@ -589,7 +562,6 @@ fun TypographyDemo() {
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(
             title = "KlickText 8 级排版比例尺",
-            subtitle = "严格对应 KlickUI Design System 字号、行高与字距规范",
         ) {
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
