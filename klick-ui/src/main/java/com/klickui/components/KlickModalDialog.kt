@@ -155,6 +155,7 @@ fun KlickModalDialog(
                 .widthIn(max = 380.dp)
                 .heightIn(max = 560.dp)
                 .fillMaxWidth()
+                .klickHardShadowOverflow(elevation.shadowOffset)
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale

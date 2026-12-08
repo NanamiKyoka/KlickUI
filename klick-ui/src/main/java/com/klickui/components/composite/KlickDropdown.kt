@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
@@ -90,6 +92,14 @@ internal fun resolveKlickDropdownWidthSpec(
     }
 }
 
+internal fun resolveKlickDropdownPopupOffsetX(
+    layoutDirection: LayoutDirection,
+    shadowOffsetPx: Int,
+): Int {
+    val safeShadowPx = shadowOffsetPx.coerceAtLeast(0)
+    return if (layoutDirection == LayoutDirection.Rtl) -safeShadowPx else 0
+}
+
 @Composable
 fun <T> KlickDropdown(
     options: List<T>,
@@ -109,6 +119,7 @@ fun <T> KlickDropdown(
     val spacing = KlickTheme.spacing
     val elevation = KlickTheme.elevation
     val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
     val resolvedPlaceholder = placeholder ?: stringResource(R.string.klick_select_placeholder)
 
     var internalExpanded by remember { mutableStateOf(false) }
@@ -260,10 +271,15 @@ fun <T> KlickDropdown(
                     triggerWidth = triggerWidthDp,
                     availableWidth = availableWidth,
                 )
+                val shadowOffsetPx = with(density) { elevation.shadowOffset.roundToPx() }
+                val popupOffsetX = resolveKlickDropdownPopupOffsetX(
+                    layoutDirection = layoutDirection,
+                    shadowOffsetPx = shadowOffsetPx,
+                )
 
                 Popup(
                     alignment = Alignment.TopStart,
-                    offset = IntOffset(0, triggerHeightPx + verticalGapPx),
+                    offset = IntOffset(popupOffsetX, triggerHeightPx + verticalGapPx),
                     onDismissRequest = { setExpanded(false) },
                     properties = PopupProperties(focusable = true),
                 ) {

@@ -1,7 +1,9 @@
 package com.klickui
 
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.klickui.components.composite.KlickSelectedFile
+import com.klickui.components.composite.resolveKlickDropdownPopupOffsetX
 import com.klickui.components.composite.resolveKlickDropdownWidthSpec
 import com.klickui.components.composite.resolveStepperValue
 import org.junit.Assert.assertEquals
@@ -67,5 +69,24 @@ class KlickCompositeTest {
         assertFalse(wideCompact.matchTriggerExactly)
         assertEquals(140.dp, wideCompact.minWidth)
         assertEquals(360.dp, wideCompact.maxWidth)
+    }
+
+    @Test
+    fun dropdownPopupOffsetXCompensatesShadowPaddingInRtl() {
+        assertEquals(0, resolveKlickDropdownPopupOffsetX(LayoutDirection.Ltr, 8))
+        assertEquals(0, resolveKlickDropdownPopupOffsetX(LayoutDirection.Ltr, 0))
+        assertEquals(0, resolveKlickDropdownPopupOffsetX(LayoutDirection.Ltr, -4))
+
+        assertEquals(-8, resolveKlickDropdownPopupOffsetX(LayoutDirection.Rtl, 8))
+        assertEquals(0, resolveKlickDropdownPopupOffsetX(LayoutDirection.Rtl, 0))
+        assertEquals(0, resolveKlickDropdownPopupOffsetX(LayoutDirection.Rtl, -4))
+
+        val anchorRight = 400
+        val menuWidth = 220
+        val shadowPx = 8
+        val offsetX = resolveKlickDropdownPopupOffsetX(LayoutDirection.Rtl, shadowPx)
+        val popupLeftInRtl = anchorRight - (menuWidth + shadowPx) + (-offsetX)
+        val cardRightEdge = popupLeftInRtl + menuWidth
+        assertEquals(anchorRight, cardRightEdge)
     }
 }

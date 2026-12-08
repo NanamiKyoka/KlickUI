@@ -72,7 +72,7 @@ fun KlickToastBanner(
 
     AnimatedVisibility(
         visible = visible,
-        modifier = modifier,
+        modifier = modifier.klickHardShadowOverflow(elevation.shadowOffset),
         enter = fadeIn(animationSpec = KlickMotion.surfaceEnterSpec()) +
             slideInVertically(animationSpec = KlickMotion.surfaceEnterSpec()) { it / 2 },
         exit = fadeOut(animationSpec = KlickMotion.surfaceExitSpec()) +
