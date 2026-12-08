@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import com.klickui.components.KlickBottomBarItem
 import com.klickui.components.KlickFloatingBottomBar
@@ -49,12 +50,14 @@ import com.klickui.sample.demos.SurfacesDemo
 import com.klickui.sample.demos.TypographyDemo
 import com.klickui.theme.KlickAccent
 import com.klickui.theme.KlickTheme
+import com.klickui.theme.klickRevealOrigin
+import com.klickui.theme.rememberKlickRevealOriginAnchor
 import kotlinx.coroutines.launch
 
 @Composable
 fun KlickShowcaseApp(
     darkTheme: Boolean,
-    onToggleTheme: () -> Unit,
+    onToggleTheme: (Offset?) -> Unit,
     navAccent: KlickAccent,
     onNavAccentChange: (KlickAccent) -> Unit,
     rtlLayout: Boolean,
@@ -71,6 +74,7 @@ fun KlickShowcaseApp(
     val toastScope = rememberCoroutineScope()
 
     val listState = rememberLazyListState()
+    val themeButtonOrigin = rememberKlickRevealOriginAnchor()
 
     LaunchedEffect(selectedTab, activeCategory) {
         dockVisible = true
@@ -161,7 +165,8 @@ fun KlickShowcaseApp(
                         KlickIconButton(
                             icon = if (darkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
                             contentDescription = if (darkTheme) "切换浅色模式" else "切换深色模式",
-                            onClick = onToggleTheme,
+                            modifier = Modifier.klickRevealOrigin(themeButtonOrigin),
+                            onClick = { onToggleTheme(themeButtonOrigin.centerInRoot) },
                         )
                     },
                 )

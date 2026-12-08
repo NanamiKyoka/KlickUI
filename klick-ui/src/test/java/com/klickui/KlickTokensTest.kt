@@ -151,6 +151,8 @@ class KlickTokensTest {
         assertEquals(200, KlickMotion.ModalEnterDurationMillis)
         assertEquals(220, KlickMotion.ThemeTransitionDurationMillis)
         assertEquals(220, KlickMotion.themeTransitionSpec<Float>().durationMillis)
+        assertEquals(420, KlickMotion.ThemeRevealDurationMillis)
+        assertEquals(420, KlickMotion.themeRevealSpec<Float>().durationMillis)
     }
 
     @Test

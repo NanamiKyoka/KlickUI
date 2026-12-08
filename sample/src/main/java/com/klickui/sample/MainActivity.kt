@@ -17,6 +17,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.klickui.theme.KlickAccent
 import com.klickui.theme.KlickTheme
+import com.klickui.theme.KlickThemeRevealHost
+import com.klickui.theme.rememberKlickThemeRevealState
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,6 +28,7 @@ class MainActivity : ComponentActivity() {
             var darkTheme by rememberSaveable { mutableStateOf(systemDark) }
             var rtlLayout by rememberSaveable { mutableStateOf(false) }
             var navAccent by rememberSaveable { mutableStateOf(KlickAccent.Yellow) }
+            val themeRevealState = rememberKlickThemeRevealState()
 
             LaunchedEffect(darkTheme) {
                 enableEdgeToEdge(
@@ -42,18 +45,27 @@ class MainActivity : ComponentActivity() {
                 )
             }
 
-            KlickTheme(darkTheme = darkTheme) {
-                CompositionLocalProvider(
-                    LocalLayoutDirection provides if (rtlLayout) LayoutDirection.Rtl else LayoutDirection.Ltr,
-                ) {
-                    KlickShowcaseApp(
-                        darkTheme = darkTheme,
-                        onToggleTheme = { darkTheme = !darkTheme },
-                        navAccent = navAccent,
-                        onNavAccentChange = { navAccent = it },
-                        rtlLayout = rtlLayout,
-                        onToggleRtl = { rtlLayout = !rtlLayout },
-                    )
+            KlickTheme(
+                darkTheme = darkTheme,
+                animateThemeChanges = false,
+            ) {
+                KlickThemeRevealHost(state = themeRevealState) {
+                    CompositionLocalProvider(
+                        LocalLayoutDirection provides if (rtlLayout) LayoutDirection.Rtl else LayoutDirection.Ltr,
+                    ) {
+                        KlickShowcaseApp(
+                            darkTheme = darkTheme,
+                            onToggleTheme = { origin ->
+                                themeRevealState.toggleTheme(originInRoot = origin) {
+                                    darkTheme = !darkTheme
+                                }
+                            },
+                            navAccent = navAccent,
+                            onNavAccentChange = { navAccent = it },
+                            rtlLayout = rtlLayout,
+                            onToggleRtl = { rtlLayout = !rtlLayout },
+                        )
+                    }
                 }
             }
         }

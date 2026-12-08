@@ -17,6 +17,7 @@ object KlickMotion {
     const val SurfaceEnterDurationMillis = 200
     const val ModalEnterDurationMillis = 200
     const val ThemeTransitionDurationMillis = 220
+    const val ThemeRevealDurationMillis = 420
 
     val StandardEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
     val SnappyBrakeEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
@@ -77,5 +78,10 @@ object KlickMotion {
     fun <T> themeTransitionSpec(): TweenSpec<T> = tween(
         durationMillis = ThemeTransitionDurationMillis,
         easing = StandardEasing,
+    )
+
+    fun <T> themeRevealSpec(): TweenSpec<T> = tween(
+        durationMillis = ThemeRevealDurationMillis,
+        easing = SnappyBrakeEasing,
     )
 }

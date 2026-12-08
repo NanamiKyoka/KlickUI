@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.style.TextAlign
@@ -49,6 +50,8 @@ import com.klickui.icons.KlickIcons
 import com.klickui.theme.KlickAccent
 import com.klickui.theme.KlickMotion
 import com.klickui.theme.KlickTheme
+import com.klickui.theme.klickRevealOrigin
+import com.klickui.theme.rememberKlickRevealOriginAnchor
 import java.util.Locale
 
 @Composable
@@ -245,7 +248,7 @@ fun TokensScreen() {
                         muted = true,
                     )
                     KlickText(
-                        text = "state-switch ${KlickMotion.StateSwitchDurationMillis}ms · press ${KlickMotion.PressDownDurationMillis}ms · nav ${KlickMotion.NavPillSlideDurationMillis}ms · modal ${KlickMotion.ModalEnterDurationMillis}/${KlickMotion.ModalExitDurationMillis}ms",
+                        text = "state-switch ${KlickMotion.StateSwitchDurationMillis}ms · press ${KlickMotion.PressDownDurationMillis}ms · nav ${KlickMotion.NavPillSlideDurationMillis}ms · modal ${KlickMotion.ModalEnterDurationMillis}/${KlickMotion.ModalExitDurationMillis}ms · reveal ${KlickMotion.ThemeRevealDurationMillis}ms",
                         style = KlickTextStyle.BodyMedium,
                         muted = true,
                     )
@@ -360,13 +363,14 @@ fun SearchScreen(
 @Composable
 fun SettingsScreen(
     darkTheme: Boolean,
-    onToggleTheme: () -> Unit,
+    onToggleTheme: (Offset?) -> Unit,
     navAccent: KlickAccent,
     onNavAccentChange: (KlickAccent) -> Unit,
     rtlLayout: Boolean,
     onToggleRtl: () -> Unit,
 ) {
     val spacing = KlickTheme.spacing
+    val themeSwitchOrigin = rememberKlickRevealOriginAnchor()
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         KlickSettingRow(
@@ -377,7 +381,8 @@ fun SettingsScreen(
         ) {
             KlickSwitch(
                 checked = darkTheme,
-                onCheckedChange = { onToggleTheme() },
+                onCheckedChange = { onToggleTheme(themeSwitchOrigin.centerInRoot) },
+                modifier = Modifier.klickRevealOrigin(themeSwitchOrigin),
             )
         }
 
