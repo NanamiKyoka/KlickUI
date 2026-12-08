@@ -81,7 +81,7 @@ fun SurfacesDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                 ) {
                     KlickSurface(
                         shape = shapes.small,
-                        backgroundColor = colors.accentYellow,
+                        backgroundColor = colors.accents.yellow,
                         onClick = { onShowToast("10.dp 撞色表面", KlickToastTone.Warning) },
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                     ) {
@@ -89,7 +89,7 @@ fun SurfacesDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                     }
                     KlickSurface(
                         shape = shapes.large,
-                        backgroundColor = colors.accentMint,
+                        backgroundColor = colors.accents.mint,
                         onClick = { onShowToast("18.dp 大圆角表面", KlickToastTone.Success) },
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                     ) {
@@ -97,15 +97,15 @@ fun SurfacesDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                     }
                     KlickSurface(
                         shape = CircleShape,
-                        backgroundColor = colors.accentElectricPurple,
+                        backgroundColor = colors.accents.electricPurple,
                         onClick = { onShowToast("CircleShape 胶囊表面", KlickToastTone.Default) },
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                     ) {
                         KlickText(text = "CircleShape", style = KlickTextStyle.LabelMedium)
                     }
                     KlickSurface(
-                        backgroundColor = colors.canvas,
-                        contentColor = colors.onSurfaceMuted,
+                        backgroundColor = colors.disabledContainer,
+                        contentColor = colors.onSurfaceDisabled,
                         shadowEnabled = false,
                         enabled = false,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
@@ -337,7 +337,7 @@ fun ButtonsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                         icon = KlickIcons.Bookmark,
                         contentDescription = "收藏",
                         shape = CircleShape,
-                        backgroundColor = colors.accentYellow,
+                        backgroundColor = colors.primary,
                         onClick = { onShowToast("圆形图标按钮", KlickToastTone.Warning) },
                     )
                     KlickSwapButton(
@@ -428,7 +428,7 @@ fun ControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                     KlickSlider(
                         value = rawSlider,
                         onValueChange = { rawSlider = it },
-                        activeTrackColor = colors.accentBlue,
+                        activeTrackColor = colors.accents.blue,
                     )
                     KlickSlider(
                         value = 0.35f,
@@ -445,7 +445,7 @@ fun ControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                         onValueChange = { rangeValues = it },
                         valueRange = 0f..100f,
                         steps = 19,
-                        activeTrackColor = colors.accentMint,
+                        activeTrackColor = colors.accents.mint,
                     )
                 }
             }

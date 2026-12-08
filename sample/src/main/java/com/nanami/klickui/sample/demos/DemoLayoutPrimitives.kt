@@ -292,7 +292,7 @@ fun SampleGroupedRow(
     subtitle: String? = null,
     value: String? = null,
     icon: ImageVector? = null,
-    iconAccent: KlickAccent = KlickAccent.Yellow,
+    iconAccent: KlickAccent = KlickAccent.Primary,
     leadingContent: (@Composable () -> Unit)? = null,
     showTopSeparator: Boolean = true,
     showDisclosure: Boolean = false,
@@ -313,7 +313,7 @@ fun SampleGroupedRow(
         if (showTopSeparator) {
             KlickDivider(
                 thickness = 1.dp,
-                color = colors.outline.copy(alpha = 0.2f),
+                color = colors.divider,
                 modifier = Modifier.padding(start = separatorInset),
             )
         }
@@ -346,7 +346,7 @@ fun SampleGroupedRow(
                     iconTint = if (enabled) {
                         colors.badgeIconColorFor(iconAccent.resolve(colors))
                     } else {
-                        colors.onSurfaceMuted
+                        colors.onSurfaceDisabled
                     },
                     size = 36.dp,
                     iconSize = 19.dp,
@@ -361,7 +361,7 @@ fun SampleGroupedRow(
                 KlickText(
                     text = title,
                     style = KlickTextStyle.TitleMedium,
-                    color = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                    color = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

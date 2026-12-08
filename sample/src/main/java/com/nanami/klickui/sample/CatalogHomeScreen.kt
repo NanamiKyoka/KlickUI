@@ -96,6 +96,8 @@ private fun CatalogSurfaceHeroCard(
     val spacing = KlickTheme.spacing
     val bgColor = entry.accent.resolve(colors)
     val fgColor = colors.contentColorFor(bgColor)
+    val badgeBg = fgColor
+    val badgeTint = colors.contentColorFor(badgeBg)
 
     KlickSurface(
         modifier = Modifier
@@ -104,7 +106,7 @@ private fun CatalogSurfaceHeroCard(
         shape = KlickTheme.shapes.large,
         backgroundColor = bgColor,
         contentColor = fgColor,
-        borderColor = colors.outlineAccent,
+        borderColor = colors.borderColorFor(bgColor),
         onClick = onClick,
         contentPadding = PaddingValues(horizontal = spacing.gutterXl, vertical = 22.dp),
         contentAlignment = Alignment.CenterStart,
@@ -120,8 +122,8 @@ private fun CatalogSurfaceHeroCard(
             ) {
                 KlickIconBadge(
                     icon = entry.icon,
-                    backgroundColor = colors.accentBadgeBackground,
-                    iconTint = colors.onAccentIcon,
+                    backgroundColor = badgeBg,
+                    iconTint = badgeTint,
                     size = 46.dp,
                     iconSize = 24.dp,
                 )

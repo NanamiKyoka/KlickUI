@@ -11,9 +11,12 @@ import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material.icons.outlined.ViewCarousel
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
+import com.nanami.klickui.theme.KlickAccentStyle
+import com.nanami.klickui.theme.KlickColorSeed
 
 enum class ShowcaseTab(
     val label: String,
@@ -40,7 +43,26 @@ enum class ComponentCategory(val title: String) {
     DataDisplay("数据与统计展示"),
 }
 
+enum class SampleBrandPreset(
+    val label: String,
+    val brand: Color,
+) {
+    KlickYellow("电光黄", KlickColorSeed.DefaultBrand),
+    CobaltBlue("宝蓝", Color(0xFF3A86FF)),
+    NeonMint("薄荷绿", Color(0xFF2EC4B6)),
+    CoralPop("珊瑚红", Color(0xFFFF6B6B)),
+    ElectricViolet("电光紫", Color(0xFF9B5DE5)),
+    InkMono("极简墨", Color(0xFF1E1E1E)),
+}
+
+fun KlickAccentStyle.displayLabel(): String = when (this) {
+    KlickAccentStyle.Standard -> "标准"
+    KlickAccentStyle.Soft -> "柔和"
+    KlickAccentStyle.Monochrome -> "单色"
+}
+
 fun KlickAccent.displayLabel(): String = when (this) {
+    KlickAccent.Primary -> "主题主色"
     KlickAccent.Yellow -> "电光黄"
     KlickAccent.Coral -> "珊瑚粉"
     KlickAccent.Mint -> "霓虹薄荷"
@@ -67,7 +89,7 @@ object ShowcaseCatalog {
         title = "基础材质与容器",
         subtitle = "硬投影、按压与徽章",
         icon = Icons.Outlined.TouchApp,
-        accent = KlickAccent.Yellow,
+        accent = KlickAccent.Primary,
         keywords = listOf("surface", "badge", "shadow", "press", "foundation", "klicksurface", "klickiconbadge", "容器", "材质", "硬投影"),
     )
 

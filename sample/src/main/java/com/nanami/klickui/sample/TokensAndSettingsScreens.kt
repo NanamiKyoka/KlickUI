@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.FormatTextdirectionLToR
 import androidx.compose.material.icons.automirrored.outlined.FormatTextdirectionRToL
+import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,8 +56,10 @@ import com.nanami.klickui.sample.demos.SampleGroupedRow
 import com.nanami.klickui.sample.demos.SamplePageLayout
 import com.nanami.klickui.sample.demos.SampleViewportBody
 import com.nanami.klickui.theme.KlickAccent
+import com.nanami.klickui.theme.KlickAccentStyle
 import com.nanami.klickui.theme.KlickMotion
 import com.nanami.klickui.theme.KlickTheme
+import com.nanami.klickui.theme.KlickThemeSpec
 import com.nanami.klickui.theme.klickRevealOrigin
 import com.nanami.klickui.theme.rememberKlickRevealOriginAnchor
 import java.util.Locale
@@ -66,6 +70,7 @@ fun TokensScreen(
     onShowToast: (String, KlickToastTone) -> Unit,
 ) {
     val colors = KlickTheme.colors
+    val spec = KlickTheme.spec
     val spacing = KlickTheme.spacing
     val shapes = KlickTheme.shapes
     val elevation = KlickTheme.elevation
@@ -73,22 +78,31 @@ fun TokensScreen(
     val semanticTokens = listOf(
         "canvas" to colors.canvas,
         "surface" to colors.surface,
+        "surfaceSubtle" to colors.surfaceSubtle,
+        "surfaceElevated" to colors.surfaceElevated,
+        "disabledContainer" to colors.disabledContainer,
         "onSurface" to colors.onSurface,
         "onSurfaceMuted" to colors.onSurfaceMuted,
+        "onSurfaceDisabled" to colors.onSurfaceDisabled,
         "primary" to colors.primary,
+        "onPrimary" to colors.onPrimary,
+        "primaryContainer" to colors.primaryContainer,
+        "onPrimaryContainer" to colors.onPrimaryContainer,
+        "inverseSurface" to colors.inverseSurface,
+        "onInverseSurface" to colors.onInverseSurface,
         "outline" to colors.outline,
-        "outlineNav" to colors.outlineNav,
+        "outlineStrong" to colors.outlineStrong,
         "outlineAccent" to colors.outlineAccent,
+        "outlineFocus" to colors.outlineFocus,
+        "outlineDisabled" to colors.outlineDisabled,
+        "divider" to colors.divider,
         "shadow" to colors.shadow,
+        "error" to colors.error,
+        "onError" to colors.onError,
     )
-    val accentTokens = listOf(
-        "accentYellow" to colors.accentYellow,
-        "accentCoral" to colors.accentCoral,
-        "accentMint" to colors.accentMint,
-        "accentBlue" to colors.accentBlue,
-        "accentPurple" to colors.accentPurple,
-        "accentElectricPurple" to colors.accentElectricPurple,
-    )
+    val accentTokens = KlickAccent.entries.map { accent ->
+        "accent.${accent.name}" to accent.resolve(colors)
+    }
     val spacingItems: List<Pair<String, Dp>> = listOf(
         "gutterXs" to spacing.gutterXs,
         "gutterSm" to spacing.gutterSm,
@@ -96,23 +110,65 @@ fun TokensScreen(
         "gutterLg / pageMargin" to spacing.gutterLg,
         "gutterXl / section" to spacing.gutterXl,
     )
+    val modeLabel = when {
+        colors.isAmoled -> "AMOLED"
+        colors.isDark -> "Dark Geek"
+        else -> "Light"
+    }
 
     DemoList(layout) {
+        item(key = "tokens-seed") {
+            DemoSection(title = "当前主题配方 (KlickThemeSpec)") {
+                SampleGroupedCard {
+                    SampleGroupedRow(
+                        title = "brand",
+                        value = spec.brand.toHexString(),
+                        showTopSeparator = false,
+                        leadingContent = {
+                            TokenColorSwatch(
+                                color = spec.brand,
+                                borderColor = colors.outline,
+                            )
+                        },
+                    )
+                    SampleGroupedRow(
+                        title = "canvasTint",
+                        value = spec.canvasTint?.toHexString() ?: "None",
+                        leadingContent = {
+                            TokenColorSwatch(
+                                color = spec.canvasTint ?: colors.canvas,
+                                borderColor = colors.outline,
+                            )
+                        },
+                    )
+                    SampleGroupedRow(
+                        title = "accentStyle",
+                        value = "${spec.accentStyle.name} (${spec.accentStyle.displayLabel()})",
+                    )
+                    SampleGroupedRow(
+                        title = "模式",
+                        value = modeLabel,
+                    )
+                }
+            }
+        }
+
         item(key = "tokens-dual-mode") {
             DemoSection(
-                title = "双模式视觉对比",
-                footer = "Light 2dp #1E1E1E 硬投影 · Dark Geek 3dp #000000 硬投影",
+                title = "多模式视觉对比",
+                footer = "Light 2dp 硬投影 · Dark Geek / AMOLED 3dp 硬投影（随当前 Seed 派生）",
             ) {
                 DualModeComparisonBlock(
-                    onAction = { modeLabel ->
-                        onShowToast("已触发 $modeLabel 模式按压反馈", KlickToastTone.Default)
+                    spec = spec,
+                    onAction = { label ->
+                        onShowToast("已触发 $label 模式按压反馈", KlickToastTone.Default)
                     },
                 )
             }
         }
 
         item(key = "tokens-semantic-colors") {
-            DemoSection(title = "语义色板 (${if (colors.isDark) "Dark Geek" else "Light"})") {
+            DemoSection(title = "语义色板 ($modeLabel)") {
                 SampleGroupedCard {
                     semanticTokens.forEachIndexed { index, (name, color) ->
                         SampleGroupedRow(
@@ -132,7 +188,7 @@ fun TokensScreen(
         }
 
         item(key = "tokens-accent-colors") {
-            DemoSection(title = "多巴胺撞色板") {
+            DemoSection(title = "动态强调色板 (${spec.accentStyle.displayLabel()})") {
                 SampleGroupedCard {
                     accentTokens.forEachIndexed { index, (name, swatch) ->
                         SampleGroupedRow(
@@ -142,7 +198,7 @@ fun TokensScreen(
                             leadingContent = {
                                 TokenColorSwatch(
                                     color = swatch,
-                                    borderColor = colors.outlineAccent,
+                                    borderColor = colors.borderColorFor(swatch),
                                 )
                             },
                         )
@@ -213,8 +269,8 @@ fun TokensScreen(
                                         .width(dpValue * 2.5f)
                                         .height(10.dp)
                                         .clip(shapes.small)
-                                        .background(colors.accentMint)
-                                        .border(1.dp, colors.outlineAccent, shapes.small),
+                                        .background(colors.accents.mint)
+                                        .border(1.dp, colors.borderColorFor(colors.accents.mint), shapes.small),
                                 )
                             },
                         )
@@ -329,7 +385,7 @@ fun SearchScreen(
                         title = "未找到匹配组件分类",
                         subtitle = "试试搜索 “PopupMenu”、“ExpandableCard”、“ListItem” 或 “Scaffold”",
                         icon = KlickIcons.Search,
-                        accent = KlickAccent.Yellow,
+                        accent = KlickAccent.Primary,
                         actionText = "清空搜索词",
                         onAction = { query = "" },
                     )
@@ -363,6 +419,14 @@ fun SettingsScreen(
     layout: SamplePageLayout,
     darkTheme: Boolean,
     onToggleTheme: (Offset?) -> Unit,
+    amoled: Boolean,
+    onToggleAmoled: () -> Unit,
+    brandPreset: SampleBrandPreset,
+    onBrandPresetChange: (SampleBrandPreset) -> Unit,
+    tintCanvasWithBrand: Boolean,
+    onToggleCanvasTint: () -> Unit,
+    accentStyle: KlickAccentStyle,
+    onAccentStyleChange: (KlickAccentStyle) -> Unit,
     navAccent: KlickAccent,
     onNavAccentChange: (KlickAccent) -> Unit,
     rtlLayout: Boolean,
@@ -379,9 +443,9 @@ fun SettingsScreen(
                     SampleGroupedCard {
                         SampleGroupedRow(
                             title = if (darkTheme) "深色极客模式" else "浅色清爽模式",
-                            subtitle = if (darkTheme) "3dp #000000 硬投影 · 3dp 按压贴合" else "2dp #1E1E1E 硬投影 · 2dp 按压贴合",
+                            subtitle = if (darkTheme) "3dp 硬投影 · 3dp 按压贴合" else "2dp 硬投影 · 2dp 按压贴合",
                             icon = if (darkTheme) Icons.Outlined.DarkMode else Icons.Outlined.LightMode,
-                            iconAccent = KlickAccent.Yellow,
+                            iconAccent = KlickAccent.Primary,
                             showTopSeparator = false,
                             trailing = {
                                 KlickSwitch(
@@ -394,7 +458,125 @@ fun SettingsScreen(
 
                         KlickDivider(
                             thickness = 1.dp,
-                            color = colors.outline.copy(alpha = 0.2f),
+                            color = colors.divider,
+                            modifier = Modifier.padding(start = spacing.gutterLg),
+                        )
+
+                        SampleGroupedRow(
+                            title = "AMOLED 纯黑画布",
+                            subtitle = if (darkTheme) "纯黑 #000000 底色并自动微调浮层对比" else "仅在深色模式下生效",
+                            icon = Icons.Outlined.Contrast,
+                            iconAccent = KlickAccent.Blue,
+                            enabled = darkTheme,
+                            showTopSeparator = false,
+                            trailing = {
+                                KlickSwitch(
+                                    checked = amoled,
+                                    enabled = darkTheme,
+                                    onCheckedChange = { onToggleAmoled() },
+                                )
+                            },
+                        )
+
+                        KlickDivider(
+                            thickness = 1.dp,
+                            color = colors.divider,
+                            modifier = Modifier.padding(start = spacing.gutterLg),
+                        )
+
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = spacing.gutterLg, vertical = spacing.gutterMd),
+                            verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                KlickText(
+                                    text = "品牌种子色 (Brand Seed)",
+                                    style = KlickTextStyle.TitleMedium,
+                                )
+                                KlickText(
+                                    text = brandPreset.label,
+                                    style = KlickTextStyle.LabelSmall,
+                                    muted = true,
+                                )
+                            }
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                                verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                            ) {
+                                SampleBrandPreset.entries.forEach { preset ->
+                                    KlickChip(
+                                        label = preset.label,
+                                        selected = preset == brandPreset,
+                                        onClick = { onBrandPresetChange(preset) },
+                                    )
+                                }
+                            }
+                        }
+
+                        KlickDivider(
+                            thickness = 1.dp,
+                            color = colors.divider,
+                            modifier = Modifier.padding(start = spacing.gutterLg),
+                        )
+
+                        SampleGroupedRow(
+                            title = "画布与强调色随主色协调",
+                            subtitle = if (tintCanvasWithBrand) "开启：底色与强调色吸收主色温度" else "关闭：纯净中性画布",
+                            icon = Icons.Outlined.Palette,
+                            iconAccent = KlickAccent.Purple,
+                            showTopSeparator = false,
+                            trailing = {
+                                KlickSwitch(
+                                    checked = tintCanvasWithBrand,
+                                    onCheckedChange = { onToggleCanvasTint() },
+                                )
+                            },
+                        )
+
+                        KlickDivider(
+                            thickness = 1.dp,
+                            color = colors.divider,
+                            modifier = Modifier.padding(start = spacing.gutterLg),
+                        )
+
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = spacing.gutterLg, vertical = spacing.gutterMd),
+                            verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                KlickText(
+                                    text = "强调色风格 (Accent Style)",
+                                    style = KlickTextStyle.TitleMedium,
+                                )
+                                KlickText(
+                                    text = accentStyle.name,
+                                    style = KlickTextStyle.LabelSmall,
+                                    muted = true,
+                                )
+                            }
+                            KlickSegmentedControl(
+                                options = KlickAccentStyle.entries,
+                                selectedOption = accentStyle,
+                                onOptionSelected = onAccentStyleChange,
+                                optionLabel = { it.displayLabel() },
+                            )
+                        }
+
+                        KlickDivider(
+                            thickness = 1.dp,
+                            color = colors.divider,
                             modifier = Modifier.padding(start = spacing.gutterLg),
                         )
 
@@ -487,21 +669,28 @@ fun SettingsScreen(
 fun DualModeComparisonBlock(
     onAction: (String) -> Unit,
     modifier: Modifier = Modifier,
+    spec: KlickThemeSpec = KlickThemeSpec.Default,
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        KlickTheme(darkTheme = false) {
+        KlickTheme(spec = spec, darkTheme = false) {
             DualModeSpecimenPanel(
-                label = "Light Mode · 2dp #1E1E1E 硬投影",
+                label = "Light Mode · 2dp 硬投影",
                 onAction = { onAction("Light") },
             )
         }
-        KlickTheme(darkTheme = true) {
+        KlickTheme(spec = spec, darkTheme = true, amoled = false) {
             DualModeSpecimenPanel(
-                label = "Dark Geek Mode · 3dp #000000 硬投影",
+                label = "Dark Geek Mode · 3dp 硬投影",
                 onAction = { onAction("Dark Geek") },
+            )
+        }
+        KlickTheme(spec = spec, darkTheme = true, amoled = true) {
+            DualModeSpecimenPanel(
+                label = "AMOLED Mode · #000000 画布",
+                onAction = { onAction("AMOLED") },
             )
         }
     }

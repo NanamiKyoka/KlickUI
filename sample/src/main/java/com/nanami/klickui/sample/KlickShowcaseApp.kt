@@ -71,6 +71,7 @@ import com.nanami.klickui.sample.demos.SampleViewportBody
 import com.nanami.klickui.sample.demos.SurfacesDemo
 import com.nanami.klickui.sample.demos.TypographyDemo
 import com.nanami.klickui.theme.KlickAccent
+import com.nanami.klickui.theme.KlickAccentStyle
 import com.nanami.klickui.theme.KlickMotion
 import com.nanami.klickui.theme.KlickTheme
 import com.nanami.klickui.theme.klickRevealOrigin
@@ -91,6 +92,14 @@ private fun destinationKey(tab: ShowcaseTab, category: ComponentCategory?): Stri
 fun KlickShowcaseApp(
     darkTheme: Boolean,
     onToggleTheme: (Offset?) -> Unit,
+    amoled: Boolean,
+    onToggleAmoled: () -> Unit,
+    brandPreset: SampleBrandPreset,
+    onBrandPresetChange: (SampleBrandPreset) -> Unit,
+    tintCanvasWithBrand: Boolean,
+    onToggleCanvasTint: () -> Unit,
+    accentStyle: KlickAccentStyle,
+    onAccentStyleChange: (KlickAccentStyle) -> Unit,
     navAccent: KlickAccent,
     onNavAccentChange: (KlickAccent) -> Unit,
     rtlLayout: Boolean,
@@ -371,6 +380,14 @@ fun KlickShowcaseApp(
                                         layout = layout,
                                         darkTheme = darkTheme,
                                         onToggleTheme = onToggleTheme,
+                                        amoled = amoled,
+                                        onToggleAmoled = onToggleAmoled,
+                                        brandPreset = brandPreset,
+                                        onBrandPresetChange = onBrandPresetChange,
+                                        tintCanvasWithBrand = tintCanvasWithBrand,
+                                        onToggleCanvasTint = onToggleCanvasTint,
+                                        accentStyle = accentStyle,
+                                        onAccentStyleChange = onAccentStyleChange,
                                         navAccent = navAccent,
                                         onNavAccentChange = onNavAccentChange,
                                         rtlLayout = rtlLayout,

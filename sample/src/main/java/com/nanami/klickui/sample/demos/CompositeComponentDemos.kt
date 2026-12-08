@@ -309,7 +309,7 @@ fun MenusDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                             KlickIconButton(
                                 icon = KlickIcons.MoreVert,
                                 contentDescription = "右对齐菜单",
-                                backgroundColor = KlickTheme.colors.accentYellow,
+                                backgroundColor = KlickTheme.colors.primary,
                                 onClick = { showRightMenu = true },
                             )
                             KlickPopupMenu(
