@@ -14,9 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,21 +24,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.klickui.theme.KlickAccent
 import com.klickui.theme.KlickMotion
 import com.klickui.theme.KlickTheme
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 private data class TabIndicatorBounds(
     val x: Float,
@@ -59,7 +57,6 @@ fun KlickTabRow(
     if (tabs.isEmpty()) return
 
     val colors = KlickTheme.colors
-    val density = LocalDensity.current
     val resolvedIndex = selectedIndex.coerceIn(0, tabs.lastIndex)
     val indicatorColor = if (enabled) accent.resolve(colors) else colors.onSurfaceMuted
 
@@ -104,18 +101,21 @@ fun KlickTabRow(
                 color = colors.outline,
             )
 
-            if (initialized && indicatorWidth.value > 0f) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .offset { IntOffset(indicatorX.value.roundToInt(), 0) }
-                        .width(with(density) { indicatorWidth.value.toDp() })
-                        .height(4.dp)
-                        .background(indicatorColor),
-                )
-            }
-
-            Row(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .drawBehind {
+                        val width = indicatorWidth.value
+                        if (initialized && width > 0f) {
+                            val barHeight = 4.dp.toPx()
+                            drawRect(
+                                color = indicatorColor,
+                                topLeft = Offset(indicatorX.value, size.height - barHeight),
+                                size = Size(width, barHeight),
+                            )
+                        }
+                    },
+            ) {
                 tabs.forEachIndexed { index, title ->
                     val isSelected = index == resolvedIndex
                     val textColor by animateColorAsState(
@@ -133,10 +133,13 @@ fun KlickTabRow(
                             .weight(1f)
                             .fillMaxSize()
                             .onGloballyPositioned { coordinates ->
-                                boundsMap[index] = TabIndicatorBounds(
+                                val bounds = TabIndicatorBounds(
                                     x = coordinates.positionInParent().x,
                                     width = coordinates.size.width.toFloat(),
                                 )
+                                if (boundsMap[index] != bounds) {
+                                    boundsMap[index] = bounds
+                                }
                             }
                             .semantics { selected = isSelected }
                             .clickable(

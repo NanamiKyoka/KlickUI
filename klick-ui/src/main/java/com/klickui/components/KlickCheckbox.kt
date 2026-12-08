@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawOutline
@@ -70,6 +71,7 @@ fun KlickCheckbox(
     val borderColor = if (enabled && checked) colors.outlineAccent else colors.outline
     val tickColor = if (enabled) colors.contentColorFor(accentColor) else colors.onSurfaceMuted
     val shadowOffset = if (enabled) elevation.shadowOffset else 0.dp
+    val tickPath = remember { Path() }
 
     Box(
         modifier = modifier
@@ -110,19 +112,18 @@ fun KlickCheckbox(
                     x = p1.x + (p2.x - p1.x) * firstProgress,
                     y = p1.y + (p2.y - p1.y) * firstProgress,
                 )
-                val path = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(p1.x, p1.y)
-                    lineTo(firstEnd.x, firstEnd.y)
-                    if (checkProgress > 0.45f) {
-                        val secondProgress = ((checkProgress - 0.45f) / 0.55f).coerceIn(0f, 1f)
-                        lineTo(
-                            p2.x + (p3.x - p2.x) * secondProgress,
-                            p2.y + (p3.y - p2.y) * secondProgress,
-                        )
-                    }
+                tickPath.reset()
+                tickPath.moveTo(p1.x, p1.y)
+                tickPath.lineTo(firstEnd.x, firstEnd.y)
+                if (checkProgress > 0.45f) {
+                    val secondProgress = ((checkProgress - 0.45f) / 0.55f).coerceIn(0f, 1f)
+                    tickPath.lineTo(
+                        p2.x + (p3.x - p2.x) * secondProgress,
+                        p2.y + (p3.y - p2.y) * secondProgress,
+                    )
                 }
                 drawPath(
-                    path = path,
+                    path = tickPath,
                     color = tickColor,
                     style = Stroke(
                         width = strokePx,

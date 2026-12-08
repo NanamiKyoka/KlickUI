@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,24 +29,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.klickui.icons.KlickIcons
 import com.klickui.theme.KlickMotion
 import com.klickui.theme.KlickTheme
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 @Immutable
 data class KlickNavRailItem(
@@ -76,7 +76,6 @@ fun KlickNavigationRail(
 
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
-    val density = LocalDensity.current
     val resolvedSelected = selectedIndex.coerceIn(0, items.lastIndex)
     val resolvedPillColor = activeIndicatorColor ?: if (colors.isDark) colors.accentYellow else colors.primary
     val resolvedActiveContent = colors.contentColorFor(resolvedPillColor)
@@ -125,17 +124,23 @@ fun KlickNavigationRail(
                 Spacer(modifier = Modifier.height(spacing.gutterMd))
             }
 
-            Box(modifier = Modifier.fillMaxWidth()) {
-                if (hasInitializedPill && pillHeight.value > 0f) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .offset { IntOffset(0, pillY.value.roundToInt()) }
-                            .height(with(density) { pillHeight.value.toDp() })
-                            .background(color = resolvedPillColor, shape = pillShape)
-                            .clip(pillShape),
-                    )
-                }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .drawBehind {
+                        val height = pillHeight.value
+                        if (hasInitializedPill && height > 0f && size.width > 0f) {
+                            val outline = pillShape.createOutline(
+                                size = Size(size.width, height),
+                                layoutDirection = layoutDirection,
+                                density = this,
+                            )
+                            translate(left = 0f, top = pillY.value) {
+                                drawOutline(outline = outline, color = resolvedPillColor)
+                            }
+                        }
+                    },
+            ) {
 
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -160,10 +165,13 @@ fun KlickNavigationRail(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .onGloballyPositioned { coordinates ->
-                                    slotBounds[index] = RailSlotBounds(
+                                    val bounds = RailSlotBounds(
                                         y = coordinates.positionInParent().y,
                                         height = coordinates.size.height.toFloat(),
                                     )
+                                    if (slotBounds[index] != bounds) {
+                                        slotBounds[index] = bounds
+                                    }
                                 }
                                 .graphicsLayer {
                                     val progress = pressProgress.value
