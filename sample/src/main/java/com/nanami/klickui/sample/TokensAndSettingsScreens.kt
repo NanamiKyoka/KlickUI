@@ -240,6 +240,14 @@ fun TokensScreen(
                         value = "${KlickMotion.NavPillSlideDurationMillis}ms",
                     )
                     SampleGroupedRow(
+                        title = "Tab 切换 (tabSwitch)",
+                        value = "${KlickMotion.TabSwitchDurationMillis}ms",
+                    )
+                    SampleGroupedRow(
+                        title = "页面转场 (pageEnter / pageExit)",
+                        value = "${KlickMotion.PageEnterDurationMillis} / ${KlickMotion.PageExitDurationMillis}ms",
+                    )
+                    SampleGroupedRow(
                         title = "弹窗进出 (modal)",
                         value = "${KlickMotion.ModalEnterDurationMillis} / ${KlickMotion.ModalExitDurationMillis}ms",
                     )

@@ -42,6 +42,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -83,7 +84,7 @@ fun KlickFloatingBottomBar(
     val resolvedPillColor = activeIndicatorColor ?: if (colors.isDark) colors.accentYellow else colors.primary
     val resolvedActiveContent = colors.contentColorFor(resolvedPillColor)
 
-    val hiddenOffsetPx = with(density) { 112.dp.toPx() }
+    val hiddenOffsetPx = with(density) { 144.dp.toPx() }
     val dockOffsetY by animateFloatAsState(
         targetValue = if (visible) 0f else hiddenOffsetPx,
         animationSpec = KlickMotion.navDockSlideSpec(),
@@ -93,7 +94,7 @@ fun KlickFloatingBottomBar(
     val tabBounds = remember(items.size) { mutableStateMapOf<Int, TabSlotBounds>() }
     val pillX = remember { Animatable(0f) }
     val pillWidth = remember { Animatable(0f) }
-    var hasInitializedPill by remember { mutableStateOf(false) }
+    var hasInitializedPill by remember(items.size) { mutableStateOf(false) }
 
     val targetBounds = tabBounds[resolvedSelected]
     LaunchedEffect(resolvedSelected, targetBounds) {
@@ -118,6 +119,12 @@ fun KlickFloatingBottomBar(
             .height(64.dp)
             .graphicsLayer {
                 translationY = dockOffsetY
+                alpha = if (!visible && dockOffsetY >= hiddenOffsetPx - 0.5f) 0f else 1f
+            }
+            .semantics {
+                if (!visible) {
+                    hideFromAccessibility()
+                }
             },
         shape = CircleShape,
         backgroundColor = colors.surface,
@@ -157,6 +164,7 @@ fun KlickFloatingBottomBar(
                     val interactionSource = remember(index) { MutableInteractionSource() }
                     val pressProgress = rememberKlickPressProgress(
                         interactionSource = interactionSource,
+                        enabled = visible,
                         pressDownSpec = KlickMotion.navItemPressSpec(),
                         pressReleaseSpec = KlickMotion.pressReleaseSpec(),
                     )
@@ -191,6 +199,7 @@ fun KlickFloatingBottomBar(
                             .clickable(
                                 interactionSource = interactionSource,
                                 indication = null,
+                                enabled = visible,
                                 role = Role.Tab,
                                 onClick = { onSelect(index) },
                             ),

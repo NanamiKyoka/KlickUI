@@ -12,11 +12,14 @@ object KlickMotion {
     const val NavItemPressDurationMillis = 100
     const val SurfaceExitDurationMillis = 150
     const val ModalExitDurationMillis = 150
+    const val TabSwitchDurationMillis = 160
     const val NavPillSlideDurationMillis = 180
     const val NavDockSlideDurationMillis = 180
+    const val PageExitDurationMillis = 180
     const val SurfaceEnterDurationMillis = 200
     const val ModalEnterDurationMillis = 200
     const val ThemeTransitionDurationMillis = 220
+    const val PageEnterDurationMillis = 240
     const val ThemeRevealDurationMillis = 420
 
     val StandardEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
@@ -73,6 +76,21 @@ object KlickMotion {
     fun <T> navDockSlideSpec(): TweenSpec<T> = tween(
         durationMillis = NavDockSlideDurationMillis,
         easing = StandardEasing,
+    )
+
+    fun <T> pageEnterSpec(): TweenSpec<T> = tween(
+        durationMillis = PageEnterDurationMillis,
+        easing = SnappyBrakeEasing,
+    )
+
+    fun <T> pageExitSpec(): TweenSpec<T> = tween(
+        durationMillis = PageExitDurationMillis,
+        easing = StandardEasing,
+    )
+
+    fun <T> tabSwitchSpec(): TweenSpec<T> = tween(
+        durationMillis = TabSwitchDurationMillis,
+        easing = SnappyBrakeEasing,
     )
 
     fun <T> themeTransitionSpec(): TweenSpec<T> = tween(

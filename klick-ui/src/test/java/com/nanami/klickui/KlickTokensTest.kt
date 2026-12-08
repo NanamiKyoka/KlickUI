@@ -145,14 +145,29 @@ class KlickTokensTest {
         assertEquals(100, KlickMotion.NavItemPressDurationMillis)
         assertEquals(150, KlickMotion.SurfaceExitDurationMillis)
         assertEquals(150, KlickMotion.ModalExitDurationMillis)
+        assertEquals(160, KlickMotion.TabSwitchDurationMillis)
         assertEquals(180, KlickMotion.NavPillSlideDurationMillis)
         assertEquals(180, KlickMotion.NavDockSlideDurationMillis)
+        assertEquals(180, KlickMotion.PageExitDurationMillis)
         assertEquals(200, KlickMotion.SurfaceEnterDurationMillis)
         assertEquals(200, KlickMotion.ModalEnterDurationMillis)
         assertEquals(220, KlickMotion.ThemeTransitionDurationMillis)
         assertEquals(220, KlickMotion.themeTransitionSpec<Float>().durationMillis)
+        assertEquals(240, KlickMotion.PageEnterDurationMillis)
         assertEquals(420, KlickMotion.ThemeRevealDurationMillis)
         assertEquals(420, KlickMotion.themeRevealSpec<Float>().durationMillis)
+
+        val tabSwitchSpec = KlickMotion.tabSwitchSpec<Float>()
+        assertEquals(160, tabSwitchSpec.durationMillis)
+        assertEquals(KlickMotion.SnappyBrakeEasing, tabSwitchSpec.easing)
+
+        val pageExitSpec = KlickMotion.pageExitSpec<Float>()
+        assertEquals(180, pageExitSpec.durationMillis)
+        assertEquals(KlickMotion.StandardEasing, pageExitSpec.easing)
+
+        val pageEnterSpec = KlickMotion.pageEnterSpec<Float>()
+        assertEquals(240, pageEnterSpec.durationMillis)
+        assertEquals(KlickMotion.SnappyBrakeEasing, pageEnterSpec.easing)
     }
 
     @Test
