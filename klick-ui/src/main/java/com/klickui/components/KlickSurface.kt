@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -49,6 +50,37 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+
+internal fun Modifier.klickHardShadowOverflow(shadowOffset: Dp): Modifier = layout { measurable, constraints ->
+    val shadowPx = shadowOffset.roundToPx().coerceAtLeast(0)
+    if (shadowPx == 0) {
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) {
+            placeable.place(0, 0)
+        }
+    } else {
+        val expandedConstraints = constraints.copy(
+            minWidth = if (constraints.minWidth > 0) constraints.minWidth + shadowPx else 0,
+            maxWidth = if (constraints.hasBoundedWidth) {
+                (constraints.maxWidth + shadowPx).coerceAtLeast(constraints.minWidth + shadowPx)
+            } else {
+                constraints.maxWidth
+            },
+            minHeight = if (constraints.minHeight > 0) constraints.minHeight + shadowPx else 0,
+            maxHeight = if (constraints.hasBoundedHeight) {
+                (constraints.maxHeight + shadowPx).coerceAtLeast(constraints.minHeight + shadowPx)
+            } else {
+                constraints.maxHeight
+            },
+        )
+        val placeable = measurable.measure(expandedConstraints)
+        val layoutWidth = (placeable.width - shadowPx).coerceIn(constraints.minWidth, constraints.maxWidth)
+        val layoutHeight = (placeable.height - shadowPx).coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(layoutWidth, layoutHeight) {
+            placeable.place(0, 0)
+        }
+    }
+}
 
 @Immutable
 data class KlickPressMetrics(

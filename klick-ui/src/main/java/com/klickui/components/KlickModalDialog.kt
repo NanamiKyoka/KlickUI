@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -128,6 +129,7 @@ fun KlickModalDialog(
         dismissOnClickOutside = dismissOnClickOutside,
         contentAlignment = Alignment.Center,
     ) { animatingVisible ->
+        val elevation = KlickTheme.elevation
         val scale by animateFloatAsState(
             targetValue = if (animatingVisible) 1f else 0.96f,
             animationSpec = if (animatingVisible) KlickMotion.modalEnterSpec() else KlickMotion.modalExitSpec(),
@@ -159,6 +161,10 @@ fun KlickModalDialog(
                     this.alpha = alpha
                     translationY = offsetY.toPx()
                 }
+                .absolutePadding(
+                    right = elevation.shadowOffset,
+                    bottom = elevation.shadowOffset,
+                )
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,

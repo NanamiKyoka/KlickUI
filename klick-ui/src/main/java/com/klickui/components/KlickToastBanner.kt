@@ -8,10 +8,12 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -45,6 +47,7 @@ fun KlickToastBanner(
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
+    val elevation = KlickTheme.elevation
 
     val backgroundColor = when (tone) {
         KlickToastTone.Default -> if (colors.isDark) colors.surface else colors.primary
@@ -75,28 +78,35 @@ fun KlickToastBanner(
         exit = fadeOut(animationSpec = KlickMotion.surfaceExitSpec()) +
             slideOutVertically(animationSpec = KlickMotion.surfaceExitSpec()) { it / 2 },
     ) {
-        KlickSurface(
-            shape = CircleShape,
-            backgroundColor = backgroundColor,
-            contentColor = contentColor,
-            borderColor = borderColor,
-            contentPadding = PaddingValues(horizontal = spacing.gutterLg, vertical = spacing.gutterSm),
+        Box(
+            modifier = Modifier.absolutePadding(
+                right = elevation.shadowOffset,
+                bottom = elevation.shadowOffset,
+            ),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = resolvedIcon,
-                    contentDescription = null,
-                    tint = contentColor,
-                    modifier = Modifier.size(16.dp),
-                )
-                Spacer(modifier = Modifier.width(spacing.gutterSm))
-                KlickText(
-                    text = message,
-                    style = KlickTextStyle.LabelMedium,
-                    color = contentColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            KlickSurface(
+                shape = CircleShape,
+                backgroundColor = backgroundColor,
+                contentColor = contentColor,
+                borderColor = borderColor,
+                contentPadding = PaddingValues(horizontal = spacing.gutterLg, vertical = spacing.gutterSm),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = resolvedIcon,
+                        contentDescription = null,
+                        tint = contentColor,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.width(spacing.gutterSm))
+                    KlickText(
+                        text = message,
+                        style = KlickTextStyle.LabelMedium,
+                        color = contentColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }

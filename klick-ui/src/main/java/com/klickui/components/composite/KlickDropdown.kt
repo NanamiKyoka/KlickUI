@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -268,14 +269,19 @@ fun <T> KlickDropdown(
                 ) {
                     Box(
                         modifier = Modifier
-                            .padding(end = elevation.shadowOffset, bottom = elevation.shadowOffset)
                             .graphicsLayer {
-                                transformOrigin = TransformOrigin(0.5f, 0f)
+                                val bodyWidth = (size.width - elevation.shadowOffset.toPx()).coerceAtLeast(0f)
+                                val pivotX = if (size.width > 0f) (bodyWidth * 0.5f) / size.width else 0.5f
+                                transformOrigin = TransformOrigin(pivotX, 0f)
                                 scaleX = menuScale
                                 scaleY = menuScale
                                 alpha = menuAlpha
                                 translationY = menuOffsetY.toPx()
-                            },
+                            }
+                            .absolutePadding(
+                                right = elevation.shadowOffset,
+                                bottom = elevation.shadowOffset,
+                            ),
                     ) {
                         KlickSurface(
                             modifier = if (widthSpec.matchTriggerExactly) {

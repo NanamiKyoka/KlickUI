@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -65,6 +66,7 @@ fun KlickSearchBar(
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
+    val elevation = KlickTheme.elevation
     val resolvedPlaceholder = placeholder ?: stringResource(R.string.klick_search_placeholder)
     val clearDescription = stringResource(R.string.klick_clear_search)
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
@@ -93,7 +95,7 @@ fun KlickSearchBar(
             borderColor = borderColor,
             shadowEnabled = enabled,
             pressed = isFocused && enabled,
-            pressTranslation = KlickTheme.elevation.searchFocusTranslation,
+            pressTranslation = elevation.searchFocusTranslation,
             enabled = enabled,
             contentPadding = PaddingValues(horizontal = spacing.gutterMd, vertical = 10.dp),
         ) {
@@ -166,6 +168,9 @@ fun KlickSearchBar(
 
         AnimatedVisibility(
             visible = showSuggestions && suggestions.isNotEmpty(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .klickHardShadowOverflow(elevation.shadowOffset),
             enter = expandVertically(
                 animationSpec = KlickMotion.stateSwitchSpec(),
                 expandFrom = Alignment.Top,
@@ -175,62 +180,71 @@ fun KlickSearchBar(
                 shrinkTowards = Alignment.Top,
             ),
         ) {
-            KlickSurface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = KlickTheme.shapes.medium,
-                backgroundColor = colors.surface,
-                borderColor = colors.outline,
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .absolutePadding(
+                        right = elevation.shadowOffset,
+                        bottom = elevation.shadowOffset,
+                    ),
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    suggestions.forEachIndexed { index, suggestion ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(
-                                    interactionSource = remember(index) { MutableInteractionSource() },
-                                    indication = null,
-                                    onClick = { onSuggestionClick(suggestion) },
+                KlickSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = KlickTheme.shapes.medium,
+                    backgroundColor = colors.surface,
+                    borderColor = colors.outline,
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        suggestions.forEachIndexed { index, suggestion ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(
+                                        interactionSource = remember(index) { MutableInteractionSource() },
+                                        indication = null,
+                                        onClick = { onSuggestionClick(suggestion) },
+                                    )
+                                    .padding(horizontal = spacing.gutterMd, vertical = 11.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    imageVector = suggestion.icon,
+                                    contentDescription = null,
+                                    tint = colors.onSurfaceMuted,
+                                    modifier = Modifier.size(18.dp),
                                 )
-                                .padding(horizontal = spacing.gutterMd, vertical = 11.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                imageVector = suggestion.icon,
-                                contentDescription = null,
-                                tint = colors.onSurfaceMuted,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Spacer(modifier = Modifier.width(spacing.gutterSm))
-                            KlickText(
-                                text = suggestion.title,
-                                style = KlickTextStyle.LabelLarge,
-                                color = colors.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                            )
-                            if (!suggestion.tag.isNullOrBlank()) {
                                 Spacer(modifier = Modifier.width(spacing.gutterSm))
                                 KlickText(
-                                    text = suggestion.tag,
-                                    style = KlickTextStyle.LabelSmall,
-                                    muted = true,
+                                    text = suggestion.title,
+                                    style = KlickTextStyle.LabelLarge,
+                                    color = colors.onSurface,
                                     maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                if (!suggestion.tag.isNullOrBlank()) {
+                                    Spacer(modifier = Modifier.width(spacing.gutterSm))
+                                    KlickText(
+                                        text = suggestion.tag,
+                                        style = KlickTextStyle.LabelSmall,
+                                        muted = true,
+                                        maxLines = 1,
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(spacing.gutterXs))
+                                Icon(
+                                    imageVector = KlickIcons.ArrowOutward,
+                                    contentDescription = null,
+                                    tint = colors.onSurfaceMuted,
+                                    modifier = Modifier.size(16.dp),
                                 )
                             }
-                            Spacer(modifier = Modifier.width(spacing.gutterXs))
-                            Icon(
-                                imageVector = KlickIcons.ArrowOutward,
-                                contentDescription = null,
-                                tint = colors.onSurfaceMuted,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        }
-                        if (index < suggestions.lastIndex) {
-                            KlickDivider(
-                                thickness = 1.dp,
-                                color = colors.outline.copy(alpha = 0.25f),
-                            )
+                            if (index < suggestions.lastIndex) {
+                                KlickDivider(
+                                    thickness = 1.dp,
+                                    color = colors.outline.copy(alpha = 0.25f),
+                                )
+                            }
                         }
                     }
                 }

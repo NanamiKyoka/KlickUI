@@ -7,10 +7,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,6 +38,7 @@ import com.klickui.components.KlickStatusBadge
 import com.klickui.components.KlickSurface
 import com.klickui.components.KlickText
 import com.klickui.components.KlickTextStyle
+import com.klickui.components.klickHardShadowOverflow
 import com.klickui.icons.KlickIcons
 import com.klickui.theme.KlickAccent
 import com.klickui.theme.KlickMotion
@@ -68,132 +71,143 @@ fun KlickFileDropzone(
 
     AnimatedContent(
         targetState = selectedFile,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .klickHardShadowOverflow(elevation.shadowOffset),
         transitionSpec = {
             fadeIn(animationSpec = KlickMotion.surfaceEnterSpec()) togetherWith
                 fadeOut(animationSpec = KlickMotion.surfaceExitSpec())
         },
         label = "klickFileDropzone",
     ) { file ->
-        if (file == null) {
-            val dashedOutlineModifier = if (dashed) {
-                Modifier.drawBehind {
-                    val strokePx = elevation.borderWidth.toPx()
-                    val dashPx = 8.dp.toPx()
-                    val gapPx = 6.dp.toPx()
-                    val radiusPx = 14.dp.toPx()
-                    drawRoundRect(
-                        color = colors.outline,
-                        cornerRadius = CornerRadius(radiusPx, radiusPx),
-                        style = Stroke(
-                            width = strokePx,
-                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(dashPx, gapPx), 0f),
-                        ),
-                    )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .absolutePadding(
+                    right = elevation.shadowOffset,
+                    bottom = elevation.shadowOffset,
+                ),
+        ) {
+            if (file == null) {
+                val dashedOutlineModifier = if (dashed) {
+                    Modifier.drawBehind {
+                        val strokePx = elevation.borderWidth.toPx()
+                        val dashPx = 8.dp.toPx()
+                        val gapPx = 6.dp.toPx()
+                        val radiusPx = 14.dp.toPx()
+                        drawRoundRect(
+                            color = colors.outline,
+                            cornerRadius = CornerRadius(radiusPx, radiusPx),
+                            style = Stroke(
+                                width = strokePx,
+                                pathEffect = PathEffect.dashPathEffect(floatArrayOf(dashPx, gapPx), 0f),
+                            ),
+                        )
+                    }
+                } else {
+                    Modifier
                 }
-            } else {
-                Modifier
-            }
 
-            KlickSurface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .defaultMinSize(minHeight = 136.dp)
-                    .then(dashedOutlineModifier),
-                shape = KlickTheme.shapes.medium,
-                backgroundColor = if (enabled) colors.surface else colors.canvas,
-                contentColor = if (enabled) colors.onSurface else colors.onSurfaceMuted,
-                borderWidth = if (dashed) 0.dp else elevation.borderWidth,
-                shadowEnabled = enabled,
-                enabled = enabled,
-                onClick = onPickFile,
-                role = Role.Button,
-                contentPadding = PaddingValues(spacing.gutterLg),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+                KlickSurface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = 136.dp)
+                        .then(dashedOutlineModifier),
+                    shape = KlickTheme.shapes.medium,
+                    backgroundColor = if (enabled) colors.surface else colors.canvas,
+                    contentColor = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                    borderWidth = if (dashed) 0.dp else elevation.borderWidth,
+                    shadowEnabled = enabled,
+                    enabled = enabled,
+                    onClick = onPickFile,
+                    role = Role.Button,
+                    contentPadding = PaddingValues(spacing.gutterLg),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    KlickIconBadge(
-                        icon = KlickIcons.UploadFile,
-                        accent = emptyAccent,
-                        backgroundColor = if (enabled) emptyAccent.resolve(colors) else colors.surface,
-                        iconTint = if (enabled) {
-                            colors.badgeIconColorFor(emptyAccent.resolve(colors))
-                        } else {
-                            colors.onSurfaceMuted
-                        },
-                        size = 44.dp,
-                        iconSize = 22.dp,
-                    )
-                    Spacer(modifier = Modifier.height(spacing.gutterSm))
-                    KlickText(
-                        text = resolvedEmptyTitle,
-                        style = KlickTextStyle.TitleMedium,
-                        color = if (enabled) colors.onSurface else colors.onSurfaceMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        } else {
-            KlickSurface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = KlickTheme.shapes.medium,
-                backgroundColor = colors.surface,
-                borderColor = colors.outline,
-                shadowEnabled = enabled,
-                enabled = enabled,
-                contentPadding = PaddingValues(spacing.gutterLg),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    KlickIconBadge(
-                        icon = KlickIcons.Description,
-                        accent = selectedAccent,
-                        size = 44.dp,
-                        iconSize = 22.dp,
-                    )
-                    Spacer(modifier = Modifier.width(spacing.gutterMd))
                     Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(spacing.gutterXs),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
-                        ) {
-                            KlickStatusBadge(
-                                text = file.typeTag,
-                                accent = selectedAccent,
-                            )
-                            KlickText(
-                                text = file.sizeLabel,
-                                style = KlickTextStyle.LabelSmall,
-                                muted = true,
-                                maxLines = 1,
-                            )
-                        }
+                        KlickIconBadge(
+                            icon = KlickIcons.UploadFile,
+                            accent = emptyAccent,
+                            backgroundColor = if (enabled) emptyAccent.resolve(colors) else colors.surface,
+                            iconTint = if (enabled) {
+                                colors.badgeIconColorFor(emptyAccent.resolve(colors))
+                            } else {
+                                colors.onSurfaceMuted
+                            },
+                            size = 44.dp,
+                            iconSize = 22.dp,
+                        )
+                        Spacer(modifier = Modifier.height(spacing.gutterSm))
                         KlickText(
-                            text = file.name,
+                            text = resolvedEmptyTitle,
                             style = KlickTextStyle.TitleMedium,
+                            color = if (enabled) colors.onSurface else colors.onSurfaceMuted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Spacer(modifier = Modifier.width(spacing.gutterSm))
-                    KlickIconButton(
-                        icon = KlickIcons.Close,
-                        contentDescription = clearFileDescription,
-                        size = 34.dp,
-                        iconSize = 18.dp,
-                        backgroundColor = colors.canvas,
-                        enabled = enabled,
-                        onClick = onClearFile,
-                    )
+                }
+            } else {
+                KlickSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = KlickTheme.shapes.medium,
+                    backgroundColor = colors.surface,
+                    borderColor = colors.outline,
+                    shadowEnabled = enabled,
+                    enabled = enabled,
+                    contentPadding = PaddingValues(spacing.gutterLg),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        KlickIconBadge(
+                            icon = KlickIcons.Description,
+                            accent = selectedAccent,
+                            size = 44.dp,
+                            iconSize = 22.dp,
+                        )
+                        Spacer(modifier = Modifier.width(spacing.gutterMd))
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(spacing.gutterXs),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                            ) {
+                                KlickStatusBadge(
+                                    text = file.typeTag,
+                                    accent = selectedAccent,
+                                )
+                                KlickText(
+                                    text = file.sizeLabel,
+                                    style = KlickTextStyle.LabelSmall,
+                                    muted = true,
+                                    maxLines = 1,
+                                )
+                            }
+                            KlickText(
+                                text = file.name,
+                                style = KlickTextStyle.TitleMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(spacing.gutterSm))
+                        KlickIconButton(
+                            icon = KlickIcons.Close,
+                            contentDescription = clearFileDescription,
+                            size = 34.dp,
+                            iconSize = 18.dp,
+                            backgroundColor = colors.canvas,
+                            enabled = enabled,
+                            onClick = onClearFile,
+                        )
+                    }
                 }
             }
         }
