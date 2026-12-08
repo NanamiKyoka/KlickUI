@@ -266,7 +266,7 @@ private fun KlickBottomDrawerContentInternal(
     KlickSurface(
         modifier = modifier.fillMaxWidth(),
         shape = drawerShape,
-        backgroundColor = colors.surface,
+        backgroundColor = colors.surfaceElevated,
         borderColor = colors.outline,
         shadowEnabled = false,
         contentPadding = PaddingValues(
@@ -312,7 +312,7 @@ private fun KlickBottomDrawerContentInternal(
                                 contentDescription = resolvedCloseDescription,
                                 size = 32.dp,
                                 iconSize = 18.dp,
-                                backgroundColor = colors.canvas,
+                                backgroundColor = colors.surfaceSubtle,
                                 onClick = onDismissRequest,
                             )
                         }

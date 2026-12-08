@@ -118,7 +118,7 @@ fun KlickRangeSlider(
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     steps: Int = 0,
     enabled: Boolean = true,
-    activeTrackColor: Color = KlickTheme.colors.accentYellow,
+    activeTrackColor: Color = KlickTheme.colors.primary,
     onValueChangeFinished: (() -> Unit)? = null,
 ) {
     val colors = KlickTheme.colors
@@ -139,7 +139,7 @@ fun KlickRangeSlider(
 
     val startThumbColor by animateColorAsState(
         targetValue = when {
-            !enabled -> colors.canvas
+            !enabled -> colors.disabledContainer
             activeThumb == KlickRangeThumb.Start -> activeTrackColor
             else -> colors.surface
         },
@@ -148,7 +148,7 @@ fun KlickRangeSlider(
     )
     val endThumbColor by animateColorAsState(
         targetValue = when {
-            !enabled -> colors.canvas
+            !enabled -> colors.disabledContainer
             activeThumb == KlickRangeThumb.End -> activeTrackColor
             else -> colors.surface
         },
@@ -156,10 +156,10 @@ fun KlickRangeSlider(
         label = "klickRangeEndThumbColor",
     )
 
-    val borderColor = if (enabled) colors.outline else colors.outline.copy(alpha = 0.7f)
-    val trackFillColor = if (enabled) colors.surface else colors.canvas
-    val activeFillColor = if (enabled) activeTrackColor else colors.onSurfaceMuted.copy(alpha = 0.35f)
-    val tickColor = if (enabled) colors.onSurface else colors.onSurfaceMuted
+    val borderColor = if (enabled) colors.outline else colors.outlineDisabled
+    val trackFillColor = if (enabled) colors.surface else colors.disabledContainer
+    val activeFillColor = if (enabled) activeTrackColor else colors.onSurfaceDisabled.copy(alpha = 0.45f)
+    val tickColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled
 
     Canvas(
         modifier = modifier
@@ -340,7 +340,7 @@ private fun KlickRangeSliderPreviewContent(darkTheme: Boolean) {
                 onValueChange = {},
                 valueRange = 0f..100f,
                 steps = 3,
-                activeTrackColor = colors.accentMint,
+                activeTrackColor = colors.accents.mint,
             )
             KlickRangeSlider(
                 value = 0.3f..0.6f,

@@ -58,10 +58,9 @@ fun KlickTextField(
     val isFocused by resolvedInteraction.collectIsFocusedAsState()
 
     val targetBorderColor = when {
-        !enabled -> colors.outline
-        isError -> colors.accentCoral
-        isFocused && colors.isDark -> colors.accentYellow
-        isFocused -> colors.onSurface
+        !enabled -> colors.outlineDisabled
+        isError -> colors.error
+        isFocused -> colors.outlineFocus
         else -> colors.outline
     }
     val borderColor by animateColorAsState(
@@ -69,8 +68,8 @@ fun KlickTextField(
         animationSpec = KlickMotion.stateSwitchSpec(),
         label = "klickTextFieldBorder",
     )
-    val containerColor = if (enabled) colors.surface else colors.canvas
-    val textColor = if (enabled) colors.onSurface else colors.onSurfaceMuted
+    val containerColor = if (enabled) colors.surface else colors.disabledContainer
+    val textColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled
 
     Column(
         modifier = modifier,
@@ -80,7 +79,7 @@ fun KlickTextField(
             KlickText(
                 text = label,
                 style = KlickTextStyle.LabelMedium,
-                color = if (isError) colors.accentCoral else colors.onSurface,
+                color = if (isError) colors.error else colors.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -128,7 +127,7 @@ fun KlickTextField(
                         maxLines = maxLines,
                         visualTransformation = visualTransformation,
                         interactionSource = resolvedInteraction,
-                        cursorBrush = SolidColor(if (colors.isDark) colors.accentYellow else colors.onSurface),
+                        cursorBrush = SolidColor(colors.outlineFocus),
                         decorationBox = { innerTextField ->
                             if (value.isEmpty() && !placeholder.isNullOrEmpty()) {
                                 KlickText(
@@ -157,7 +156,7 @@ fun KlickTextField(
             KlickText(
                 text = supportingText,
                 style = KlickTextStyle.LabelSmall,
-                color = if (isError) colors.accentCoral else colors.onSurfaceMuted,
+                color = if (isError) colors.error else colors.onSurfaceMuted,
             )
         }
     }

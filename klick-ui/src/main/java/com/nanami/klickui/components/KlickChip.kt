@@ -36,26 +36,27 @@ fun KlickChip(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
-    selectedAccent: KlickAccent = KlickAccent.Yellow,
+    selectedAccent: KlickAccent = KlickAccent.Primary,
     interactionSource: MutableInteractionSource? = null,
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
+    val selectedColor = selectedAccent.resolve(colors)
 
     val targetBackground = when {
-        !enabled -> colors.canvas
-        selected -> selectedAccent.resolve(colors)
+        !enabled -> colors.disabledContainer
+        selected -> selectedColor
         else -> colors.surface
     }
     val targetContent = when {
-        !enabled -> colors.onSurfaceMuted
-        selected -> colors.contentColorFor(selectedAccent.resolve(colors))
+        !enabled -> colors.onSurfaceDisabled
+        selected -> colors.contentColorFor(selectedColor)
         else -> colors.onSurface
     }
     val targetBorder = when {
-        !enabled -> colors.outline
-        selected -> colors.outlineAccent
+        !enabled -> colors.outlineDisabled
+        selected -> colors.borderColorFor(selectedColor)
         else -> colors.outline
     }
 

@@ -42,7 +42,7 @@ fun KlickListItem(
     onLongClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     selected: Boolean = false,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     shape: Shape = KlickTheme.shapes.medium,
     backgroundColor: Color? = null,
     borderColor: Color? = null,
@@ -58,17 +58,17 @@ fun KlickListItem(
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
     val resolvedBg = when {
-        !enabled -> colors.canvas
+        !enabled -> colors.disabledContainer
         backgroundColor != null -> backgroundColor
         selected -> accent.resolve(colors)
         else -> colors.surface
     }
     val resolvedContentColor = when {
-        !enabled -> colors.onSurfaceMuted
+        !enabled -> colors.onSurfaceDisabled
         else -> colors.contentColorFor(resolvedBg)
     }
     val resolvedBorderColor = when {
-        !enabled -> colors.outline
+        !enabled -> colors.outlineDisabled
         borderColor != null -> borderColor
         else -> colors.borderColorFor(resolvedBg)
     }

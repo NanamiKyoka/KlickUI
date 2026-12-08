@@ -208,7 +208,7 @@ fun KlickPopupMenu(
     minWidth: Dp = 180.dp,
     maxWidth: Dp = 280.dp,
     maxHeight: Dp = 320.dp,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
 ) {
     val flattenedEntries = remember(groups) { flattenKlickPopupMenuGroups(groups) }
     KlickPopupMenu(
@@ -236,7 +236,7 @@ fun KlickPopupMenu(
     minWidth: Dp = 180.dp,
     maxWidth: Dp = 280.dp,
     maxHeight: Dp = 320.dp,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
 ) {
     val elevation = KlickTheme.elevation
     val density = LocalDensity.current
@@ -337,7 +337,7 @@ fun KlickPopupMenuContent(
     minWidth: Dp = 180.dp,
     maxWidth: Dp = 280.dp,
     maxHeight: Dp = 320.dp,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
@@ -346,7 +346,7 @@ fun KlickPopupMenuContent(
     KlickSurface(
         modifier = modifier,
         shape = KlickTheme.shapes.medium,
-        backgroundColor = colors.surface,
+        backgroundColor = colors.surfaceElevated,
         borderColor = colors.outline,
         shadowEnabled = true,
     ) {
@@ -375,7 +375,7 @@ fun KlickPopupMenuContent(
                     KlickPopupMenuEntry.Divider -> {
                         KlickDivider(
                             thickness = 1.dp,
-                            color = colors.outline.copy(alpha = 0.2f),
+                            color = colors.divider,
                         )
                     }
 
@@ -386,15 +386,15 @@ fun KlickPopupMenuContent(
                             enabled = entry.enabled,
                         )
                         val baseContainer = when {
-                            !entry.enabled -> colors.surface
-                            entry.highlighted && entry.destructive -> colors.accentCoral
+                            !entry.enabled -> colors.surfaceElevated
+                            entry.highlighted && entry.destructive -> colors.error
                             entry.highlighted -> accentColor
-                            else -> colors.surface
+                            else -> colors.surfaceElevated
                         }
                         val pressedOverlay = when {
                             entry.highlighted -> baseContainer
-                            entry.destructive -> colors.accentCoral.copy(alpha = 0.14f)
-                            else -> colors.canvas
+                            entry.destructive -> colors.error.copy(alpha = 0.14f)
+                            else -> colors.surfaceSubtle
                         }
                         val targetContainer = lerp(baseContainer, pressedOverlay, pressProgress.value)
                         val rowBackground by animateColorAsState(
@@ -403,9 +403,9 @@ fun KlickPopupMenuContent(
                             label = "klickPopupMenuRowBg",
                         )
                         val rowContentColor = when {
-                            !entry.enabled -> colors.onSurfaceMuted
+                            !entry.enabled -> colors.onSurfaceDisabled
                             entry.highlighted -> colors.contentColorFor(baseContainer)
-                            entry.destructive -> colors.accentCoral
+                            entry.destructive -> colors.error
                             else -> colors.onSurface
                         }
 

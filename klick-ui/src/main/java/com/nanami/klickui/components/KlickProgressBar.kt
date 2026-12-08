@@ -42,7 +42,7 @@ fun resolveKlickProgressSegments(segments: Int): Int = segments.coerceAtLeast(0)
 fun KlickProgressBar(
     progress: Float,
     modifier: Modifier = Modifier,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     segments: Int = 0,
     height: Dp = 14.dp,
     shadowEnabled: Boolean = true,
@@ -125,7 +125,7 @@ fun KlickProgressBar(
 @Composable
 fun KlickProgressBar(
     modifier: Modifier = Modifier,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     height: Dp = 14.dp,
     shadowEnabled: Boolean = true,
 ) {

@@ -69,7 +69,7 @@ fun KlickButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     variant: KlickButtonVariant = KlickButtonVariant.Primary,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     enabled: Boolean = true,
     loading: Boolean = false,
     leadingIcon: ImageVector? = null,
@@ -106,23 +106,21 @@ fun KlickButton(
         }
     } else {
         when {
-            !enabled -> colors.canvas
-            variant == KlickButtonVariant.Primary && colors.isDark -> colors.accentYellow
+            !enabled -> colors.disabledContainer
             variant == KlickButtonVariant.Primary -> colors.primary
             variant == KlickButtonVariant.Accent -> accent.resolve(colors)
             variant == KlickButtonVariant.Surface -> colors.surface
-            variant == KlickButtonVariant.Destructive -> colors.accentCoral
+            variant == KlickButtonVariant.Destructive -> colors.error
             else -> colors.surface
         }
     }
     val contentColor = when {
-        !enabled -> colors.onSurfaceMuted
+        !enabled -> colors.onSurfaceDisabled
         variant == KlickButtonVariant.Ghost -> colors.onSurface
         else -> colors.contentColorFor(containerColor)
     }
     val borderColor = when {
-        !enabled && variant == KlickButtonVariant.Ghost -> colors.outline.copy(alpha = 0.45f)
-        !enabled -> colors.outline
+        !enabled -> colors.outlineDisabled
         variant == KlickButtonVariant.Ghost -> colors.outline
         else -> colors.borderColorFor(containerColor)
     }

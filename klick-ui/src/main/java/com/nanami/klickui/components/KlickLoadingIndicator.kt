@@ -33,7 +33,7 @@ fun KlickLoadingIndicator(
     modifier: Modifier = Modifier,
     size: Dp = 28.dp,
     strokeWidth: Dp = 3.dp,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     color: Color = accent.resolve(KlickTheme.colors),
     trackColor: Color = KlickTheme.colors.surface,
     borderColor: Color = KlickTheme.colors.outline,

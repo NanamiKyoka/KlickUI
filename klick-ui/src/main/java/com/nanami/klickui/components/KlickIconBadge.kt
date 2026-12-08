@@ -27,7 +27,7 @@ import com.nanami.klickui.theme.KlickTheme
 fun KlickIconBadge(
     icon: ImageVector,
     modifier: Modifier = Modifier,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     backgroundColor: Color = accent.resolve(KlickTheme.colors),
     iconTint: Color = KlickTheme.colors.badgeIconColorFor(backgroundColor),
     contentDescription: String? = null,

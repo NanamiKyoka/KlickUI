@@ -74,9 +74,8 @@ fun KlickSearchBar(
 
     val borderColor by animateColorAsState(
         targetValue = when {
-            !enabled -> colors.outline
-            isFocused && colors.isDark -> colors.accentYellow
-            isFocused -> colors.onSurface
+            !enabled -> colors.outlineDisabled
+            isFocused -> colors.outlineFocus
             else -> colors.outline
         },
         animationSpec = KlickMotion.stateSwitchSpec(),
@@ -90,8 +89,8 @@ fun KlickSearchBar(
         KlickSurface(
             modifier = Modifier.fillMaxWidth(),
             shape = KlickTheme.shapes.medium,
-            backgroundColor = if (enabled) colors.surface else colors.canvas,
-            contentColor = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+            backgroundColor = if (enabled) colors.surface else colors.disabledContainer,
+            contentColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
             borderColor = borderColor,
             shadowEnabled = enabled,
             pressed = isFocused && enabled,
@@ -121,12 +120,12 @@ fun KlickSearchBar(
                         enabled = enabled,
                         singleLine = true,
                         textStyle = KlickTheme.typography.bodyMedium.copy(
-                            color = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                            color = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
                         ),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { onSearch(query) }),
                         interactionSource = resolvedInteraction,
-                        cursorBrush = SolidColor(if (colors.isDark) colors.accentYellow else colors.onSurface),
+                        cursorBrush = SolidColor(colors.outlineFocus),
                         decorationBox = { innerTextField ->
                             if (query.isEmpty()) {
                                 KlickText(
@@ -191,7 +190,7 @@ fun KlickSearchBar(
                 KlickSurface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = KlickTheme.shapes.medium,
-                    backgroundColor = colors.surface,
+                    backgroundColor = colors.surfaceElevated,
                     borderColor = colors.outline,
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
@@ -242,7 +241,7 @@ fun KlickSearchBar(
                             if (index < suggestions.lastIndex) {
                                 KlickDivider(
                                     thickness = 1.dp,
-                                    color = colors.outline.copy(alpha = 0.25f),
+                                    color = colors.divider,
                                 )
                             }
                         }

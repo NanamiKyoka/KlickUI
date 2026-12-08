@@ -118,7 +118,7 @@ fun KlickModalDialog(
     showDismissButton: Boolean = true,
     confirmEnabled: Boolean = true,
     onConfirm: () -> Unit = onDismissRequest,
-    confirmAccent: KlickAccent = KlickAccent.Yellow,
+    confirmAccent: KlickAccent = KlickAccent.Primary,
     dismissOnClickOutside: Boolean = true,
     footer: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
@@ -201,7 +201,7 @@ fun KlickModalDialogContent(
     showDismissButton: Boolean = true,
     confirmEnabled: Boolean = true,
     onConfirm: () -> Unit = onDismissRequest,
-    confirmAccent: KlickAccent = KlickAccent.Yellow,
+    confirmAccent: KlickAccent = KlickAccent.Primary,
     footer: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -214,7 +214,7 @@ fun KlickModalDialogContent(
     KlickSurface(
         modifier = modifier.fillMaxWidth(),
         shape = KlickTheme.shapes.medium,
-        backgroundColor = colors.surface,
+        backgroundColor = colors.surfaceElevated,
         borderColor = colors.outline,
         contentPadding = PaddingValues(spacing.gutterLg),
     ) {
@@ -234,7 +234,7 @@ fun KlickModalDialogContent(
                     contentDescription = closeDescription,
                     size = 32.dp,
                     iconSize = 18.dp,
-                    backgroundColor = colors.canvas,
+                    backgroundColor = colors.surfaceSubtle,
                     onClick = onDismissRequest,
                 )
             }

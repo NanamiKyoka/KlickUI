@@ -51,14 +51,14 @@ fun KlickTabRow(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     enabled: Boolean = true,
 ) {
     if (tabs.isEmpty()) return
 
     val colors = KlickTheme.colors
     val resolvedIndex = selectedIndex.coerceIn(0, tabs.lastIndex)
-    val indicatorColor = if (enabled) accent.resolve(colors) else colors.onSurfaceMuted
+    val indicatorColor = if (enabled) accent.resolve(colors) else colors.onSurfaceDisabled
 
     val boundsMap = remember(tabs.size) { mutableStateMapOf<Int, TabIndicatorBounds>() }
     val indicatorX = remember { Animatable(0f) }
@@ -87,9 +87,9 @@ fun KlickTabRow(
             .fillMaxWidth()
             .height(44.dp),
         shape = KlickTheme.shapes.small,
-        backgroundColor = if (enabled) colors.surface else colors.canvas,
-        contentColor = if (enabled) colors.onSurface else colors.onSurfaceMuted,
-        borderColor = colors.outline,
+        backgroundColor = if (enabled) colors.surface else colors.disabledContainer,
+        contentColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
+        borderColor = if (enabled) colors.outline else colors.outlineDisabled,
         shadowEnabled = false,
         enabled = enabled,
         contentPadding = PaddingValues(0.dp),
@@ -120,7 +120,7 @@ fun KlickTabRow(
                     val isSelected = index == resolvedIndex
                     val textColor by animateColorAsState(
                         targetValue = when {
-                            !enabled -> colors.onSurfaceMuted
+                            !enabled -> colors.onSurfaceDisabled
                             isSelected -> colors.onSurface
                             else -> colors.onSurfaceMuted
                         },

@@ -139,7 +139,7 @@ fun KlickAlertDialogContent(
     KlickSurface(
         modifier = modifier.fillMaxWidth(),
         shape = KlickTheme.shapes.medium,
-        backgroundColor = colors.surface,
+        backgroundColor = colors.surfaceElevated,
         borderColor = colors.outline,
         contentPadding = PaddingValues(spacing.gutterLg),
     ) {

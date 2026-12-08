@@ -81,7 +81,7 @@ fun KlickFloatingBottomBar(
     val density = LocalDensity.current
     val resolvedSelected = selectedIndex.coerceIn(0, items.lastIndex)
 
-    val resolvedPillColor = activeIndicatorColor ?: if (colors.isDark) colors.accentYellow else colors.primary
+    val resolvedPillColor = activeIndicatorColor ?: colors.primary
     val resolvedActiveContent = colors.contentColorFor(resolvedPillColor)
 
     val hiddenOffsetPx = with(density) { 144.dp.toPx() }
@@ -127,9 +127,9 @@ fun KlickFloatingBottomBar(
                 }
             },
         shape = CircleShape,
-        backgroundColor = colors.surface,
+        backgroundColor = colors.surfaceElevated,
         contentColor = colors.onSurface,
-        borderColor = colors.outlineNav,
+        borderColor = colors.outlineStrong,
         shadowEnabled = true,
         contentPadding = PaddingValues(horizontal = spacing.gutterSm),
         contentAlignment = Alignment.Center,

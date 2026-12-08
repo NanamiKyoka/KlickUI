@@ -33,7 +33,7 @@ fun KlickSettingRow(
     title: String,
     icon: ImageVector,
     modifier: Modifier = Modifier,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
@@ -45,9 +45,9 @@ fun KlickSettingRow(
     KlickSurface(
         modifier = modifier.fillMaxWidth(),
         shape = KlickTheme.shapes.medium,
-        backgroundColor = if (enabled) colors.surface else colors.canvas,
-        contentColor = if (enabled) colors.onSurface else colors.onSurfaceMuted,
-        borderColor = colors.outline,
+        backgroundColor = if (enabled) colors.surface else colors.disabledContainer,
+        contentColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
+        borderColor = if (enabled) colors.outline else colors.outlineDisabled,
         shadowEnabled = enabled,
         enabled = enabled,
         onClick = onClick,
@@ -65,7 +65,7 @@ fun KlickSettingRow(
                 iconTint = if (enabled) {
                     colors.badgeIconColorFor(accent.resolve(colors))
                 } else {
-                    colors.onSurfaceMuted
+                    colors.onSurfaceDisabled
                 },
                 size = 36.dp,
                 iconSize = 20.dp,
@@ -78,7 +78,7 @@ fun KlickSettingRow(
                 KlickText(
                     text = title,
                     style = KlickTextStyle.TitleMedium,
-                    color = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                    color = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

@@ -39,9 +39,9 @@ fun KlickIconButton(
 ) {
     val colors = KlickTheme.colors
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
-    val resolvedBackground = if (enabled) backgroundColor else colors.canvas
-    val resolvedTint = if (enabled) iconTint else colors.onSurfaceMuted
-    val resolvedBorder = if (enabled) colors.borderColorFor(resolvedBackground) else colors.outline
+    val resolvedBackground = if (enabled) backgroundColor else colors.disabledContainer
+    val resolvedTint = if (enabled) iconTint else colors.onSurfaceDisabled
+    val resolvedBorder = if (enabled) colors.borderColorFor(resolvedBackground) else colors.outlineDisabled
 
     KlickSurface(
         modifier = modifier.size(size),
@@ -100,7 +100,7 @@ private fun KlickIconButtonPreviewContent(darkTheme: Boolean) {
                 icon = KlickIcons.Bookmark,
                 contentDescription = "收藏",
                 shape = CircleShape,
-                backgroundColor = colors.accentYellow,
+                backgroundColor = colors.primary,
                 onClick = {},
             )
             KlickIconButton(

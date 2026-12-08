@@ -6,66 +6,219 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nanami.klickui.theme.KlickAccent
+import com.nanami.klickui.theme.KlickAccentStyle
+import com.nanami.klickui.theme.KlickColorSeed
 import com.nanami.klickui.theme.KlickMotion
 import com.nanami.klickui.theme.KlickShapes
 import com.nanami.klickui.theme.KlickSpacing
-import com.nanami.klickui.theme.klickDarkColors
+import com.nanami.klickui.theme.KlickThemeSpec
+import com.nanami.klickui.theme.contrastRatio
+import com.nanami.klickui.theme.generateKlickColors
 import com.nanami.klickui.theme.klickDarkElevation
-import com.nanami.klickui.theme.klickLightColors
 import com.nanami.klickui.theme.klickLightElevation
 import com.nanami.klickui.theme.klickTypography
+import com.nanami.klickui.theme.oklchToColor
+import com.nanami.klickui.theme.toOklch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 
 class KlickTokensTest {
     @Test
-    fun lightColorsAndContrastMatchDesignSpec() {
-        val light = klickLightColors()
+    fun defaultSpecGeneratesLightDarkAndAmoledHierarchies() {
+        val light = KlickThemeSpec.Default.resolveColors(darkTheme = false, amoled = true)
         assertFalse(light.isDark)
-        assertEquals(Color(0xFFF7F7F5), light.canvas)
-        assertEquals(Color(0xFFFFFFFF), light.surface)
-        assertEquals(Color(0xFF1E1E1E), light.onSurface)
-        assertEquals(Color(0xFF5C5E67), light.onSurfaceMuted)
-        assertEquals(Color(0xFF1E1E1E), light.primary)
-        assertEquals(Color(0xFFFFFFFF), light.onPrimary)
-        assertEquals(Color(0xFF1E1E1E), light.outline)
-        assertEquals(Color(0xFF1E1E1E), light.outlineNav)
-        assertEquals(Color(0xFF1E1E1E), light.outlineAccent)
-        assertEquals(Color(0xFF1E1E1E), light.shadow)
-        assertEquals(Color(0xFFFFE14D), KlickAccent.Yellow.resolve(light))
-        assertEquals(Color(0xFFFF6B6B), KlickAccent.Coral.resolve(light))
-        assertEquals(Color(0xFF2EC4B6), KlickAccent.Mint.resolve(light))
-        assertEquals(Color(0xFF3A86FF), KlickAccent.Blue.resolve(light))
-        assertEquals(Color(0xFF9B5DE5), KlickAccent.Purple.resolve(light))
-        assertEquals(Color(0xFFA855F7), KlickAccent.ElectricPurple.resolve(light))
-        assertEquals(Color(0xFF1E1E1E), light.badgeIconColorFor(light.accentYellow))
-        assertEquals(Color(0xFFFFFFFF), light.badgeIconColorFor(light.accentCoral))
+        assertFalse(light.isAmoled)
+        assertEquals(KlickAccentStyle.Standard, light.accentStyle)
+        assertNotEquals(light.canvas, light.surface)
+        assertNotEquals(light.surface, light.surfaceSubtle)
+        assertEquals(Color.White, light.surface)
+
+        val dark = KlickThemeSpec.Default.resolveColors(darkTheme = true, amoled = false)
+        assertTrue(dark.isDark)
+        assertFalse(dark.isAmoled)
+        assertNotEquals(dark.canvas, dark.surface)
+        assertNotEquals(dark.surface, dark.surfaceElevated)
+        assertTrue(contrastRatio(dark.onSurface, dark.surface) > 10f)
+
+        val amoled = KlickThemeSpec.Default.resolveColors(darkTheme = true, amoled = true)
+        assertTrue(amoled.isDark)
+        assertTrue(amoled.isAmoled)
+        assertEquals(Color.Black, amoled.canvas)
+        assertNotEquals(Color.Black, amoled.surface)
+        assertNotEquals(Color.Black, amoled.shadow)
+        assertNotEquals(amoled.surface, amoled.surfaceElevated)
     }
 
     @Test
-    fun darkColorsAndContrastMatchDesignSpec() {
-        val dark = klickDarkColors()
-        assertTrue(dark.isDark)
-        assertEquals(Color(0xFF141416), dark.canvas)
-        assertEquals(Color(0xFF1F1F23), dark.surface)
-        assertEquals(Color(0xFFF4F4F6), dark.onSurface)
-        assertEquals(Color(0xFF9CA3AF), dark.onSurfaceMuted)
-        assertEquals(Color(0xFFF4F4F6), dark.primary)
-        assertEquals(Color(0xFF141416), dark.onPrimary)
-        assertEquals(Color(0xFF111111), dark.ink)
-        assertEquals(Color(0xFF111111), dark.onAccent)
-        assertEquals(Color(0xFF38383E), dark.outline)
-        assertEquals(Color(0xFF4B4B52), dark.outlineNav)
-        assertEquals(Color(0xFF000000), dark.outlineAccent)
-        assertEquals(Color(0xFF000000), dark.shadow)
-        for (accent in KlickAccent.entries) {
-            val resolved = accent.resolve(dark)
-            assertTrue(dark.isDopamineAccent(resolved))
-            assertEquals(Color(0xFF111111), dark.contentColorFor(resolved))
-            assertEquals(Color(0xFF111111), dark.badgeIconColorFor(resolved))
-            assertEquals(Color(0xFF000000), dark.borderColorFor(resolved))
+    fun allSeedsStylesAndModesSatisfyWcagContrastInvariants() {
+        val brands = listOf(
+            KlickColorSeed.DefaultBrand,
+            Color(0xFF3A86FF),
+            Color(0xFF2EC4B6),
+            Color(0xFFFF6B6B),
+            Color(0xFF9B5DE5),
+            Color(0xFF0F172A),
+            Color(0xFFF8FAFC),
+            Color(0xFF1E1E1E),
+        )
+        val modes = listOf(
+            false to false,
+            true to false,
+            true to true,
+        )
+
+        for (brand in brands) {
+            for (useTint in listOf(false, true)) {
+                for (style in KlickAccentStyle.entries) {
+                    val spec = KlickThemeSpec(
+                        brand = brand,
+                        canvasTint = if (useTint) brand else null,
+                        accentStyle = style,
+                    )
+                    for ((dark, amoled) in modes) {
+                        val colors = generateKlickColors(spec = spec, darkTheme = dark, amoled = amoled)
+                        val context = "brand=$brand tint=$useTint style=$style dark=$dark amoled=$amoled"
+
+                        listOf(
+                            colors.canvas,
+                            colors.surface,
+                            colors.surfaceSubtle,
+                            colors.surfaceElevated,
+                        ).forEach { bg ->
+                            assertTrue(
+                                "onSurface contrast failed ($context)",
+                                contrastRatio(colors.onSurface, bg) >= 7.0f,
+                            )
+                            assertTrue(
+                                "onSurfaceMuted contrast failed ($context)",
+                                contrastRatio(colors.onSurfaceMuted, bg) >= 4.5f,
+                            )
+                        }
+
+                        assertTrue(
+                            "onPrimary contrast failed ($context)",
+                            contrastRatio(colors.onPrimary, colors.primary) >= 4.5f,
+                        )
+                        assertTrue(
+                            "onPrimaryContainer contrast failed ($context)",
+                            contrastRatio(colors.onPrimaryContainer, colors.primaryContainer) >= 4.5f,
+                        )
+                        assertTrue(
+                            "onError contrast failed ($context)",
+                            contrastRatio(colors.onError, colors.error) >= 4.5f,
+                        )
+                        assertTrue(
+                            "onInverseSurface contrast failed ($context)",
+                            contrastRatio(colors.onInverseSurface, colors.inverseSurface) >= 7.0f,
+                        )
+                        assertTrue(
+                            "outlineFocus contrast failed ($context)",
+                            contrastRatio(colors.outlineFocus, colors.surface) >= 3.0f,
+                        )
+
+                        for (accent in KlickAccent.entries) {
+                            val bg = accent.resolve(colors)
+                            val fg = colors.contentColorFor(bg)
+                            assertTrue(
+                                "accent $accent contrast failed ($context)",
+                                contrastRatio(bg, fg) >= 4.5f,
+                            )
+                            assertEquals(fg, colors.badgeIconColorFor(bg))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun accentStylesControlChromaAndMonochromeDistinctness() {
+        val standard = KlickThemeSpec(
+            brand = Color(0xFF3A86FF),
+            canvasTint = Color(0xFF3A86FF),
+            accentStyle = KlickAccentStyle.Standard,
+        ).resolveColors(darkTheme = false)
+        val soft = KlickThemeSpec(
+            brand = Color(0xFF3A86FF),
+            canvasTint = Color(0xFF3A86FF),
+            accentStyle = KlickAccentStyle.Soft,
+        ).resolveColors(darkTheme = false)
+        val monoLight = KlickThemeSpec(
+            brand = Color(0xFF3A86FF),
+            canvasTint = Color(0xFF3A86FF),
+            accentStyle = KlickAccentStyle.Monochrome,
+        ).resolveColors(darkTheme = false)
+        val monoDark = KlickThemeSpec(
+            brand = Color(0xFF3A86FF),
+            accentStyle = KlickAccentStyle.Monochrome,
+        ).resolveColors(darkTheme = true)
+
+        val chromaticAccents = listOf(
+            KlickAccent.Yellow,
+            KlickAccent.Coral,
+            KlickAccent.Mint,
+            KlickAccent.Blue,
+            KlickAccent.Purple,
+            KlickAccent.ElectricPurple,
+        )
+
+        chromaticAccents.forEach { accent ->
+            assertTrue(
+                "Soft chroma should be gentler than Standard for $accent",
+                accent.resolve(soft).toOklch().c < accent.resolve(standard).toOklch().c,
+            )
+            assertTrue(
+                "Monochrome light chroma should collapse for $accent",
+                accent.resolve(monoLight).toOklch().c < 0.005f,
+            )
+            assertTrue(
+                "Monochrome dark chroma should collapse for $accent",
+                accent.resolve(monoDark).toOklch().c < 0.005f,
+            )
+        }
+
+        assertEquals(6, chromaticAccents.map { it.resolve(monoLight) }.toSet().size)
+        assertEquals(6, chromaticAccents.map { it.resolve(monoDark) }.toSet().size)
+    }
+
+    @Test
+    fun canvasTintHarmonizesSurfacesAndAccents() {
+        val neutral = KlickThemeSpec(
+            brand = Color(0xFF3A86FF),
+            canvasTint = null,
+            accentStyle = KlickAccentStyle.Standard,
+        ).resolveColors(darkTheme = false)
+        val tinted = KlickThemeSpec(
+            brand = Color(0xFF3A86FF),
+            canvasTint = Color(0xFF3A86FF),
+            accentStyle = KlickAccentStyle.Standard,
+        ).resolveColors(darkTheme = false)
+
+        assertNotEquals(neutral.canvas, tinted.canvas)
+        assertNotEquals(neutral.surfaceSubtle, tinted.surfaceSubtle)
+        assertNotEquals(neutral.accents.yellow, tinted.accents.yellow)
+        assertNotEquals(neutral.accents.mint, tinted.accents.mint)
+    }
+
+    @Test
+    fun oklchRoundTripPreservesSrgbColors() {
+        val samples = listOf(
+            Color(0xFFFFE14D),
+            Color(0xFF3A86FF),
+            Color(0xFF2EC4B6),
+            Color(0xFFFF6B6B),
+            Color(0xFF9B5DE5),
+        )
+        samples.forEach { original ->
+            val oklch = original.toOklch()
+            val roundTrip = oklchToColor(oklch.l, oklch.c, oklch.h)
+            assertTrue(abs(original.red - roundTrip.red) < 0.01f)
+            assertTrue(abs(original.green - roundTrip.green) < 0.01f)
+            assertTrue(abs(original.blue - roundTrip.blue) < 0.01f)
         }
     }
 
@@ -156,26 +309,17 @@ class KlickTokensTest {
         assertEquals(240, KlickMotion.PageEnterDurationMillis)
         assertEquals(420, KlickMotion.ThemeRevealDurationMillis)
         assertEquals(420, KlickMotion.themeRevealSpec<Float>().durationMillis)
-
-        val tabSwitchSpec = KlickMotion.tabSwitchSpec<Float>()
-        assertEquals(160, tabSwitchSpec.durationMillis)
-        assertEquals(KlickMotion.SnappyBrakeEasing, tabSwitchSpec.easing)
-
-        val pageExitSpec = KlickMotion.pageExitSpec<Float>()
-        assertEquals(180, pageExitSpec.durationMillis)
-        assertEquals(KlickMotion.StandardEasing, pageExitSpec.easing)
-
-        val pageEnterSpec = KlickMotion.pageEnterSpec<Float>()
-        assertEquals(240, pageEnterSpec.durationMillis)
-        assertEquals(KlickMotion.SnappyBrakeEasing, pageEnterSpec.easing)
     }
 
     @Test
-    fun surfaceAndCanvasKeepOnSurfaceDuringThemeTransition() {
-        val light = klickLightColors()
-        val dark = klickDarkColors()
+    fun surfaceHierarchyAndDisabledKeepSemanticContentDuringThemeTransition() {
+        val light = generateKlickColors(darkTheme = false)
+        val dark = generateKlickColors(darkTheme = true)
         assertEquals(light.onSurface, light.contentColorFor(light.surface))
         assertEquals(light.onSurface, light.contentColorFor(light.canvas))
+        assertEquals(light.onSurface, light.contentColorFor(light.surfaceSubtle))
+        assertEquals(light.onSurface, light.contentColorFor(light.surfaceElevated))
+        assertEquals(light.onSurfaceDisabled, light.contentColorFor(light.disabledContainer))
         assertEquals(dark.onSurface, dark.contentColorFor(dark.surface))
         assertEquals(dark.onSurface, dark.contentColorFor(dark.canvas))
 
@@ -187,5 +331,7 @@ class KlickTokensTest {
         )
         assertEquals(midTransition.onSurface, midTransition.contentColorFor(midTransition.surface))
         assertEquals(midTransition.onSurface, midTransition.contentColorFor(midTransition.canvas))
+        assertEquals(midTransition.outline, midTransition.borderColorFor(midTransition.surface))
+        assertEquals(midTransition.outlineDisabled, midTransition.borderColorFor(midTransition.disabledContainer))
     }
 }

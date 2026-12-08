@@ -18,6 +18,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.node.DelegatableNode
 
 private object KlickNoIndication : IndicationNodeFactory {
@@ -30,60 +31,94 @@ private object KlickNoIndication : IndicationNodeFactory {
 
 @Composable
 private fun animateKlickColors(target: KlickColors): KlickColors {
-    val spec = KlickMotion.themeTransitionSpec<androidx.compose.ui.graphics.Color>()
+    val spec = KlickMotion.themeTransitionSpec<Color>()
     val canvas by animateColorAsState(target.canvas, spec, label = "klickThemeCanvas")
     val surface by animateColorAsState(target.surface, spec, label = "klickThemeSurface")
+    val surfaceSubtle by animateColorAsState(target.surfaceSubtle, spec, label = "klickThemeSurfaceSubtle")
+    val surfaceElevated by animateColorAsState(target.surfaceElevated, spec, label = "klickThemeSurfaceElevated")
+    val disabledContainer by animateColorAsState(
+        target.disabledContainer,
+        spec,
+        label = "klickThemeDisabledContainer",
+    )
     val onSurface by animateColorAsState(target.onSurface, spec, label = "klickThemeOnSurface")
     val onSurfaceMuted by animateColorAsState(target.onSurfaceMuted, spec, label = "klickThemeOnSurfaceMuted")
+    val onSurfaceDisabled by animateColorAsState(
+        target.onSurfaceDisabled,
+        spec,
+        label = "klickThemeOnSurfaceDisabled",
+    )
     val primary by animateColorAsState(target.primary, spec, label = "klickThemePrimary")
     val onPrimary by animateColorAsState(target.onPrimary, spec, label = "klickThemeOnPrimary")
-    val ink by animateColorAsState(target.ink, spec, label = "klickThemeInk")
-    val onAccent by animateColorAsState(target.onAccent, spec, label = "klickThemeOnAccent")
-    val onAccentIcon by animateColorAsState(target.onAccentIcon, spec, label = "klickThemeOnAccentIcon")
-    val accentBadgeBackground by animateColorAsState(
-        target.accentBadgeBackground,
+    val primaryContainer by animateColorAsState(
+        target.primaryContainer,
         spec,
-        label = "klickThemeAccentBadgeBackground",
+        label = "klickThemePrimaryContainer",
     )
+    val onPrimaryContainer by animateColorAsState(
+        target.onPrimaryContainer,
+        spec,
+        label = "klickThemeOnPrimaryContainer",
+    )
+    val inverseSurface by animateColorAsState(target.inverseSurface, spec, label = "klickThemeInverseSurface")
+    val onInverseSurface by animateColorAsState(target.onInverseSurface, spec, label = "klickThemeOnInverseSurface")
     val outline by animateColorAsState(target.outline, spec, label = "klickThemeOutline")
-    val outlineNav by animateColorAsState(target.outlineNav, spec, label = "klickThemeOutlineNav")
+    val outlineStrong by animateColorAsState(target.outlineStrong, spec, label = "klickThemeOutlineStrong")
     val outlineAccent by animateColorAsState(target.outlineAccent, spec, label = "klickThemeOutlineAccent")
+    val outlineFocus by animateColorAsState(target.outlineFocus, spec, label = "klickThemeOutlineFocus")
+    val outlineDisabled by animateColorAsState(target.outlineDisabled, spec, label = "klickThemeOutlineDisabled")
+    val divider by animateColorAsState(target.divider, spec, label = "klickThemeDivider")
     val shadow by animateColorAsState(target.shadow, spec, label = "klickThemeShadow")
     val scrim by animateColorAsState(target.scrim, spec, label = "klickThemeScrim")
-    val accentYellow by animateColorAsState(target.accentYellow, spec, label = "klickThemeAccentYellow")
-    val accentCoral by animateColorAsState(target.accentCoral, spec, label = "klickThemeAccentCoral")
-    val accentMint by animateColorAsState(target.accentMint, spec, label = "klickThemeAccentMint")
-    val accentBlue by animateColorAsState(target.accentBlue, spec, label = "klickThemeAccentBlue")
-    val accentPurple by animateColorAsState(target.accentPurple, spec, label = "klickThemeAccentPurple")
+    val error by animateColorAsState(target.error, spec, label = "klickThemeError")
+    val onError by animateColorAsState(target.onError, spec, label = "klickThemeOnError")
+    val accentYellow by animateColorAsState(target.accents.yellow, spec, label = "klickThemeAccentYellow")
+    val accentCoral by animateColorAsState(target.accents.coral, spec, label = "klickThemeAccentCoral")
+    val accentMint by animateColorAsState(target.accents.mint, spec, label = "klickThemeAccentMint")
+    val accentBlue by animateColorAsState(target.accents.blue, spec, label = "klickThemeAccentBlue")
+    val accentPurple by animateColorAsState(target.accents.purple, spec, label = "klickThemeAccentPurple")
     val accentElectricPurple by animateColorAsState(
-        target.accentElectricPurple,
+        target.accents.electricPurple,
         spec,
         label = "klickThemeAccentElectricPurple",
     )
 
     return KlickColors(
         isDark = target.isDark,
+        isAmoled = target.isAmoled,
+        accentStyle = target.accentStyle,
         canvas = canvas,
         surface = surface,
+        surfaceSubtle = surfaceSubtle,
+        surfaceElevated = surfaceElevated,
+        disabledContainer = disabledContainer,
         onSurface = onSurface,
         onSurfaceMuted = onSurfaceMuted,
+        onSurfaceDisabled = onSurfaceDisabled,
         primary = primary,
         onPrimary = onPrimary,
-        ink = ink,
-        onAccent = onAccent,
-        onAccentIcon = onAccentIcon,
-        accentBadgeBackground = accentBadgeBackground,
+        primaryContainer = primaryContainer,
+        onPrimaryContainer = onPrimaryContainer,
+        inverseSurface = inverseSurface,
+        onInverseSurface = onInverseSurface,
         outline = outline,
-        outlineNav = outlineNav,
+        outlineStrong = outlineStrong,
         outlineAccent = outlineAccent,
+        outlineFocus = outlineFocus,
+        outlineDisabled = outlineDisabled,
+        divider = divider,
         shadow = shadow,
         scrim = scrim,
-        accentYellow = accentYellow,
-        accentCoral = accentCoral,
-        accentMint = accentMint,
-        accentBlue = accentBlue,
-        accentPurple = accentPurple,
-        accentElectricPurple = accentElectricPurple,
+        error = error,
+        onError = onError,
+        accents = KlickAccentPalette(
+            yellow = accentYellow,
+            coral = accentCoral,
+            mint = accentMint,
+            blue = accentBlue,
+            purple = accentPurple,
+            electricPurple = accentElectricPurple,
+        ),
     )
 }
 
@@ -108,8 +143,9 @@ private fun animateKlickElevation(target: KlickElevation): KlickElevation {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KlickTheme(
+    spec: KlickThemeSpec = KlickThemeSpec.Default,
     darkTheme: Boolean = isSystemInDarkTheme(),
-    colors: KlickColors = if (darkTheme) klickDarkColors() else klickLightColors(),
+    amoled: Boolean = false,
     typography: KlickTypography = klickTypography(),
     shapes: KlickShapes = KlickShapes(),
     spacing: KlickSpacing = KlickSpacing(),
@@ -117,7 +153,14 @@ fun KlickTheme(
     animateThemeChanges: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val resolvedColors = if (animateThemeChanges) animateKlickColors(colors) else colors
+    val targetColors = remember(spec, darkTheme, amoled) {
+        generateKlickColors(
+            spec = spec,
+            darkTheme = darkTheme,
+            amoled = amoled,
+        )
+    }
+    val resolvedColors = if (animateThemeChanges) animateKlickColors(targetColors) else targetColors
     val resolvedElevation = if (animateThemeChanges) animateKlickElevation(elevation) else elevation
 
     val materialColorScheme = remember(resolvedColors) {
@@ -125,27 +168,39 @@ fun KlickTheme(
             darkColorScheme(
                 primary = resolvedColors.primary,
                 onPrimary = resolvedColors.onPrimary,
+                primaryContainer = resolvedColors.primaryContainer,
+                onPrimaryContainer = resolvedColors.onPrimaryContainer,
                 background = resolvedColors.canvas,
                 onBackground = resolvedColors.onSurface,
                 surface = resolvedColors.surface,
                 onSurface = resolvedColors.onSurface,
+                surfaceVariant = resolvedColors.surfaceSubtle,
                 onSurfaceVariant = resolvedColors.onSurfaceMuted,
+                inverseSurface = resolvedColors.inverseSurface,
+                inverseOnSurface = resolvedColors.onInverseSurface,
                 outline = resolvedColors.outline,
-                error = resolvedColors.accentCoral,
-                onError = resolvedColors.ink,
+                outlineVariant = resolvedColors.divider,
+                error = resolvedColors.error,
+                onError = resolvedColors.onError,
             )
         } else {
             lightColorScheme(
                 primary = resolvedColors.primary,
                 onPrimary = resolvedColors.onPrimary,
+                primaryContainer = resolvedColors.primaryContainer,
+                onPrimaryContainer = resolvedColors.onPrimaryContainer,
                 background = resolvedColors.canvas,
                 onBackground = resolvedColors.onSurface,
                 surface = resolvedColors.surface,
                 onSurface = resolvedColors.onSurface,
+                surfaceVariant = resolvedColors.surfaceSubtle,
                 onSurfaceVariant = resolvedColors.onSurfaceMuted,
+                inverseSurface = resolvedColors.inverseSurface,
+                inverseOnSurface = resolvedColors.onInverseSurface,
                 outline = resolvedColors.outline,
-                error = resolvedColors.accentCoral,
-                onError = resolvedColors.ink,
+                outlineVariant = resolvedColors.divider,
+                error = resolvedColors.error,
+                onError = resolvedColors.onError,
             )
         }
     }
@@ -153,6 +208,7 @@ fun KlickTheme(
     val materialTypography = remember(typography) { typography.toMaterialTypography() }
 
     CompositionLocalProvider(
+        LocalKlickThemeSpec provides spec,
         LocalKlickColors provides resolvedColors,
         LocalKlickTypography provides typography,
         LocalKlickShapes provides shapes,
@@ -172,6 +228,11 @@ fun KlickTheme(
 }
 
 object KlickTheme {
+    val spec: KlickThemeSpec
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalKlickThemeSpec.current
+
     val colors: KlickColors
         @Composable
         @ReadOnlyComposable

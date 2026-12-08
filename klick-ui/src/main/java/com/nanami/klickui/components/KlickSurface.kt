@@ -433,14 +433,14 @@ private fun KlickSurfacePreviewContent(darkTheme: Boolean) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 KlickSurface(
                     shape = KlickTheme.shapes.small,
-                    backgroundColor = colors.accentYellow,
+                    backgroundColor = colors.accents.yellow,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                 ) {
                     KlickText(text = "10.dp 撞色", style = KlickTextStyle.LabelMedium)
                 }
                 KlickSurface(
                     shape = CircleShape,
-                    backgroundColor = colors.accentMint,
+                    backgroundColor = colors.accents.mint,
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                 ) {
                     KlickText(text = "CircleShape", style = KlickTextStyle.LabelMedium)
@@ -448,8 +448,8 @@ private fun KlickSurfacePreviewContent(darkTheme: Boolean) {
             }
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
-                backgroundColor = colors.canvas,
-                contentColor = colors.onSurfaceMuted,
+                backgroundColor = colors.disabledContainer,
+                contentColor = colors.onSurfaceDisabled,
                 shadowEnabled = false,
                 enabled = false,
                 contentPadding = PaddingValues(14.dp),

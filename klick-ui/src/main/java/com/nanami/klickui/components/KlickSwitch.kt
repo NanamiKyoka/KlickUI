@@ -36,7 +36,7 @@ fun KlickSwitch(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    checkedAccent: KlickAccent = KlickAccent.Yellow,
+    checkedAccent: KlickAccent = KlickAccent.Primary,
     interactionSource: MutableInteractionSource? = null,
 ) {
     val colors = KlickTheme.colors
@@ -44,7 +44,7 @@ fun KlickSwitch(
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
 
     val targetTrackColor = when {
-        !enabled -> colors.canvas
+        !enabled -> colors.disabledContainer
         checked -> checkedAccent.resolve(colors)
         else -> colors.surface
     }
@@ -58,13 +58,17 @@ fun KlickSwitch(
         animationSpec = KlickMotion.stateSwitchSpec(),
         label = "klickSwitchThumbOffset",
     )
-    val borderColor = if (enabled && checked) colors.outlineAccent else colors.outline
+    val borderColor = when {
+        !enabled -> colors.outlineDisabled
+        checked -> colors.borderColorFor(targetTrackColor)
+        else -> colors.outline
+    }
     val thumbColor = when {
-        !enabled -> colors.onSurfaceMuted
-        checked -> colors.ink
+        !enabled -> colors.onSurfaceDisabled
+        checked -> colors.contentColorFor(targetTrackColor)
         else -> colors.onSurface
     }
-    val thumbBorderColor = if (enabled && checked) colors.outlineAccent else colors.outline
+    val thumbBorderColor = borderColor
     val shadowOffset = if (enabled) elevation.shadowOffset else 0.dp
 
     Box(

@@ -30,7 +30,7 @@ fun KlickEmptyState(
     title: String? = null,
     subtitle: String? = null,
     icon: ImageVector = KlickIcons.Inbox,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     actionText: String? = null,
     onAction: (() -> Unit)? = null,
     actionVariant: KlickButtonVariant = KlickButtonVariant.Primary,

@@ -39,7 +39,7 @@ fun KlickStatCard(
     trendLabel: String? = null,
     trendAccent: KlickAccent = KlickAccent.Mint,
     icon: ImageVector? = null,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     onClick: (() -> Unit)? = null,
 ) {
     val colors = KlickTheme.colors

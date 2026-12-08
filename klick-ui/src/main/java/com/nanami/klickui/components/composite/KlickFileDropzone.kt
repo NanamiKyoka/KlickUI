@@ -114,8 +114,9 @@ fun KlickFileDropzone(
                         .defaultMinSize(minHeight = 136.dp)
                         .then(dashedOutlineModifier),
                     shape = KlickTheme.shapes.medium,
-                    backgroundColor = if (enabled) colors.surface else colors.canvas,
-                    contentColor = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                    backgroundColor = if (enabled) colors.surface else colors.disabledContainer,
+                    contentColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
+                    borderColor = if (enabled) colors.outline else colors.outlineDisabled,
                     borderWidth = if (dashed) 0.dp else elevation.borderWidth,
                     shadowEnabled = enabled,
                     enabled = enabled,
@@ -135,7 +136,7 @@ fun KlickFileDropzone(
                             iconTint = if (enabled) {
                                 colors.badgeIconColorFor(emptyAccent.resolve(colors))
                             } else {
-                                colors.onSurfaceMuted
+                                colors.onSurfaceDisabled
                             },
                             size = 44.dp,
                             iconSize = 22.dp,
@@ -144,7 +145,7 @@ fun KlickFileDropzone(
                         KlickText(
                             text = resolvedEmptyTitle,
                             style = KlickTextStyle.TitleMedium,
-                            color = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                            color = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -203,7 +204,7 @@ fun KlickFileDropzone(
                             contentDescription = clearFileDescription,
                             size = 34.dp,
                             iconSize = 18.dp,
-                            backgroundColor = colors.canvas,
+                            backgroundColor = colors.surfaceSubtle,
                             enabled = enabled,
                             onClick = onClearFile,
                         )

@@ -109,7 +109,7 @@ fun <T> KlickDropdown(
     optionLabel: (T) -> String = { it.toString() },
     label: String? = null,
     placeholder: String? = null,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     compact: Boolean = false,
     enabled: Boolean = true,
     expanded: Boolean? = null,
@@ -159,9 +159,8 @@ fun <T> KlickDropdown(
     )
     val triggerBorderColor by animateColorAsState(
         targetValue = when {
-            !enabled -> colors.outline
-            isExpanded && colors.isDark -> accent.resolve(colors)
-            isExpanded -> colors.onSurface
+            !enabled -> colors.outlineDisabled
+            isExpanded -> colors.outlineFocus
             else -> colors.outline
         },
         animationSpec = KlickMotion.stateSwitchSpec(),
@@ -198,8 +197,8 @@ fun <T> KlickDropdown(
                         triggerHeightPx = size.height
                     },
                 shape = triggerShape,
-                backgroundColor = if (enabled) colors.surface else colors.canvas,
-                contentColor = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                backgroundColor = if (enabled) colors.surface else colors.disabledContainer,
+                contentColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
                 borderColor = triggerBorderColor,
                 shadowEnabled = enabled,
                 pressed = isExpanded && enabled,
@@ -222,7 +221,7 @@ fun <T> KlickDropdown(
                     KlickText(
                         text = selectedText,
                         style = if (compact) KlickTextStyle.LabelMedium else KlickTextStyle.BodyMedium,
-                        color = if (!enabled) colors.onSurfaceMuted else colors.onSurface,
+                        color = if (!enabled) colors.onSurfaceDisabled else colors.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = if (compact) Modifier else Modifier.weight(1f),
@@ -231,7 +230,7 @@ fun <T> KlickDropdown(
                     Icon(
                         imageVector = KlickIcons.KeyboardArrowDown,
                         contentDescription = null,
-                        tint = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                        tint = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
                         modifier = Modifier
                             .size(18.dp)
                             .graphicsLayer { rotationZ = arrowRotation },
@@ -306,7 +305,7 @@ fun <T> KlickDropdown(
                                 Modifier
                             },
                             shape = KlickTheme.shapes.medium,
-                            backgroundColor = colors.surface,
+                            backgroundColor = colors.surfaceElevated,
                             borderColor = colors.outline,
                             shadowEnabled = true,
                         ) {
@@ -328,7 +327,7 @@ fun <T> KlickDropdown(
                                     val isSelected = option == selectedOption
                                     val accentColor = accent.resolve(colors)
                                     val rowBackground by animateColorAsState(
-                                        targetValue = if (isSelected) accentColor else colors.surface,
+                                        targetValue = if (isSelected) accentColor else colors.surfaceElevated,
                                         animationSpec = KlickMotion.stateSwitchSpec(),
                                         label = "klickDropdownRowBg",
                                     )
@@ -379,7 +378,7 @@ fun <T> KlickDropdown(
                                     if (index < options.lastIndex) {
                                         KlickDivider(
                                             thickness = 1.dp,
-                                            color = colors.outline.copy(alpha = 0.2f),
+                                            color = colors.divider,
                                         )
                                     }
                                 }

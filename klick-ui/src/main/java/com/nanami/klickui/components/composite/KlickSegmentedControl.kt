@@ -62,7 +62,7 @@ fun <T> KlickSegmentedControl(
     onOptionSelected: (T) -> Unit,
     modifier: Modifier = Modifier,
     optionLabel: (T) -> String = { it.toString() },
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     shape: Shape = CircleShape,
     enabled: Boolean = true,
 ) {
@@ -73,7 +73,7 @@ fun <T> KlickSegmentedControl(
     val resolvedIndex = options.indexOf(selectedOption).let { if (it >= 0) it else 0 }
 
     val pillColor = if (enabled) accent.resolve(colors) else colors.surface
-    val activeContentColor = if (enabled) colors.contentColorFor(pillColor) else colors.onSurfaceMuted
+    val activeContentColor = if (enabled) colors.contentColorFor(pillColor) else colors.onSurfaceDisabled
 
     val boundsMap = remember(options.size) { mutableStateMapOf<Int, SegmentBounds>() }
     val pillX = remember { Animatable(0f) }
@@ -102,9 +102,9 @@ fun <T> KlickSegmentedControl(
             .fillMaxWidth()
             .height(44.dp),
         shape = shape,
-        backgroundColor = if (enabled) colors.surface else colors.canvas,
-        contentColor = if (enabled) colors.onSurface else colors.onSurfaceMuted,
-        borderColor = colors.outline,
+        backgroundColor = if (enabled) colors.surface else colors.disabledContainer,
+        contentColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
+        borderColor = if (enabled) colors.outline else colors.outlineDisabled,
         shadowEnabled = enabled,
         enabled = enabled,
         contentPadding = PaddingValues(4.dp),

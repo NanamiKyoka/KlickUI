@@ -43,7 +43,7 @@ fun KlickResultCard(
     val copyDescription = stringResource(R.string.klick_copy)
     val shareDescription = stringResource(R.string.klick_share)
     val exportDescription = stringResource(R.string.klick_export)
-    val resolvedBodyBg = contentBackgroundColor ?: colors.canvas
+    val resolvedBodyBg = contentBackgroundColor ?: colors.surfaceSubtle
 
     KlickSurface(
         modifier = modifier.fillMaxWidth(),
@@ -96,7 +96,7 @@ fun KlickResultCard(
                             contentDescription = exportDescription,
                             size = 34.dp,
                             iconSize = 18.dp,
-                            backgroundColor = colors.accentYellow,
+                            backgroundColor = colors.primary,
                             onClick = onExport,
                         )
                     }

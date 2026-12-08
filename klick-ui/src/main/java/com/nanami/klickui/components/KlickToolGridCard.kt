@@ -45,9 +45,9 @@ fun KlickToolGridCard(
     KlickSurface(
         modifier = modifier,
         shape = KlickTheme.shapes.medium,
-        backgroundColor = if (enabled) colors.surface else colors.canvas,
-        contentColor = if (enabled) colors.onSurface else colors.onSurfaceMuted,
-        borderColor = colors.outline,
+        backgroundColor = if (enabled) colors.surface else colors.disabledContainer,
+        contentColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
+        borderColor = if (enabled) colors.outline else colors.outlineDisabled,
         shadowEnabled = enabled,
         enabled = enabled,
         onClick = onClick,
@@ -70,7 +70,7 @@ fun KlickToolGridCard(
                     iconTint = if (enabled) {
                         colors.badgeIconColorFor(accent.resolve(colors))
                     } else {
-                        colors.onSurfaceMuted
+                        colors.onSurfaceDisabled
                     },
                     size = 40.dp,
                     iconSize = 22.dp,
@@ -79,7 +79,7 @@ fun KlickToolGridCard(
                 KlickText(
                     text = title,
                     style = KlickTextStyle.LabelMedium,
-                    color = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                    color = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     softWrap = false,

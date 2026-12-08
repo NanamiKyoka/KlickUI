@@ -42,7 +42,7 @@ fun KlickSlider(
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     steps: Int = 0,
     enabled: Boolean = true,
-    activeTrackColor: Color = KlickTheme.colors.accentYellow,
+    activeTrackColor: Color = KlickTheme.colors.primary,
     onValueChangeFinished: (() -> Unit)? = null,
 ) {
     val colors = KlickTheme.colors
@@ -54,7 +54,7 @@ fun KlickSlider(
     var isDragging by remember { mutableStateOf(false) }
     val thumbFillColor by animateColorAsState(
         targetValue = when {
-            !enabled -> colors.canvas
+            !enabled -> colors.disabledContainer
             isDragging -> activeTrackColor
             else -> colors.surface
         },
@@ -62,10 +62,10 @@ fun KlickSlider(
         label = "klickSliderThumbColor",
     )
 
-    val borderColor = if (enabled) colors.outline else colors.outline.copy(alpha = 0.7f)
-    val trackFillColor = if (enabled) colors.surface else colors.canvas
-    val activeFillColor = if (enabled) activeTrackColor else colors.onSurfaceMuted.copy(alpha = 0.35f)
-    val tickColor = if (enabled) colors.onSurface else colors.onSurfaceMuted
+    val borderColor = if (enabled) colors.outline else colors.outlineDisabled
+    val trackFillColor = if (enabled) colors.surface else colors.disabledContainer
+    val activeFillColor = if (enabled) activeTrackColor else colors.onSurfaceDisabled.copy(alpha = 0.45f)
+    val tickColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled
 
     fun snapToValue(rawFraction: Float): Float {
         val clamped = rawFraction.coerceIn(0f, 1f)
@@ -243,7 +243,7 @@ private fun KlickSliderPreviewContent(darkTheme: Boolean) {
                 value = 0.5f,
                 onValueChange = {},
                 steps = 3,
-                activeTrackColor = colors.accentMint,
+                activeTrackColor = colors.accents.mint,
             )
             KlickSlider(
                 value = 0.4f,

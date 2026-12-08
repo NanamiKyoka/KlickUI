@@ -5,7 +5,60 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 
+enum class KlickAccentStyle {
+    Standard,
+    Soft,
+    Monochrome,
+}
+
+@Immutable
+data class KlickColorSeed(
+    val brand: Color = DefaultBrand,
+    val canvasTint: Color? = null,
+    val accentStyle: KlickAccentStyle = KlickAccentStyle.Standard,
+) {
+    companion object {
+        val DefaultBrand = Color(0xFFFFE14D)
+        val Default = KlickColorSeed()
+    }
+}
+
+@Immutable
+data class KlickThemeSpec(
+    val seed: KlickColorSeed = KlickColorSeed.Default,
+) {
+    constructor(
+        brand: Color = KlickColorSeed.DefaultBrand,
+        canvasTint: Color? = null,
+        accentStyle: KlickAccentStyle = KlickAccentStyle.Standard,
+    ) : this(
+        seed = KlickColorSeed(
+            brand = brand,
+            canvasTint = canvasTint,
+            accentStyle = accentStyle,
+        ),
+    )
+
+    val brand: Color get() = seed.brand
+    val canvasTint: Color? get() = seed.canvasTint
+    val accentStyle: KlickAccentStyle get() = seed.accentStyle
+
+    fun resolveColors(
+        darkTheme: Boolean = false,
+        amoled: Boolean = false,
+    ): KlickColors = generateKlickColors(
+        spec = this,
+        darkTheme = darkTheme,
+        amoled = amoled,
+    )
+
+    companion object {
+        val Default = KlickThemeSpec()
+    }
+}
+
 enum class KlickAccent {
+    Primary,
     Yellow,
     Coral,
     Mint,
@@ -14,118 +67,111 @@ enum class KlickAccent {
     ElectricPurple,
     ;
 
-    fun resolve(colors: KlickColors): Color = when (this) {
-        Yellow -> colors.accentYellow
-        Coral -> colors.accentCoral
-        Mint -> colors.accentMint
-        Blue -> colors.accentBlue
-        Purple -> colors.accentPurple
-        ElectricPurple -> colors.accentElectricPurple
-    }
+    fun resolve(colors: KlickColors): Color = colors.accent(this)
 }
+
+@Immutable
+data class KlickAccentPalette(
+    val yellow: Color,
+    val coral: Color,
+    val mint: Color,
+    val blue: Color,
+    val purple: Color,
+    val electricPurple: Color,
+)
 
 @Immutable
 data class KlickColors(
     val isDark: Boolean,
+    val isAmoled: Boolean,
+    val accentStyle: KlickAccentStyle,
     val canvas: Color,
     val surface: Color,
+    val surfaceSubtle: Color,
+    val surfaceElevated: Color,
+    val disabledContainer: Color,
     val onSurface: Color,
     val onSurfaceMuted: Color,
+    val onSurfaceDisabled: Color,
     val primary: Color,
     val onPrimary: Color,
-    val ink: Color,
-    val onAccent: Color,
-    val onAccentIcon: Color,
-    val accentBadgeBackground: Color,
+    val primaryContainer: Color,
+    val onPrimaryContainer: Color,
+    val inverseSurface: Color,
+    val onInverseSurface: Color,
     val outline: Color,
-    val outlineNav: Color,
+    val outlineStrong: Color,
     val outlineAccent: Color,
+    val outlineFocus: Color,
+    val outlineDisabled: Color,
+    val divider: Color,
     val shadow: Color,
     val scrim: Color,
-    val accentYellow: Color,
-    val accentCoral: Color,
-    val accentMint: Color,
-    val accentBlue: Color,
-    val accentPurple: Color,
-    val accentElectricPurple: Color,
+    val error: Color,
+    val onError: Color,
+    val accents: KlickAccentPalette,
 ) {
-    fun isDopamineAccent(color: Color): Boolean =
-        color == accentYellow ||
-            color == accentCoral ||
-            color == accentMint ||
-            color == accentBlue ||
-            color == accentPurple ||
-            color == accentElectricPurple
-
-    fun badgeIconColorFor(accentColor: Color): Color = when {
-        isDark -> ink
-        accentColor == accentYellow -> ink
-        accentColor.luminance() >= 0.65f -> ink
-        else -> onAccentIcon
+    fun accent(accent: KlickAccent): Color = when (accent) {
+        KlickAccent.Primary -> primary
+        KlickAccent.Yellow -> accents.yellow
+        KlickAccent.Coral -> accents.coral
+        KlickAccent.Mint -> accents.mint
+        KlickAccent.Blue -> accents.blue
+        KlickAccent.Purple -> accents.purple
+        KlickAccent.ElectricPurple -> accents.electricPurple
     }
 
-    fun contentColorFor(backgroundColor: Color): Color = when {
-        isDark && isDopamineAccent(backgroundColor) -> ink
-        backgroundColor == primary -> onPrimary
-        backgroundColor == surface || backgroundColor == canvas -> onSurface
-        backgroundColor == accentYellow || backgroundColor == accentMint || backgroundColor == accentCoral -> ink
-        backgroundColor == accentBlue || backgroundColor == accentPurple || backgroundColor == accentElectricPurple -> onAccentIcon
-        backgroundColor.luminance() < 0.25f -> Color.White
-        else -> onSurface
+    fun isAccentColor(color: Color): Boolean =
+        color == primary ||
+            color == error ||
+            color == accents.yellow ||
+            color == accents.coral ||
+            color == accents.mint ||
+            color == accents.blue ||
+            color == accents.purple ||
+            color == accents.electricPurple
+
+    fun contentColorFor(backgroundColor: Color): Color = when (backgroundColor) {
+        primary -> onPrimary
+        primaryContainer -> onPrimaryContainer
+        error -> onError
+        inverseSurface -> onInverseSurface
+        surface, surfaceSubtle, surfaceElevated, canvas -> onSurface
+        disabledContainer -> onSurfaceDisabled
+        else -> {
+            val darkCandidate = if (isDark) onInverseSurface else onSurface
+            val lightCandidate = if (isDark) onSurface else Color.White
+            bestContrastForeground(
+                background = backgroundColor,
+                darkCandidate = darkCandidate,
+                lightCandidate = lightCandidate,
+            )
+        }
     }
 
-    fun borderColorFor(backgroundColor: Color): Color =
-        if (isDopamineAccent(backgroundColor)) outlineAccent else outline
+    fun badgeIconColorFor(backgroundColor: Color): Color = contentColorFor(backgroundColor)
+
+    fun borderColorFor(backgroundColor: Color): Color = when {
+        backgroundColor == surface ||
+            backgroundColor == surfaceSubtle ||
+            backgroundColor == surfaceElevated ||
+            backgroundColor == canvas -> outline
+        backgroundColor == disabledContainer -> outlineDisabled
+        isDark && backgroundColor.luminance() > 0.16f -> outlineAccent
+        isAccentColor(backgroundColor) && !isDark -> outlineAccent
+        else -> outline
+    }
 }
 
-fun klickLightColors(): KlickColors = KlickColors(
-    isDark = false,
-    canvas = Color(0xFFF7F7F5),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF1E1E1E),
-    onSurfaceMuted = Color(0xFF5C5E67),
-    primary = Color(0xFF1E1E1E),
-    onPrimary = Color(0xFFFFFFFF),
-    ink = Color(0xFF1E1E1E),
-    onAccent = Color(0xFF1E1E1E),
-    onAccentIcon = Color(0xFFFFFFFF),
-    accentBadgeBackground = Color(0xFF1E1E1E),
-    outline = Color(0xFF1E1E1E),
-    outlineNav = Color(0xFF1E1E1E),
-    outlineAccent = Color(0xFF1E1E1E),
-    shadow = Color(0xFF1E1E1E),
-    scrim = Color(0xFF1E1E1E).copy(alpha = 0.40f),
-    accentYellow = Color(0xFFFFE14D),
-    accentCoral = Color(0xFFFF6B6B),
-    accentMint = Color(0xFF2EC4B6),
-    accentBlue = Color(0xFF3A86FF),
-    accentPurple = Color(0xFF9B5DE5),
-    accentElectricPurple = Color(0xFFA855F7),
+fun generateKlickColors(
+    spec: KlickThemeSpec = KlickThemeSpec.Default,
+    darkTheme: Boolean = false,
+    amoled: Boolean = false,
+): KlickColors = generateKlickColorsInternal(
+    spec = spec,
+    darkTheme = darkTheme,
+    amoled = amoled,
 )
 
-fun klickDarkColors(): KlickColors = KlickColors(
-    isDark = true,
-    canvas = Color(0xFF141416),
-    surface = Color(0xFF1F1F23),
-    onSurface = Color(0xFFF4F4F6),
-    onSurfaceMuted = Color(0xFF9CA3AF),
-    primary = Color(0xFFF4F4F6),
-    onPrimary = Color(0xFF141416),
-    ink = Color(0xFF111111),
-    onAccent = Color(0xFF111111),
-    onAccentIcon = Color(0xFFFFFFFF),
-    accentBadgeBackground = Color(0xFF111111),
-    outline = Color(0xFF38383E),
-    outlineNav = Color(0xFF4B4B52),
-    outlineAccent = Color(0xFF000000),
-    shadow = Color(0xFF000000),
-    scrim = Color(0xFF141416).copy(alpha = 0.80f),
-    accentYellow = Color(0xFFFFE14D),
-    accentCoral = Color(0xFFFF6B6B),
-    accentMint = Color(0xFF2EC4B6),
-    accentBlue = Color(0xFF3A86FF),
-    accentPurple = Color(0xFF9B5DE5),
-    accentElectricPurple = Color(0xFFA855F7),
-)
-
-val LocalKlickColors = compositionLocalOf { klickLightColors() }
+val LocalKlickColors = compositionLocalOf { generateKlickColors() }
+val LocalKlickThemeSpec = compositionLocalOf { KlickThemeSpec.Default }

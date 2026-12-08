@@ -33,15 +33,15 @@ fun KlickLabeledSlider(
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     steps: Int = 0,
     valueFormatter: (Float) -> String = { "${(it * 100f).roundToInt()}%" },
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     enabled: Boolean = true,
     onValueChangeFinished: (() -> Unit)? = null,
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
-    val badgeBg = if (enabled) accent.resolve(colors) else colors.canvas
-    val badgeFg = if (enabled) colors.contentColorFor(badgeBg) else colors.onSurfaceMuted
-    val badgeBorder = if (enabled) colors.outlineAccent else colors.outline
+    val badgeBg = if (enabled) accent.resolve(colors) else colors.disabledContainer
+    val badgeFg = if (enabled) colors.contentColorFor(badgeBg) else colors.onSurfaceDisabled
+    val badgeBorder = if (enabled) colors.borderColorFor(badgeBg) else colors.outlineDisabled
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -55,7 +55,7 @@ fun KlickLabeledSlider(
             KlickText(
                 text = label,
                 style = KlickTextStyle.LabelLarge,
-                color = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                color = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),

@@ -77,7 +77,7 @@ fun KlickNavigationRail(
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
     val resolvedSelected = selectedIndex.coerceIn(0, items.lastIndex)
-    val resolvedPillColor = activeIndicatorColor ?: if (colors.isDark) colors.accentYellow else colors.primary
+    val resolvedPillColor = activeIndicatorColor ?: colors.primary
     val resolvedActiveContent = colors.contentColorFor(resolvedPillColor)
     val railWidth = if (showLabels) 88.dp else 68.dp
     val railShape = RoundedCornerShape(28.dp)
@@ -108,9 +108,9 @@ fun KlickNavigationRail(
     KlickSurface(
         modifier = modifier.width(railWidth),
         shape = railShape,
-        backgroundColor = colors.surface,
+        backgroundColor = colors.surfaceElevated,
         contentColor = colors.onSurface,
-        borderColor = colors.outlineNav,
+        borderColor = colors.outlineStrong,
         shadowEnabled = true,
         contentPadding = PaddingValues(horizontal = spacing.gutterSm, vertical = spacing.gutterMd),
         contentAlignment = Alignment.TopCenter,

@@ -110,7 +110,7 @@ fun KlickKeyValueTable(
                                 contentDescription = copyDescription,
                                 size = 30.dp,
                                 iconSize = 15.dp,
-                                backgroundColor = colors.canvas,
+                                backgroundColor = colors.surfaceSubtle,
                                 onClick = row.onCopy,
                             )
                         }
@@ -119,7 +119,7 @@ fun KlickKeyValueTable(
                 if (index < rows.lastIndex) {
                     KlickDivider(
                         thickness = 1.dp,
-                        color = colors.outline.copy(alpha = 0.2f),
+                        color = colors.divider,
                     )
                 }
             }

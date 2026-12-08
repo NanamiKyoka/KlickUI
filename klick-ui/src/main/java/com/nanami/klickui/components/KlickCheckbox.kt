@@ -45,7 +45,7 @@ fun KlickCheckbox(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    checkedAccent: KlickAccent = KlickAccent.Yellow,
+    checkedAccent: KlickAccent = KlickAccent.Primary,
     interactionSource: MutableInteractionSource? = null,
 ) {
     val colors = KlickTheme.colors
@@ -56,7 +56,7 @@ fun KlickCheckbox(
 
     val fillColor by animateColorAsState(
         targetValue = when {
-            !enabled -> colors.canvas
+            !enabled -> colors.disabledContainer
             checked -> accentColor
             else -> colors.surface
         },
@@ -68,8 +68,12 @@ fun KlickCheckbox(
         animationSpec = KlickMotion.stateSwitchSpec(),
         label = "klickCheckboxTick",
     )
-    val borderColor = if (enabled && checked) colors.outlineAccent else colors.outline
-    val tickColor = if (enabled) colors.contentColorFor(accentColor) else colors.onSurfaceMuted
+    val borderColor = when {
+        !enabled -> colors.outlineDisabled
+        checked -> colors.borderColorFor(accentColor)
+        else -> colors.outline
+    }
+    val tickColor = if (enabled) colors.contentColorFor(accentColor) else colors.onSurfaceDisabled
     val shadowOffset = if (enabled) elevation.shadowOffset else 0.dp
     val tickPath = remember { Path() }
 
@@ -144,7 +148,7 @@ fun KlickCheckbox(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     enabled: Boolean = true,
-    checkedAccent: KlickAccent = KlickAccent.Yellow,
+    checkedAccent: KlickAccent = KlickAccent.Primary,
     interactionSource: MutableInteractionSource? = null,
 ) {
     val colors = KlickTheme.colors
@@ -174,7 +178,7 @@ fun KlickCheckbox(
             KlickText(
                 text = label,
                 style = KlickTextStyle.BodyMedium,
-                color = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                color = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
             )
             if (!subtitle.isNullOrBlank()) {
                 KlickText(

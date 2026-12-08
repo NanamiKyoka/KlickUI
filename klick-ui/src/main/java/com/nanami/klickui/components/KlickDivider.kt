@@ -72,7 +72,7 @@ private fun KlickDividerPreviewContent(darkTheme: Boolean) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             KlickDivider()
-            KlickDivider(color = KlickTheme.colors.outline.copy(alpha = 0.25f), thickness = 1.dp)
+            KlickDivider(color = KlickTheme.colors.divider, thickness = 1.dp)
             Row(
                 modifier = Modifier.height(24.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),

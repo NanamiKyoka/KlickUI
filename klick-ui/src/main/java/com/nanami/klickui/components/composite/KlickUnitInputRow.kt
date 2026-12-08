@@ -58,7 +58,7 @@ fun <T> KlickUnitInputRow(
     unitLabel: (T) -> String = { it.toString() },
     label: String? = null,
     placeholder: String = "0",
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     enabled: Boolean = true,
     readOnly: Boolean = false,
 ) {
@@ -69,15 +69,14 @@ fun <T> KlickUnitInputRow(
 
     val borderColor by animateColorAsState(
         targetValue = when {
-            !enabled -> colors.outline
-            isFocused && colors.isDark -> accent.resolve(colors)
-            isFocused -> colors.onSurface
+            !enabled -> colors.outlineDisabled
+            isFocused -> colors.outlineFocus
             else -> colors.outline
         },
         animationSpec = KlickMotion.stateSwitchSpec(),
         label = "klickUnitInputBorder",
     )
-    val textColor = if (enabled) colors.onSurface else colors.onSurfaceMuted
+    val textColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -96,7 +95,7 @@ fun <T> KlickUnitInputRow(
         KlickSurface(
             modifier = Modifier.fillMaxWidth(),
             shape = KlickTheme.shapes.medium,
-            backgroundColor = if (enabled) colors.surface else colors.canvas,
+            backgroundColor = if (enabled) colors.surface else colors.disabledContainer,
             contentColor = textColor,
             borderColor = borderColor,
             shadowEnabled = enabled,
@@ -127,7 +126,7 @@ fun <T> KlickUnitInputRow(
                         ),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         interactionSource = interactionSource,
-                        cursorBrush = SolidColor(if (colors.isDark) colors.accentYellow else colors.onSurface),
+                        cursorBrush = SolidColor(colors.outlineFocus),
                         decorationBox = { innerTextField ->
                             if (value.isEmpty()) {
                                 KlickText(
@@ -164,7 +163,7 @@ fun KlickSwapButton(
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
     icon: ImageVector = KlickIcons.SwapHoriz,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     enabled: Boolean = true,
 ) {
     val colors = KlickTheme.colors
@@ -179,9 +178,9 @@ fun KlickSwapButton(
         label = "klickSwapRotation",
     )
 
-    val containerColor = if (enabled) accent.resolve(colors) else colors.canvas
-    val iconColor = if (enabled) colors.contentColorFor(containerColor) else colors.onSurfaceMuted
-    val borderColor = if (enabled) colors.outlineAccent else colors.outline
+    val containerColor = if (enabled) accent.resolve(colors) else colors.disabledContainer
+    val iconColor = if (enabled) colors.contentColorFor(containerColor) else colors.onSurfaceDisabled
+    val borderColor = if (enabled) colors.borderColorFor(containerColor) else colors.outlineDisabled
 
     KlickSurface(
         modifier = modifier.size(40.dp),

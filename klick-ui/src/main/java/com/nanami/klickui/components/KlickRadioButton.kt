@@ -39,7 +39,7 @@ fun KlickRadioButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    selectedAccent: KlickAccent = KlickAccent.Yellow,
+    selectedAccent: KlickAccent = KlickAccent.Primary,
     interactionSource: MutableInteractionSource? = null,
 ) {
     val colors = KlickTheme.colors
@@ -49,7 +49,7 @@ fun KlickRadioButton(
 
     val containerColor by animateColorAsState(
         targetValue = when {
-            !enabled -> colors.canvas
+            !enabled -> colors.disabledContainer
             selected -> accentColor
             else -> colors.surface
         },
@@ -61,8 +61,12 @@ fun KlickRadioButton(
         animationSpec = KlickMotion.stateSwitchSpec(),
         label = "klickRadioDotScale",
     )
-    val borderColor = if (enabled && selected) colors.outlineAccent else colors.outline
-    val dotColor = if (enabled) colors.contentColorFor(accentColor) else colors.onSurfaceMuted
+    val borderColor = when {
+        !enabled -> colors.outlineDisabled
+        selected -> colors.borderColorFor(accentColor)
+        else -> colors.outline
+    }
+    val dotColor = if (enabled) colors.contentColorFor(accentColor) else colors.onSurfaceDisabled
     val shadowOffset = if (enabled) elevation.shadowOffset else 0.dp
 
     Box(
@@ -112,7 +116,7 @@ fun KlickRadioButton(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     enabled: Boolean = true,
-    selectedAccent: KlickAccent = KlickAccent.Yellow,
+    selectedAccent: KlickAccent = KlickAccent.Primary,
     interactionSource: MutableInteractionSource? = null,
 ) {
     val colors = KlickTheme.colors
@@ -142,7 +146,7 @@ fun KlickRadioButton(
             KlickText(
                 text = label,
                 style = KlickTextStyle.BodyMedium,
-                color = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                color = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
             )
             if (!subtitle.isNullOrBlank()) {
                 KlickText(

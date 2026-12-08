@@ -34,7 +34,7 @@ fun KlickFloatingActionButton(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     size: Dp = 56.dp,
     shape: Shape = KlickTheme.shapes.large,
     enabled: Boolean = true,
@@ -42,9 +42,9 @@ fun KlickFloatingActionButton(
 ) {
     val colors = KlickTheme.colors
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
-    val containerColor = if (enabled) accent.resolve(colors) else colors.canvas
-    val contentColor = if (enabled) colors.contentColorFor(containerColor) else colors.onSurfaceMuted
-    val borderColor = if (enabled) colors.outlineAccent else colors.outline
+    val containerColor = if (enabled) accent.resolve(colors) else colors.disabledContainer
+    val contentColor = if (enabled) colors.contentColorFor(containerColor) else colors.onSurfaceDisabled
+    val borderColor = if (enabled) colors.borderColorFor(containerColor) else colors.outlineDisabled
 
     KlickSurface(
         modifier = modifier.size(size),
@@ -74,7 +74,7 @@ fun KlickFloatingActionButton(
     icon: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     shape: Shape = CircleShape,
     enabled: Boolean = true,
     interactionSource: MutableInteractionSource? = null,
@@ -82,9 +82,9 @@ fun KlickFloatingActionButton(
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
-    val containerColor = if (enabled) accent.resolve(colors) else colors.canvas
-    val contentColor = if (enabled) colors.contentColorFor(containerColor) else colors.onSurfaceMuted
-    val borderColor = if (enabled) colors.outlineAccent else colors.outline
+    val containerColor = if (enabled) accent.resolve(colors) else colors.disabledContainer
+    val contentColor = if (enabled) colors.contentColorFor(containerColor) else colors.onSurfaceDisabled
+    val borderColor = if (enabled) colors.borderColorFor(containerColor) else colors.outlineDisabled
 
     KlickSurface(
         modifier = modifier.height(52.dp),

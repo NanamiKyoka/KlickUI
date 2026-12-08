@@ -73,7 +73,7 @@ fun KlickExpandableCard(
     subtitle: String? = null,
     badgeText: String? = null,
     count: Int? = null,
-    badgeAccent: KlickAccent = KlickAccent.Yellow,
+    badgeAccent: KlickAccent = KlickAccent.Primary,
     leading: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     shape: Shape = KlickTheme.shapes.medium,
@@ -97,9 +97,9 @@ fun KlickExpandableCard(
     KlickSurface(
         modifier = modifier.fillMaxWidth(),
         shape = shape,
-        backgroundColor = if (enabled) colors.surface else colors.canvas,
-        contentColor = if (enabled) colors.onSurface else colors.onSurfaceMuted,
-        borderColor = colors.outline,
+        backgroundColor = if (enabled) colors.surface else colors.disabledContainer,
+        contentColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
+        borderColor = if (enabled) colors.outline else colors.outlineDisabled,
         shadowEnabled = enabled,
         enabled = enabled,
         interactionSource = headerInteractionSource,
@@ -132,7 +132,7 @@ fun KlickExpandableCard(
                     KlickText(
                         text = title,
                         style = KlickTextStyle.TitleMedium,
-                        color = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                        color = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -161,7 +161,7 @@ fun KlickExpandableCard(
                     contentDescription = stringResource(
                         if (expanded) R.string.klick_collapse else R.string.klick_expand,
                     ),
-                    tint = if (enabled) colors.onSurface else colors.onSurfaceMuted,
+                    tint = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
                     modifier = Modifier
                         .size(20.dp)
                         .graphicsLayer { rotationZ = arrowRotation },
@@ -192,7 +192,7 @@ fun KlickExpandableCard(
                 ) {
                     KlickDivider(
                         thickness = 1.dp,
-                        color = colors.outline.copy(alpha = 0.2f),
+                        color = colors.divider,
                     )
                     Column(
                         modifier = Modifier

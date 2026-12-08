@@ -37,7 +37,7 @@ fun KlickBentoCard(
     icon: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    accent: KlickAccent = KlickAccent.Yellow,
+    accent: KlickAccent = KlickAccent.Primary,
     backgroundColor: Color = accent.resolve(KlickTheme.colors),
     titleStyle: KlickTextStyle = KlickTextStyle.TitleMedium,
     minHeight: Dp = 104.dp,
@@ -47,9 +47,11 @@ fun KlickBentoCard(
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
-    val resolvedBg = if (enabled) backgroundColor else colors.canvas
-    val resolvedContent = if (enabled) colors.contentColorFor(resolvedBg) else colors.onSurfaceMuted
-    val resolvedBorder = if (enabled) colors.outlineAccent else colors.outline
+    val resolvedBg = if (enabled) backgroundColor else colors.disabledContainer
+    val resolvedContent = if (enabled) colors.contentColorFor(resolvedBg) else colors.onSurfaceDisabled
+    val resolvedBorder = if (enabled) colors.borderColorFor(resolvedBg) else colors.outlineDisabled
+    val badgeBg = if (enabled) resolvedContent else colors.surface
+    val badgeTint = if (enabled) colors.contentColorFor(badgeBg) else colors.onSurfaceDisabled
 
     KlickSurface(
         modifier = modifier.defaultMinSize(minHeight = minHeight),
@@ -72,7 +74,7 @@ fun KlickBentoCard(
                 modifier = Modifier
                     .size(36.dp)
                     .background(
-                        color = if (enabled) colors.accentBadgeBackground else colors.surface,
+                        color = badgeBg,
                         shape = KlickTheme.shapes.small,
                     )
                     .clip(KlickTheme.shapes.small),
@@ -81,7 +83,7 @@ fun KlickBentoCard(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = if (enabled) colors.onAccentIcon else colors.onSurfaceMuted,
+                    tint = badgeTint,
                     modifier = Modifier.size(20.dp),
                 )
             }

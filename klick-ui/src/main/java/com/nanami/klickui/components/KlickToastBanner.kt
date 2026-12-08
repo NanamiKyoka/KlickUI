@@ -50,18 +50,18 @@ fun KlickToastBanner(
     val elevation = KlickTheme.elevation
 
     val backgroundColor = when (tone) {
-        KlickToastTone.Default -> if (colors.isDark) colors.surface else colors.primary
-        KlickToastTone.Success -> colors.accentMint
-        KlickToastTone.Warning -> colors.accentYellow
-        KlickToastTone.Error -> colors.accentCoral
+        KlickToastTone.Default -> if (colors.isDark) colors.surfaceElevated else colors.inverseSurface
+        KlickToastTone.Success -> colors.accents.mint
+        KlickToastTone.Warning -> colors.accents.yellow
+        KlickToastTone.Error -> colors.error
     }
     val contentColor = when (tone) {
-        KlickToastTone.Default -> if (colors.isDark) colors.onSurface else colors.onPrimary
+        KlickToastTone.Default -> if (colors.isDark) colors.onSurface else colors.onInverseSurface
         else -> colors.contentColorFor(backgroundColor)
     }
     val borderColor = when (tone) {
-        KlickToastTone.Default -> colors.outline
-        else -> colors.outlineAccent
+        KlickToastTone.Default -> colors.outlineStrong
+        else -> colors.borderColorFor(backgroundColor)
     }
     val resolvedIcon = icon ?: when (tone) {
         KlickToastTone.Default -> KlickIcons.Info

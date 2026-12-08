@@ -79,9 +79,8 @@ fun KlickStepperInput(
 
     val borderColor by animateColorAsState(
         targetValue = when {
-            !enabled -> colors.outline
-            isFocused && colors.isDark -> colors.accentYellow
-            isFocused -> colors.onSurface
+            !enabled -> colors.outlineDisabled
+            isFocused -> colors.outlineFocus
             else -> colors.outline
         },
         animationSpec = KlickMotion.stateSwitchSpec(),
@@ -90,7 +89,7 @@ fun KlickStepperInput(
 
     val canDecrease = enabled && !valueRange.isEmpty() && value > valueRange.first
     val canIncrease = enabled && !valueRange.isEmpty() && value < valueRange.last
-    val textColor = if (enabled) colors.onSurface else colors.onSurfaceMuted
+    val textColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled
 
     Column(
         modifier = modifier,
@@ -127,7 +126,7 @@ fun KlickStepperInput(
                     .weight(1f)
                     .height(40.dp),
                 shape = KlickTheme.shapes.small,
-                backgroundColor = if (enabled) colors.surface else colors.canvas,
+                backgroundColor = if (enabled) colors.surface else colors.disabledContainer,
                 contentColor = textColor,
                 borderColor = borderColor,
                 shadowEnabled = enabled,
@@ -168,7 +167,7 @@ fun KlickStepperInput(
                             ),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             interactionSource = interactionSource,
-                            cursorBrush = SolidColor(if (colors.isDark) colors.accentYellow else colors.onSurface),
+                            cursorBrush = SolidColor(colors.outlineFocus),
                         )
                     }
                     if (!unit.isNullOrBlank()) {
