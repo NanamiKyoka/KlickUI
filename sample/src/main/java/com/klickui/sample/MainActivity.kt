@@ -29,10 +29,15 @@ class MainActivity : ComponentActivity() {
             var rtlLayout by rememberSaveable { mutableStateOf(false) }
             var navAccent by rememberSaveable { mutableStateOf(KlickAccent.Yellow) }
             val themeRevealState = rememberKlickThemeRevealState()
+            val statusBarDark = if (themeRevealState.isRevealing && !themeRevealState.hasRevealReachedTop) {
+                !darkTheme
+            } else {
+                darkTheme
+            }
 
-            LaunchedEffect(darkTheme) {
+            LaunchedEffect(statusBarDark, darkTheme) {
                 enableEdgeToEdge(
-                    statusBarStyle = if (darkTheme) {
+                    statusBarStyle = if (statusBarDark) {
                         SystemBarStyle.dark(Color.TRANSPARENT)
                     } else {
                         SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)

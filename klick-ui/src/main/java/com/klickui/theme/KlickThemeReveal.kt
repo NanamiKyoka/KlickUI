@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -36,9 +37,11 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -58,9 +61,104 @@ fun resolveKlickRevealMaxRadius(
     return hypot(dx, dy)
 }
 
+fun hasKlickRevealReachedTop(
+    revealRadius: Float,
+    revealOriginY: Float,
+    topEdgeY: Float = 0f,
+): Boolean {
+    if (!revealRadius.isFinite() || !revealOriginY.isFinite() || !topEdgeY.isFinite()) {
+        return false
+    }
+    if (revealRadius < 0f) return false
+    return revealOriginY - revealRadius <= topEdgeY
+}
+
+internal enum class KlickThemeRevealPhase {
+    Idle,
+    Capturing,
+    Revealing,
+}
+
+internal data class KlickThemeRevealCaptureState(
+    val phase: KlickThemeRevealPhase = KlickThemeRevealPhase.Idle,
+    val shouldRecordSnapshot: Boolean = false,
+    val hasSnapshot: Boolean = false,
+) {
+    val isCapturing: Boolean
+        get() = phase == KlickThemeRevealPhase.Capturing
+
+    val isRevealing: Boolean
+        get() = phase == KlickThemeRevealPhase.Revealing && hasSnapshot
+}
+
+internal sealed interface KlickThemeRevealTransitionEvent {
+    data class RequestToggle(val hasValidHostBounds: Boolean) : KlickThemeRevealTransitionEvent
+    data class SnapshotCaptured(val maxRadius: Float) : KlickThemeRevealTransitionEvent
+    data object CaptureFailedOrCancelled : KlickThemeRevealTransitionEvent
+    data object RevealFinished : KlickThemeRevealTransitionEvent
+}
+
+internal data class KlickThemeRevealTransitionResult(
+    val state: KlickThemeRevealCaptureState,
+    val shouldStartCapture: Boolean = false,
+    val shouldCommitImmediately: Boolean = false,
+    val shouldClearSnapshot: Boolean = false,
+)
+
+internal fun reduceKlickThemeRevealState(
+    current: KlickThemeRevealCaptureState,
+    event: KlickThemeRevealTransitionEvent,
+): KlickThemeRevealTransitionResult = when (event) {
+    is KlickThemeRevealTransitionEvent.RequestToggle -> {
+        if (current.isCapturing || current.isRevealing) {
+            KlickThemeRevealTransitionResult(state = current)
+        } else if (!event.hasValidHostBounds) {
+            KlickThemeRevealTransitionResult(
+                state = KlickThemeRevealCaptureState(),
+                shouldCommitImmediately = true,
+                shouldClearSnapshot = true,
+            )
+        } else {
+            KlickThemeRevealTransitionResult(
+                state = KlickThemeRevealCaptureState(
+                    phase = KlickThemeRevealPhase.Capturing,
+                    shouldRecordSnapshot = true,
+                    hasSnapshot = false,
+                ),
+                shouldStartCapture = true,
+            )
+        }
+    }
+
+    is KlickThemeRevealTransitionEvent.SnapshotCaptured -> {
+        if (current.phase != KlickThemeRevealPhase.Capturing || !event.maxRadius.isFinite() || event.maxRadius <= 0f) {
+            KlickThemeRevealTransitionResult(
+                state = KlickThemeRevealCaptureState(),
+                shouldCommitImmediately = current.phase == KlickThemeRevealPhase.Capturing,
+                shouldClearSnapshot = true,
+            )
+        } else {
+            KlickThemeRevealTransitionResult(
+                state = KlickThemeRevealCaptureState(
+                    phase = KlickThemeRevealPhase.Revealing,
+                    shouldRecordSnapshot = false,
+                    hasSnapshot = true,
+                ),
+            )
+        }
+    }
+
+    KlickThemeRevealTransitionEvent.CaptureFailedOrCancelled,
+    KlickThemeRevealTransitionEvent.RevealFinished,
+    -> KlickThemeRevealTransitionResult(
+        state = KlickThemeRevealCaptureState(),
+        shouldClearSnapshot = true,
+    )
+}
+
 @Stable
 class KlickRevealOriginAnchor {
-    var centerInRoot: Offset? by mutableStateOf(null)
+    var centerInRoot: Offset? = null
         internal set
 }
 
@@ -92,16 +190,54 @@ class KlickThemeRevealState internal constructor(
     internal var hostSize: IntSize = IntSize.Zero
 
     internal var snapshot by mutableStateOf<ImageBitmap?>(null)
+    internal var shouldRecordSnapshot by mutableStateOf(false)
     internal var revealOriginLocal by mutableStateOf(Offset.Zero)
     internal var revealMaxRadius by mutableFloatStateOf(0f)
     internal val revealRadius = Animatable(0f)
 
     private var revealJob: Job? = null
     private var activeToken: Long = 0L
-    private var isCapturing: Boolean = false
+    private var captureState = KlickThemeRevealCaptureState()
+    private var recordDeferred: CompletableDeferred<Boolean>? = null
 
     val isRevealing: Boolean
         get() = snapshot != null
+
+    val hasRevealReachedTop: Boolean by derivedStateOf {
+        isRevealing && hasKlickRevealReachedTop(
+            revealRadius = revealRadius.value,
+            revealOriginY = revealOriginLocal.y,
+        )
+    }
+
+    internal fun attachHostGraphicsLayer(layer: GraphicsLayer) {
+        hostGraphicsLayer = layer
+    }
+
+    internal fun detachHostGraphicsLayer(layer: GraphicsLayer) {
+        if (hostGraphicsLayer === layer) {
+            hostGraphicsLayer = null
+            recordDeferred?.complete(false)
+        }
+    }
+
+    internal fun onSnapshotFrameRecorded() {
+        recordDeferred?.complete(true)
+    }
+
+    private fun applyTransition(event: KlickThemeRevealTransitionEvent): KlickThemeRevealTransitionResult {
+        val result = reduceKlickThemeRevealState(captureState, event)
+        captureState = result.state
+        if (shouldRecordSnapshot != result.state.shouldRecordSnapshot) {
+            shouldRecordSnapshot = result.state.shouldRecordSnapshot
+        }
+        if (result.shouldClearSnapshot) {
+            snapshot = null
+            revealMaxRadius = 0f
+            recordDeferred = null
+        }
+        return result
+    }
 
     fun toggleTheme(
         anchor: KlickRevealOriginAnchor,
@@ -117,24 +253,38 @@ class KlickThemeRevealState internal constructor(
         originInRoot: Offset? = null,
         onCommitTheme: () -> Unit,
     ) {
-        if (isCapturing) return
+        if (captureState.isCapturing || isRevealing) return
         val layer = hostGraphicsLayer
         val width = hostSize.width.toFloat()
         val height = hostSize.height.toFloat()
-        if (layer == null || width <= 0f || height <= 0f || layer.size.width <= 0 || layer.size.height <= 0) {
-            onCommitTheme()
+        val startResult = applyTransition(
+            KlickThemeRevealTransitionEvent.RequestToggle(
+                hasValidHostBounds = layer != null && width > 0f && height > 0f,
+            ),
+        )
+        if (!startResult.shouldStartCapture) {
+            if (startResult.shouldCommitImmediately) {
+                onCommitTheme()
+            }
             return
         }
 
         val token = ++activeToken
         revealJob?.cancel()
+        val deferred = CompletableDeferred<Boolean>()
+        recordDeferred = deferred
         revealJob = scope.launch {
             var committed = false
             try {
-                isCapturing = true
-                val captured = layer.toImageBitmap()
-                isCapturing = false
+                val recorded = withTimeoutOrNull(250L) { deferred.await() } == true
+                if (!recorded || layer == null || layer.size.width <= 0 || layer.size.height <= 0) {
+                    applyTransition(KlickThemeRevealTransitionEvent.CaptureFailedOrCancelled)
+                    committed = true
+                    onCommitTheme()
+                    return@launch
+                }
 
+                val captured = layer.toImageBitmap()
                 val localOrigin = if (originInRoot != null && originInRoot.isSpecified) {
                     originInRoot - hostOriginInRoot
                 } else {
@@ -145,7 +295,10 @@ class KlickThemeRevealState internal constructor(
                     width = width,
                     height = height,
                 )
-                if (maxRadius <= 0f) {
+                val capturedResult = applyTransition(
+                    KlickThemeRevealTransitionEvent.SnapshotCaptured(maxRadius = maxRadius),
+                )
+                if (!capturedResult.state.isRevealing) {
                     committed = true
                     onCommitTheme()
                     return@launch
@@ -172,9 +325,8 @@ class KlickThemeRevealState internal constructor(
                 }
             } finally {
                 if (activeToken == token) {
-                    isCapturing = false
-                    snapshot = null
-                    revealMaxRadius = 0f
+                    recordDeferred?.complete(false)
+                    applyTransition(KlickThemeRevealTransitionEvent.RevealFinished)
                 }
             }
         }
@@ -209,11 +361,9 @@ fun KlickThemeRevealHost(
     val graphicsLayer = rememberGraphicsLayer()
 
     DisposableEffect(state, graphicsLayer) {
-        state.hostGraphicsLayer = graphicsLayer
+        state.attachHostGraphicsLayer(graphicsLayer)
         onDispose {
-            if (state.hostGraphicsLayer === graphicsLayer) {
-                state.hostGraphicsLayer = null
-            }
+            state.detachHostGraphicsLayer(graphicsLayer)
         }
     }
 
@@ -232,10 +382,15 @@ fun KlickThemeRevealHost(
                 modifier = Modifier
                     .fillMaxSize()
                     .drawWithContent {
-                        graphicsLayer.record {
-                            this@drawWithContent.drawContent()
+                        if (state.shouldRecordSnapshot) {
+                            graphicsLayer.record {
+                                this@drawWithContent.drawContent()
+                            }
+                            drawLayer(graphicsLayer)
+                            state.onSnapshotFrameRecorded()
+                        } else {
+                            drawContent()
                         }
-                        drawLayer(graphicsLayer)
                     },
             ) {
                 content()
