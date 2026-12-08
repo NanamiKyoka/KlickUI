@@ -139,6 +139,7 @@ class KlickTokensTest {
         assertEquals(3.dp, darkElevation.searchFocusTranslation)
 
         assertEquals(80, KlickMotion.StateSwitchDurationMillis)
+        assertEquals(70, KlickMotion.PressPulseDurationMillis)
         assertEquals(100, KlickMotion.PressDownDurationMillis)
         assertEquals(100, KlickMotion.PressReleaseDurationMillis)
         assertEquals(100, KlickMotion.NavItemPressDurationMillis)
@@ -148,5 +149,26 @@ class KlickTokensTest {
         assertEquals(180, KlickMotion.NavDockSlideDurationMillis)
         assertEquals(200, KlickMotion.SurfaceEnterDurationMillis)
         assertEquals(200, KlickMotion.ModalEnterDurationMillis)
+        assertEquals(220, KlickMotion.ThemeTransitionDurationMillis)
+        assertEquals(220, KlickMotion.themeTransitionSpec<Float>().durationMillis)
+    }
+
+    @Test
+    fun surfaceAndCanvasKeepOnSurfaceDuringThemeTransition() {
+        val light = klickLightColors()
+        val dark = klickDarkColors()
+        assertEquals(light.onSurface, light.contentColorFor(light.surface))
+        assertEquals(light.onSurface, light.contentColorFor(light.canvas))
+        assertEquals(dark.onSurface, dark.contentColorFor(dark.surface))
+        assertEquals(dark.onSurface, dark.contentColorFor(dark.canvas))
+
+        val midTransition = dark.copy(
+            isDark = false,
+            surface = Color(0xFF28282C),
+            canvas = Color(0xFF222225),
+            onSurface = Color(0xFF88888E),
+        )
+        assertEquals(midTransition.onSurface, midTransition.contentColorFor(midTransition.surface))
+        assertEquals(midTransition.onSurface, midTransition.contentColorFor(midTransition.canvas))
     }
 }

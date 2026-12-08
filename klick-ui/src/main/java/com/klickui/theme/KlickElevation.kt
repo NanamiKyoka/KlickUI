@@ -1,7 +1,7 @@
 package com.klickui.theme
 
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -27,4 +27,4 @@ fun klickDarkElevation(): KlickElevation = KlickElevation(
     searchFocusTranslation = 3.dp,
 )
 
-val LocalKlickElevation = staticCompositionLocalOf { klickLightElevation() }
+val LocalKlickElevation = compositionLocalOf { klickLightElevation() }

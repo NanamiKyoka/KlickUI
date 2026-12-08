@@ -1,13 +1,16 @@
 package com.klickui.components
 
 import android.content.res.Configuration
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -21,8 +24,12 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +45,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.klickui.theme.KlickMotion
 import com.klickui.theme.KlickTheme
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Immutable
 data class KlickPressMetrics(
@@ -66,6 +77,202 @@ fun resolveKlickPressMetrics(
     )
 }
 
+internal enum class KlickPressAnimationAction {
+    None,
+    PressDown,
+    TapPulseThenRelease,
+    Release,
+    ResetImmediate,
+}
+
+internal data class KlickPressMachineState(
+    val activePressCount: Int = 0,
+    val externalPressed: Boolean = false,
+    val enabled: Boolean = true,
+) {
+    val isHeldPressed: Boolean
+        get() = enabled && (externalPressed || activePressCount > 0)
+}
+
+internal sealed interface KlickPressEvent {
+    data object PressDown : KlickPressEvent
+    data object PressRelease : KlickPressEvent
+    data object PressCancel : KlickPressEvent
+    data class SyncExternal(val enabled: Boolean, val pressed: Boolean) : KlickPressEvent
+}
+
+internal data class KlickPressTransition(
+    val state: KlickPressMachineState,
+    val action: KlickPressAnimationAction,
+)
+
+internal fun resolveKlickPressPulseDurationMillis(currentProgress: Float): Int {
+    val clamped = currentProgress.coerceIn(0f, 1f)
+    if (clamped >= 0.99f) return 0
+    return ((1f - clamped) * KlickMotion.PressPulseDurationMillis).roundToInt().coerceAtLeast(32)
+}
+
+internal fun reduceKlickPressState(
+    current: KlickPressMachineState,
+    event: KlickPressEvent,
+): KlickPressTransition = when (event) {
+    is KlickPressEvent.SyncExternal -> {
+        if (!event.enabled) {
+            val next = KlickPressMachineState(
+                activePressCount = 0,
+                externalPressed = event.pressed,
+                enabled = false,
+            )
+            val action = if (current.enabled || current.isHeldPressed) {
+                KlickPressAnimationAction.ResetImmediate
+            } else {
+                KlickPressAnimationAction.None
+            }
+            KlickPressTransition(next, action)
+        } else {
+            val next = current.copy(enabled = true, externalPressed = event.pressed)
+            val action = when {
+                next.isHeldPressed && !current.isHeldPressed -> KlickPressAnimationAction.PressDown
+                !next.isHeldPressed && current.isHeldPressed -> KlickPressAnimationAction.Release
+                else -> KlickPressAnimationAction.None
+            }
+            KlickPressTransition(next, action)
+        }
+    }
+
+    KlickPressEvent.PressDown -> {
+        if (!current.enabled) {
+            KlickPressTransition(current, KlickPressAnimationAction.None)
+        } else {
+            val next = current.copy(activePressCount = current.activePressCount + 1)
+            KlickPressTransition(next, KlickPressAnimationAction.PressDown)
+        }
+    }
+
+    KlickPressEvent.PressRelease -> {
+        val next = current.copy(activePressCount = (current.activePressCount - 1).coerceAtLeast(0))
+        val action = when {
+            !next.enabled -> KlickPressAnimationAction.ResetImmediate
+            next.isHeldPressed -> KlickPressAnimationAction.PressDown
+            else -> KlickPressAnimationAction.TapPulseThenRelease
+        }
+        KlickPressTransition(next, action)
+    }
+
+    KlickPressEvent.PressCancel -> {
+        val next = current.copy(activePressCount = (current.activePressCount - 1).coerceAtLeast(0))
+        val action = when {
+            !next.enabled -> KlickPressAnimationAction.ResetImmediate
+            next.isHeldPressed -> KlickPressAnimationAction.None
+            else -> KlickPressAnimationAction.Release
+        }
+        KlickPressTransition(next, action)
+    }
+}
+
+private class KlickPressController(initialState: KlickPressMachineState) {
+    var state: KlickPressMachineState = initialState
+    var activeJob: Job? = null
+}
+
+@Composable
+internal fun rememberKlickPressProgress(
+    interactionSource: InteractionSource,
+    pressed: Boolean = false,
+    enabled: Boolean = true,
+    pressDownSpec: AnimationSpec<Float> = KlickMotion.pressDownSpec(),
+    pressReleaseSpec: AnimationSpec<Float> = KlickMotion.pressReleaseSpec(),
+): State<Float> {
+    val animatable = remember { androidx.compose.animation.core.Animatable(if (enabled && pressed) 1f else 0f) }
+    val currentPressDownSpec by rememberUpdatedState(pressDownSpec)
+    val currentPressReleaseSpec by rememberUpdatedState(pressReleaseSpec)
+    val animationScope = rememberCoroutineScope()
+    val controller = remember {
+        KlickPressController(
+            KlickPressMachineState(
+                externalPressed = pressed,
+                enabled = enabled,
+            ),
+        )
+    }
+
+    fun dispatch(scope: CoroutineScope, event: KlickPressEvent) {
+        val transition = reduceKlickPressState(controller.state, event)
+        controller.state = transition.state
+        when (transition.action) {
+            KlickPressAnimationAction.None -> Unit
+            KlickPressAnimationAction.PressDown -> {
+                controller.activeJob?.cancel()
+                controller.activeJob = scope.launch {
+                    animatable.animateTo(1f, animationSpec = currentPressDownSpec)
+                }
+            }
+
+            KlickPressAnimationAction.TapPulseThenRelease -> {
+                controller.activeJob?.cancel()
+                controller.activeJob = scope.launch {
+                    val pulseDuration = resolveKlickPressPulseDurationMillis(animatable.value)
+                    if (pulseDuration > 0) {
+                        animatable.animateTo(
+                            targetValue = 1f,
+                            animationSpec = tween(
+                                durationMillis = pulseDuration,
+                                easing = KlickMotion.StandardEasing,
+                            ),
+                        )
+                    }
+                    if (!controller.state.isHeldPressed) {
+                        animatable.animateTo(0f, animationSpec = currentPressReleaseSpec)
+                    }
+                }
+            }
+
+            KlickPressAnimationAction.Release -> {
+                controller.activeJob?.cancel()
+                controller.activeJob = scope.launch {
+                    animatable.animateTo(0f, animationSpec = currentPressReleaseSpec)
+                }
+            }
+
+            KlickPressAnimationAction.ResetImmediate -> {
+                controller.activeJob?.cancel()
+                controller.activeJob = scope.launch {
+                    animatable.snapTo(0f)
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(enabled, pressed) {
+        dispatch(animationScope, KlickPressEvent.SyncExternal(enabled = enabled, pressed = pressed))
+    }
+
+    LaunchedEffect(interactionSource, enabled) {
+        if (!enabled) return@LaunchedEffect
+        val activePresses = mutableListOf<PressInteraction.Press>()
+        interactionSource.interactions.collect { interaction ->
+            when (interaction) {
+                is PressInteraction.Press -> {
+                    activePresses.add(interaction)
+                    dispatch(animationScope, KlickPressEvent.PressDown)
+                }
+
+                is PressInteraction.Release -> {
+                    activePresses.remove(interaction.press)
+                    dispatch(animationScope, KlickPressEvent.PressRelease)
+                }
+
+                is PressInteraction.Cancel -> {
+                    activePresses.remove(interaction.press)
+                    dispatch(animationScope, KlickPressEvent.PressCancel)
+                }
+            }
+        }
+    }
+
+    return animatable.asState()
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun KlickSurface(
@@ -90,20 +297,10 @@ fun KlickSurface(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
-    val isInteractionPressed by resolvedInteraction.collectIsPressedAsState()
-    val isDepressed = enabled && (pressed || isInteractionPressed)
-    val pressProgress by animateFloatAsState(
-        targetValue = if (isDepressed) 1f else 0f,
-        animationSpec = KlickMotion.pressSpec(isDepressed),
-        label = "klickSurfacePress",
-    )
-
-    val metrics = resolveKlickPressMetrics(
-        pressProgress = pressProgress,
-        shadowOffset = shadowOffset,
-        pressTranslation = pressTranslation,
+    val pressProgressState = rememberKlickPressProgress(
+        interactionSource = resolvedInteraction,
+        pressed = pressed,
         enabled = enabled,
-        shadowEnabled = shadowEnabled,
     )
 
     val clickableModifier = if (onClick != null || onLongClick != null) {
@@ -123,11 +320,25 @@ fun KlickSurface(
         modifier = modifier
             .graphicsLayer {
                 clip = false
+                val metrics = resolveKlickPressMetrics(
+                    pressProgress = pressProgressState.value,
+                    shadowOffset = shadowOffset,
+                    pressTranslation = pressTranslation,
+                    enabled = enabled,
+                    shadowEnabled = shadowEnabled,
+                )
                 val translationPx = metrics.translation.toPx()
                 translationX = translationPx
                 translationY = translationPx
             }
             .drawBehind {
+                val metrics = resolveKlickPressMetrics(
+                    pressProgress = pressProgressState.value,
+                    shadowOffset = shadowOffset,
+                    pressTranslation = pressTranslation,
+                    enabled = enabled,
+                    shadowEnabled = shadowEnabled,
+                )
                 val shadowPx = metrics.shadowOffset.toPx()
                 if (shadowPx > 0.01f && shadowColor.alpha > 0f) {
                     val outline = shape.createOutline(size, layoutDirection, this)

@@ -178,6 +178,7 @@ fun MenusDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     var format by remember { mutableStateOf("JSON Tokens") }
     var themeMode by remember { mutableStateOf("双模式自适应") }
     var compactUnit by remember { mutableStateOf("dp") }
+    var compactAdaptive by remember { mutableStateOf("自动") }
     val longPresets = remember { (1..12).map { "预设模板 #$it (${it * 10}%)" } }
     var selectedPreset by remember { mutableStateOf(longPresets[2]) }
 
@@ -229,9 +230,17 @@ fun MenusDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                         options = listOf("px", "dp", "sp"),
                         selectedOption = compactUnit,
                         onOptionSelected = { compactUnit = it },
-                        label = "紧凑型选择器",
+                        label = "紧凑短选项",
                         compact = true,
                         accent = KlickAccent.Coral,
+                    )
+                    KlickDropdown(
+                        options = listOf("自动", "超长紧凑选项自适应宽度测试"),
+                        selectedOption = compactAdaptive,
+                        onOptionSelected = { compactAdaptive = it },
+                        label = "紧凑长选项",
+                        compact = true,
+                        accent = KlickAccent.Purple,
                     )
                     KlickDropdown(
                         options = listOf("已锁定预设"),

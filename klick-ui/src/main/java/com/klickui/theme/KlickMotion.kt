@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 
 object KlickMotion {
     const val StateSwitchDurationMillis = 80
+    const val PressPulseDurationMillis = 70
     const val PressDownDurationMillis = 100
     const val PressReleaseDurationMillis = 100
     const val NavItemPressDurationMillis = 100
@@ -15,6 +16,7 @@ object KlickMotion {
     const val NavDockSlideDurationMillis = 180
     const val SurfaceEnterDurationMillis = 200
     const val ModalEnterDurationMillis = 200
+    const val ThemeTransitionDurationMillis = 220
 
     val StandardEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
     val SnappyBrakeEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
@@ -69,6 +71,11 @@ object KlickMotion {
 
     fun <T> navDockSlideSpec(): TweenSpec<T> = tween(
         durationMillis = NavDockSlideDurationMillis,
+        easing = StandardEasing,
+    )
+
+    fun <T> themeTransitionSpec(): TweenSpec<T> = tween(
+        durationMillis = ThemeTransitionDurationMillis,
         easing = StandardEasing,
     )
 }

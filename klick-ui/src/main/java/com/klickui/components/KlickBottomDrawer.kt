@@ -2,7 +2,6 @@ package com.klickui.components
 
 import android.content.res.Configuration
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -25,8 +24,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -74,24 +75,39 @@ fun KlickBottomDrawer(
         val density = LocalDensity.current
         val coroutineScope = rememberCoroutineScope()
         val currentOnDismiss by rememberUpdatedState(onDismissRequest)
+        val currentAnimatingVisible by rememberUpdatedState(animatingVisible)
         val dismissThresholdPx = with(density) { 96.dp.toPx() }
         val fallbackHiddenOffsetPx = with(density) { 420.dp.toPx() }
-        var drawerHeightPx by remember(visible) { mutableIntStateOf(0) }
-        val hiddenOffsetPx = if (drawerHeightPx > 0) drawerHeightPx.toFloat() else fallbackHiddenOffsetPx
-        val dragOffsetAnimatable = remember(visible) { Animatable(0f) }
+        var drawerHeightPx by remember { mutableIntStateOf(0) }
+        val offsetY = remember { Animatable(fallbackHiddenOffsetPx) }
+        var hasEntered by remember { mutableStateOf(false) }
+        var isDismissing by remember { mutableStateOf(false) }
 
-        val slideOffsetPx by animateFloatAsState(
-            targetValue = if (animatingVisible) 0f else hiddenOffsetPx,
-            animationSpec = if (animatingVisible) KlickMotion.modalEnterSpec() else KlickMotion.modalExitSpec(),
-            label = "klickDrawerSlide",
-        )
+        LaunchedEffect(animatingVisible, drawerHeightPx) {
+            if (drawerHeightPx <= 0) return@LaunchedEffect
+            val hiddenOffset = drawerHeightPx.toFloat()
+            if (animatingVisible) {
+                isDismissing = false
+                if (!hasEntered) {
+                    offsetY.snapTo(hiddenOffset)
+                    hasEntered = true
+                }
+                offsetY.animateTo(0f, animationSpec = KlickMotion.modalEnterSpec())
+            } else if (hasEntered) {
+                offsetY.animateTo(hiddenOffset, animationSpec = KlickMotion.modalExitSpec())
+            } else {
+                offsetY.snapTo(hiddenOffset)
+            }
+        }
 
         fun settleDrag() {
-            if (dragOffsetAnimatable.value >= dismissThresholdPx) {
+            if (isDismissing) return
+            if (offsetY.value >= dismissThresholdPx) {
+                isDismissing = true
                 currentOnDismiss()
             } else {
                 coroutineScope.launch {
-                    dragOffsetAnimatable.animateTo(0f, animationSpec = KlickMotion.modalEnterSpec())
+                    offsetY.animateTo(0f, animationSpec = KlickMotion.modalEnterSpec())
                 }
             }
         }
@@ -99,11 +115,12 @@ fun KlickBottomDrawer(
         val nestedScrollConnection = remember(dismissThresholdPx) {
             object : NestedScrollConnection {
                 override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                    if (isDismissing || !currentAnimatingVisible) return Offset.Zero
                     val deltaY = available.y
-                    if (deltaY < 0f && dragOffsetAnimatable.value > 0f && source == NestedScrollSource.UserInput) {
-                        val next = (dragOffsetAnimatable.value + deltaY).coerceAtLeast(0f)
-                        val consumed = next - dragOffsetAnimatable.value
-                        coroutineScope.launch { dragOffsetAnimatable.snapTo(next) }
+                    if (deltaY < 0f && offsetY.value > 0f && source == NestedScrollSource.UserInput) {
+                        val next = (offsetY.value + deltaY).coerceAtLeast(0f)
+                        val consumed = next - offsetY.value
+                        coroutineScope.launch { offsetY.snapTo(next) }
                         return Offset(0f, consumed)
                     }
                     return Offset.Zero
@@ -114,22 +131,24 @@ fun KlickBottomDrawer(
                     available: Offset,
                     source: NestedScrollSource,
                 ): Offset {
+                    if (isDismissing || !currentAnimatingVisible) return Offset.Zero
                     val deltaY = available.y
                     if (deltaY > 0f && source == NestedScrollSource.UserInput) {
-                        val next = (dragOffsetAnimatable.value + deltaY).coerceAtLeast(0f)
-                        val used = next - dragOffsetAnimatable.value
-                        coroutineScope.launch { dragOffsetAnimatable.snapTo(next) }
+                        val next = (offsetY.value + deltaY).coerceAtLeast(0f)
+                        val used = next - offsetY.value
+                        coroutineScope.launch { offsetY.snapTo(next) }
                         return Offset(0f, used)
                     }
                     return Offset.Zero
                 }
 
                 override suspend fun onPreFling(available: Velocity): Velocity {
-                    if (dragOffsetAnimatable.value > 0f) {
-                        if (dragOffsetAnimatable.value >= dismissThresholdPx || available.y > 1200f) {
+                    if (!isDismissing && offsetY.value > 0f) {
+                        if (offsetY.value >= dismissThresholdPx || available.y > 1200f) {
+                            isDismissing = true
                             currentOnDismiss()
                         } else {
-                            dragOffsetAnimatable.animateTo(0f, animationSpec = KlickMotion.modalEnterSpec())
+                            offsetY.animateTo(0f, animationSpec = KlickMotion.modalEnterSpec())
                         }
                         return available
                     }
@@ -137,7 +156,7 @@ fun KlickBottomDrawer(
                 }
 
                 override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-                    if (dragOffsetAnimatable.value > 0f) {
+                    if (!isDismissing && offsetY.value > 0f) {
                         settleDrag()
                     }
                     return Velocity.Zero
@@ -149,13 +168,17 @@ fun KlickBottomDrawer(
             detectVerticalDragGestures(
                 onDragEnd = { settleDrag() },
                 onDragCancel = {
-                    coroutineScope.launch {
-                        dragOffsetAnimatable.animateTo(0f, animationSpec = KlickMotion.modalEnterSpec())
+                    if (!isDismissing) {
+                        coroutineScope.launch {
+                            offsetY.animateTo(0f, animationSpec = KlickMotion.modalEnterSpec())
+                        }
                     }
                 },
                 onVerticalDrag = { _, dragAmount ->
-                    val next = (dragOffsetAnimatable.value + dragAmount).coerceAtLeast(0f)
-                    coroutineScope.launch { dragOffsetAnimatable.snapTo(next) }
+                    if (!isDismissing && currentAnimatingVisible) {
+                        val next = (offsetY.value + dragAmount).coerceAtLeast(0f)
+                        coroutineScope.launch { offsetY.snapTo(next) }
+                    }
                 },
             )
         }
@@ -167,7 +190,8 @@ fun KlickBottomDrawer(
                 .fillMaxWidth()
                 .onSizeChanged { drawerHeightPx = it.height }
                 .graphicsLayer {
-                    translationY = slideOffsetPx + dragOffsetAnimatable.value
+                    alpha = if (drawerHeightPx > 0) 1f else 0f
+                    translationY = if (drawerHeightPx > 0) offsetY.value else fallbackHiddenOffsetPx
                 }
                 .nestedScroll(nestedScrollConnection)
                 .clickable(

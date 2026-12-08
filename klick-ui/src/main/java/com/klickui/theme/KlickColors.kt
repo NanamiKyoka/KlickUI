@@ -1,7 +1,7 @@
 package com.klickui.theme
 
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 
@@ -67,6 +67,7 @@ data class KlickColors(
     fun contentColorFor(backgroundColor: Color): Color = when {
         isDark && isDopamineAccent(backgroundColor) -> ink
         backgroundColor == primary -> onPrimary
+        backgroundColor == surface || backgroundColor == canvas -> onSurface
         backgroundColor == accentYellow || backgroundColor == accentMint || backgroundColor == accentCoral -> ink
         backgroundColor == accentBlue || backgroundColor == accentPurple || backgroundColor == accentElectricPurple -> onAccentIcon
         backgroundColor.luminance() < 0.25f -> Color.White
@@ -127,4 +128,4 @@ fun klickDarkColors(): KlickColors = KlickColors(
     accentElectricPurple = Color(0xFFA855F7),
 )
 
-val LocalKlickColors = staticCompositionLocalOf { klickLightColors() }
+val LocalKlickColors = compositionLocalOf { klickLightColors() }

@@ -3,11 +3,9 @@ package com.klickui.components.composite
 import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.klickui.components.KlickSurface
 import com.klickui.components.KlickText
 import com.klickui.components.KlickTextStyle
+import com.klickui.components.rememberKlickPressProgress
 import com.klickui.theme.KlickAccent
 import com.klickui.theme.KlickMotion
 import com.klickui.theme.KlickTheme
@@ -133,12 +132,11 @@ fun <T> KlickSegmentedControl(
                 options.forEachIndexed { index, option ->
                     val isSelected = index == resolvedIndex
                     val interactionSource = remember(index) { MutableInteractionSource() }
-                    val isPressed by interactionSource.collectIsPressedAsState()
-
-                    val pressScale by animateFloatAsState(
-                        targetValue = if (enabled && isPressed) 0.96f else 1f,
-                        animationSpec = KlickMotion.navItemPressSpec(),
-                        label = "klickSegmentPress",
+                    val pressProgress = rememberKlickPressProgress(
+                        interactionSource = interactionSource,
+                        enabled = enabled,
+                        pressDownSpec = KlickMotion.navItemPressSpec(),
+                        pressReleaseSpec = KlickMotion.pressReleaseSpec(),
                     )
                     val labelColor by animateColorAsState(
                         targetValue = when {
@@ -161,6 +159,7 @@ fun <T> KlickSegmentedControl(
                                 )
                             }
                             .graphicsLayer {
+                                val pressScale = if (enabled) 1f - 0.04f * pressProgress.value else 1f
                                 scaleX = pressScale
                                 scaleY = pressScale
                             }

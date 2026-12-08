@@ -3,12 +3,10 @@ package com.klickui.components
 import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -149,17 +147,10 @@ fun KlickFloatingBottomBar(
                 items.forEachIndexed { index, item ->
                     val isSelected = index == resolvedSelected
                     val interactionSource = remember(index) { MutableInteractionSource() }
-                    val isPressed by interactionSource.collectIsPressedAsState()
-
-                    val itemPressY by animateDpAsState(
-                        targetValue = if (isPressed) 1.5.dp else 0.dp,
-                        animationSpec = KlickMotion.navItemPressSpec(),
-                        label = "klickNavItemPressY",
-                    )
-                    val itemScale by animateFloatAsState(
-                        targetValue = if (isPressed) 0.96f else 1f,
-                        animationSpec = KlickMotion.navItemPressSpec(),
-                        label = "klickNavItemScale",
+                    val pressProgress = rememberKlickPressProgress(
+                        interactionSource = interactionSource,
+                        pressDownSpec = KlickMotion.navItemPressSpec(),
+                        pressReleaseSpec = KlickMotion.pressReleaseSpec(),
                     )
                     val itemContentColor by animateColorAsState(
                         targetValue = if (isSelected) resolvedActiveContent else colors.onSurfaceMuted,
@@ -178,7 +169,9 @@ fun KlickFloatingBottomBar(
                                 )
                             }
                             .graphicsLayer {
-                                translationY = itemPressY.toPx()
+                                val progress = pressProgress.value
+                                val itemScale = 1f - 0.04f * progress
+                                translationY = (1.5.dp * progress).toPx()
                                 scaleX = itemScale
                                 scaleY = itemScale
                             }

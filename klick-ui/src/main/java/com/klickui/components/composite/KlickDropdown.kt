@@ -11,6 +11,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,16 +31,19 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
@@ -54,6 +58,36 @@ import com.klickui.theme.KlickAccent
 import com.klickui.theme.KlickMotion
 import com.klickui.theme.KlickTheme
 import kotlinx.coroutines.delay
+
+internal data class KlickDropdownWidthSpec(
+    val minWidth: Dp,
+    val maxWidth: Dp,
+    val matchTriggerExactly: Boolean,
+)
+
+internal fun resolveKlickDropdownWidthSpec(
+    compact: Boolean,
+    triggerWidth: Dp,
+    availableWidth: Dp,
+    compactMinFloor: Dp = 96.dp,
+): KlickDropdownWidthSpec {
+    val boundedAvailable = availableWidth.coerceAtLeast(compactMinFloor)
+    return if (!compact && triggerWidth > 0.dp) {
+        val exactWidth = triggerWidth.coerceAtMost(boundedAvailable)
+        KlickDropdownWidthSpec(
+            minWidth = exactWidth,
+            maxWidth = exactWidth,
+            matchTriggerExactly = true,
+        )
+    } else {
+        val minWidth = triggerWidth.coerceAtLeast(compactMinFloor).coerceAtMost(boundedAvailable)
+        KlickDropdownWidthSpec(
+            minWidth = minWidth,
+            maxWidth = boundedAvailable,
+            matchTriggerExactly = false,
+        )
+    }
+}
 
 @Composable
 fun <T> KlickDropdown(
@@ -91,6 +125,7 @@ fun <T> KlickDropdown(
     LaunchedEffect(isExpanded) {
         if (isExpanded) {
             shouldShowPopup = true
+            withFrameNanos { }
             animatingOpen = true
         } else if (shouldShowPopup) {
             animatingOpen = false
@@ -209,7 +244,21 @@ fun <T> KlickDropdown(
                     animationSpec = if (animatingOpen) KlickMotion.modalEnterSpec() else KlickMotion.modalExitSpec(),
                     label = "klickDropdownOffsetY",
                 )
-                val minMenuWidth = with(density) { triggerWidthPx.toDp() }.coerceAtLeast(112.dp)
+                val containerWidthPx = LocalWindowInfo.current.containerSize.width
+                val windowWidthDp = with(density) {
+                    if (containerWidthPx > 0) containerWidthPx.toDp() else 360.dp
+                }
+                val triggerWidthDp = with(density) { triggerWidthPx.toDp() }
+                val availableWidth = if (compact) {
+                    (windowWidthDp - spacing.pageMargin * 2 - elevation.shadowOffset).coerceAtLeast(160.dp)
+                } else {
+                    (windowWidthDp - elevation.shadowOffset).coerceAtLeast(160.dp)
+                }
+                val widthSpec = resolveKlickDropdownWidthSpec(
+                    compact = compact,
+                    triggerWidth = triggerWidthDp,
+                    availableWidth = availableWidth,
+                )
 
                 Popup(
                     alignment = Alignment.TopStart,
@@ -229,17 +278,29 @@ fun <T> KlickDropdown(
                             },
                     ) {
                         KlickSurface(
-                            modifier = Modifier.widthIn(min = minMenuWidth, max = 340.dp),
+                            modifier = if (widthSpec.matchTriggerExactly) {
+                                Modifier.width(widthSpec.minWidth)
+                            } else {
+                                Modifier
+                            },
                             shape = KlickTheme.shapes.medium,
                             backgroundColor = colors.surface,
                             borderColor = colors.outline,
                             shadowEnabled = true,
                         ) {
                             Column(
-                                modifier = Modifier
-                                    .widthIn(min = minMenuWidth)
-                                    .heightIn(max = 280.dp)
-                                    .verticalScroll(rememberScrollState()),
+                                modifier = if (widthSpec.matchTriggerExactly) {
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(max = 280.dp)
+                                        .verticalScroll(rememberScrollState())
+                                } else {
+                                    Modifier
+                                        .widthIn(min = widthSpec.minWidth, max = widthSpec.maxWidth)
+                                        .width(IntrinsicSize.Max)
+                                        .heightIn(max = 280.dp)
+                                        .verticalScroll(rememberScrollState())
+                                },
                             ) {
                                 options.forEachIndexed { index, option ->
                                     val isSelected = option == selectedOption
