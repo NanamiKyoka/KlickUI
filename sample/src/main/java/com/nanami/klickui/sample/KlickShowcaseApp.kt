@@ -62,6 +62,7 @@ import com.nanami.klickui.sample.demos.ControlsDemo
 import com.nanami.klickui.sample.demos.DataDisplayDemo
 import com.nanami.klickui.sample.demos.DemoList
 import com.nanami.klickui.sample.demos.InputsDemo
+import com.nanami.klickui.sample.demos.LongListAndBatchDemo
 import com.nanami.klickui.sample.demos.MenusDemo
 import com.nanami.klickui.sample.demos.NavigationDemo
 import com.nanami.klickui.sample.demos.OverlaysDemo
@@ -324,113 +325,132 @@ fun KlickShowcaseApp(
                 ) { destination ->
                     val routeKey = destinationKey(destination.tab, destination.category)
                     saveableStateHolder.SaveableStateProvider(routeKey) {
-                        val listState = rememberLazyListState()
-                        SideEffect {
-                            listStates[routeKey] = listState
-                        }
-                        val pageTitle = destination.category?.title ?: destination.tab.title
+                        if (destination.category == ComponentCategory.LongLists) {
+                            LongListAndBatchDemo(
+                                darkTheme = darkTheme,
+                                onToggleTheme = onToggleTheme,
+                                onNavigateBack = ::popCategory,
+                                onShowToast = ::showToast,
+                                onShowActionToast = { msg, tone, actionLabel, onAction ->
+                                    showActionToast(
+                                        message = msg,
+                                        tone = tone,
+                                        actionLabel = actionLabel,
+                                        onAction = onAction,
+                                    )
+                                },
+                                maxContentWidth = maxContentWidth,
+                            )
+                        } else {
+                            val listState = rememberLazyListState()
+                            SideEffect {
+                                listStates[routeKey] = listState
+                            }
+                            val pageTitle = destination.category?.title ?: destination.tab.title
 
-                        SamplePageShell(
-                            title = pageTitle,
-                            listState = listState,
-                            onNavigateBack = if (destination.category != null) {
-                                { popCategory() }
-                            } else {
-                                null
-                            },
-                            actions = {
-                                KlickIconButton(
-                                    icon = if (darkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                                    contentDescription = if (darkTheme) "切换浅色模式" else "切换深色模式",
-                                    modifier = Modifier.klickRevealOrigin(themeButtonOrigin),
-                                    onClick = { onToggleTheme(themeButtonOrigin.centerInRoot) },
-                                )
-                            },
-                            bottomInset = pageBottomInset,
-                            maxContentWidth = maxContentWidth,
-                        ) { layout ->
-                            val category = destination.category
-                            if (category != null) {
-                                DemoList(layout) {
-                                    item(key = category.name) {
-                                        SampleViewportBody {
-                                            when (category) {
-                                                ComponentCategory.Surfaces -> SurfacesDemo(::showToast)
-                                                ComponentCategory.Buttons -> ButtonsDemo(::showToast)
-                                                ComponentCategory.Controls -> ControlsDemo(::showToast)
-                                                ComponentCategory.Inputs -> InputsDemo(::showToast)
-                                                ComponentCategory.Menus -> MenusDemo(::showToast)
-                                                ComponentCategory.CardsAndRows -> CardsAndRowsDemo(::showToast)
-                                                ComponentCategory.Navigation -> NavigationDemo(
-                                                    dockVisible = dockVisible,
-                                                    onToggleDockVisible = { dockVisible = !dockVisible },
-                                                    onShowToast = ::showToast,
-                                                    onShowActionToast = { msg, tone, actionLabel, onAction ->
-                                                        showActionToast(
-                                                            message = msg,
-                                                            tone = tone,
-                                                            actionLabel = actionLabel,
-                                                            onAction = onAction,
-                                                        )
-                                                    },
-                                                )
-                                                ComponentCategory.Overlays -> OverlaysDemo(
-                                                    onShowToast = { msg, tone -> showToast(msg, tone) },
-                                                    onEnqueueToast = { msg, tone ->
-                                                        showToast(msg, tone, KlickToastQueuePolicy.Queue)
-                                                    },
-                                                    onShowActionToast = { msg, tone, actionLabel, onAction, dismissible, showCountdown ->
-                                                        showActionToast(
-                                                            message = msg,
-                                                            tone = tone,
-                                                            actionLabel = actionLabel,
-                                                            onAction = onAction,
-                                                            dismissible = dismissible,
-                                                            showCountdown = showCountdown,
-                                                        )
-                                                    },
-                                                )
-                                                ComponentCategory.Typography -> TypographyDemo()
-                                                ComponentCategory.Progress -> ProgressDemo(::showToast)
-                                                ComponentCategory.DataDisplay -> DataDisplayDemo(::showToast)
+                            SamplePageShell(
+                                title = pageTitle,
+                                listState = listState,
+                                onNavigateBack = if (destination.category != null) {
+                                    { popCategory() }
+                                } else {
+                                    null
+                                },
+                                actions = {
+                                    KlickIconButton(
+                                        icon = if (darkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                                        contentDescription = if (darkTheme) "切换浅色模式" else "切换深色模式",
+                                        modifier = Modifier.klickRevealOrigin(themeButtonOrigin),
+                                        onClick = { onToggleTheme(themeButtonOrigin.centerInRoot) },
+                                    )
+                                },
+                                bottomInset = pageBottomInset,
+                                maxContentWidth = maxContentWidth,
+                            ) { layout ->
+                                val category = destination.category
+                                if (category != null) {
+                                    DemoList(layout) {
+                                        item(key = category.name) {
+                                            SampleViewportBody {
+                                                when (category) {
+                                                    ComponentCategory.Surfaces -> SurfacesDemo(::showToast)
+                                                    ComponentCategory.Buttons -> ButtonsDemo(::showToast)
+                                                    ComponentCategory.Controls -> ControlsDemo(::showToast)
+                                                    ComponentCategory.Inputs -> InputsDemo(::showToast)
+                                                    ComponentCategory.Menus -> MenusDemo(::showToast)
+                                                    ComponentCategory.CardsAndRows -> CardsAndRowsDemo(::showToast)
+                                                    ComponentCategory.Navigation -> NavigationDemo(
+                                                        dockVisible = dockVisible,
+                                                        onToggleDockVisible = { dockVisible = !dockVisible },
+                                                        onShowToast = ::showToast,
+                                                        onShowActionToast = { msg, tone, actionLabel, onAction ->
+                                                            showActionToast(
+                                                                message = msg,
+                                                                tone = tone,
+                                                                actionLabel = actionLabel,
+                                                                onAction = onAction,
+                                                            )
+                                                        },
+                                                    )
+                                                    ComponentCategory.LongLists -> Unit
+                                                    ComponentCategory.Overlays -> OverlaysDemo(
+                                                        onShowToast = { msg, tone -> showToast(msg, tone) },
+                                                        onEnqueueToast = { msg, tone ->
+                                                            showToast(msg, tone, KlickToastQueuePolicy.Queue)
+                                                        },
+                                                        onShowActionToast = { msg, tone, actionLabel, onAction, dismissible, showCountdown ->
+                                                            showActionToast(
+                                                                message = msg,
+                                                                tone = tone,
+                                                                actionLabel = actionLabel,
+                                                                onAction = onAction,
+                                                                dismissible = dismissible,
+                                                                showCountdown = showCountdown,
+                                                            )
+                                                        },
+                                                    )
+                                                    ComponentCategory.Typography -> TypographyDemo()
+                                                    ComponentCategory.Progress -> ProgressDemo(::showToast)
+                                                    ComponentCategory.DataDisplay -> DataDisplayDemo(::showToast)
+                                                }
                                             }
                                         }
                                     }
-                                }
-                            } else {
-                                when (destination.tab) {
-                                    ShowcaseTab.Catalog -> CatalogHomeScreen(
-                                        layout = layout,
-                                        onOpenCategory = ::openCategory,
-                                    )
+                                } else {
+                                    when (destination.tab) {
+                                        ShowcaseTab.Catalog -> CatalogHomeScreen(
+                                            layout = layout,
+                                            onOpenCategory = ::openCategory,
+                                        )
 
-                                    ShowcaseTab.Tokens -> TokensScreen(
-                                        layout = layout,
-                                        onShowToast = ::showToast,
-                                    )
+                                        ShowcaseTab.Tokens -> TokensScreen(
+                                            layout = layout,
+                                            onShowToast = ::showToast,
+                                        )
 
-                                    ShowcaseTab.Search -> SearchScreen(
-                                        layout = layout,
-                                        onOpenCategory = ::openCategory,
-                                    )
+                                        ShowcaseTab.Search -> SearchScreen(
+                                            layout = layout,
+                                            onOpenCategory = ::openCategory,
+                                        )
 
-                                    ShowcaseTab.Settings -> SettingsScreen(
-                                        layout = layout,
-                                        darkTheme = darkTheme,
-                                        onToggleTheme = onToggleTheme,
-                                        amoled = amoled,
-                                        onToggleAmoled = onToggleAmoled,
-                                        brandPreset = brandPreset,
-                                        onBrandPresetChange = onBrandPresetChange,
-                                        tintCanvasWithBrand = tintCanvasWithBrand,
-                                        onToggleCanvasTint = onToggleCanvasTint,
-                                        accentStyle = accentStyle,
-                                        onAccentStyleChange = onAccentStyleChange,
-                                        navAccent = navAccent,
-                                        onNavAccentChange = onNavAccentChange,
-                                        rtlLayout = rtlLayout,
-                                        onToggleRtl = onToggleRtl,
-                                    )
+                                        ShowcaseTab.Settings -> SettingsScreen(
+                                            layout = layout,
+                                            darkTheme = darkTheme,
+                                            onToggleTheme = onToggleTheme,
+                                            amoled = amoled,
+                                            onToggleAmoled = onToggleAmoled,
+                                            brandPreset = brandPreset,
+                                            onBrandPresetChange = onBrandPresetChange,
+                                            tintCanvasWithBrand = tintCanvasWithBrand,
+                                            onToggleCanvasTint = onToggleCanvasTint,
+                                            accentStyle = accentStyle,
+                                            onAccentStyleChange = onAccentStyleChange,
+                                            navAccent = navAccent,
+                                            onNavAccentChange = onNavAccentChange,
+                                            rtlLayout = rtlLayout,
+                                            onToggleRtl = onToggleRtl,
+                                        )
+                                    }
                                 }
                             }
                         }

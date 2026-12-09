@@ -37,6 +37,7 @@ enum class ComponentCategory(val title: String) {
     Menus("下拉与弹出菜单"),
     CardsAndRows("卡片与设置行"),
     Navigation("导航与检索栏"),
+    LongLists("长列表与批量操作"),
     Overlays("弹窗、抽屉与反馈"),
     Typography("字体与排版比例尺"),
     Progress("进度与状态指示"),
@@ -141,6 +142,14 @@ object ShowcaseCatalog {
             icon = Icons.Outlined.ViewCarousel,
             accent = KlickAccent.ElectricPurple,
             keywords = listOf("scaffold", "topbar", "searchtopbar", "actiontopbar", "actionmode", "bottombar", "rail", "navigationrail", "tabrow", "searchbar", "navigation", "骨架", "导航", "多选", "标签", "搜索"),
+        ),
+        CatalogCategoryEntry(
+            category = ComponentCategory.LongLists,
+            title = "列表与批量",
+            subtitle = "下拉刷新、快滚与批量栏",
+            icon = KlickIcons.DragHandle,
+            accent = KlickAccent.Yellow,
+            keywords = listOf("pullrefresh", "pull", "refresh", "fastscroller", "scroller", "bottomactionmenu", "actionmenu", "batch", "multiselect", "lazycolumn", "lazygrid", "下拉刷新", "快速滚动", "滑块", "长列表", "多选", "批量操作"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.Overlays,
