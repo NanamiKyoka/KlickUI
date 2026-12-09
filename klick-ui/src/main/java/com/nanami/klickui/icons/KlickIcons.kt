@@ -1,6 +1,7 @@
 package com.nanami.klickui.icons
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
@@ -1218,8 +1219,49 @@ object KlickIcons {
         }
     }
 
+    val Palette: ImageVector by lazy {
+        materialIcon(name = "Palette", pathFillType = PathFillType.EvenOdd) {
+            moveTo(12f, 3f)
+            curveToRelative(-4.97f, 0f, -9f, 4.03f, -9f, 9f)
+            reflectiveCurveToRelative(4.03f, 9f, 9f, 9f)
+            curveToRelative(0.83f, 0f, 1.5f, -0.67f, 1.5f, -1.5f)
+            curveToRelative(0f, -0.39f, -0.15f, -0.74f, -0.39f, -1.01f)
+            curveToRelative(-0.23f, -0.26f, -0.38f, -0.61f, -0.38f, -0.99f)
+            curveToRelative(0f, -0.83f, 0.67f, -1.5f, 1.5f, -1.5f)
+            horizontalLineTo(16f)
+            curveToRelative(2.76f, 0f, 5f, -2.24f, 5f, -5f)
+            curveToRelative(0f, -4.42f, -4.03f, -8f, -9f, -8f)
+            close()
+            moveTo(6.5f, 13f)
+            curveToRelative(-0.83f, 0f, -1.5f, -0.67f, -1.5f, -1.5f)
+            reflectiveCurveTo(5.67f, 10f, 6.5f, 10f)
+            reflectiveCurveTo(8f, 10.67f, 8f, 11.5f)
+            reflectiveCurveTo(7.33f, 13f, 6.5f, 13f)
+            close()
+            moveTo(9.5f, 9f)
+            curveToRelative(-0.83f, 0f, -1.5f, -0.67f, -1.5f, -1.5f)
+            reflectiveCurveTo(8.67f, 6f, 9.5f, 6f)
+            reflectiveCurveTo(11f, 6.67f, 11f, 7.5f)
+            reflectiveCurveTo(10.33f, 9f, 9.5f, 9f)
+            close()
+            moveTo(14.5f, 9f)
+            curveToRelative(-0.83f, 0f, -1.5f, -0.67f, -1.5f, -1.5f)
+            reflectiveCurveTo(13.67f, 6f, 14.5f, 6f)
+            reflectiveCurveTo(16f, 6.67f, 16f, 7.5f)
+            reflectiveCurveTo(15.33f, 9f, 14.5f, 9f)
+            close()
+            moveTo(17.5f, 13f)
+            curveToRelative(-0.83f, 0f, -1.5f, -0.67f, -1.5f, -1.5f)
+            reflectiveCurveTo(16.67f, 10f, 17.5f, 10f)
+            reflectiveCurveTo(19f, 10.67f, 19f, 11.5f)
+            reflectiveCurveTo(18.33f, 13f, 17.5f, 13f)
+            close()
+        }
+    }
+
     private fun materialIcon(
         name: String,
+        pathFillType: PathFillType = PathFillType.NonZero,
         block: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit,
     ): ImageVector = ImageVector.Builder(
         name = "Klick.$name",
@@ -1228,6 +1270,10 @@ object KlickIcons {
         viewportWidth = 24f,
         viewportHeight = 24f,
     ).apply {
-        path(fill = SolidColor(Color.Black), pathBuilder = block)
+        path(
+            fill = SolidColor(Color.Black),
+            pathFillType = pathFillType,
+            pathBuilder = block,
+        )
     }.build()
 }

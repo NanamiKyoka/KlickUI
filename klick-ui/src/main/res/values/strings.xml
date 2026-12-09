@@ -28,4 +28,7 @@
     <string name="klick_more">More</string>
     <string name="klick_refreshing">Refreshing</string>
     <string name="klick_pull_to_refresh">Pull to refresh</string>
+    <string name="klick_none_selected">None selected</string>
+    <string name="klick_not_set">Not set</string>
+    <string name="klick_selected">Selected</string>
 </resources>

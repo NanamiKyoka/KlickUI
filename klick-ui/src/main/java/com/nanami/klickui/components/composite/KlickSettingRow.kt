@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,49 +57,106 @@ fun KlickSettingRow(
         role = if (onClick != null) Role.Button else null,
         contentPadding = PaddingValues(horizontal = spacing.gutterLg, vertical = spacing.gutterMd),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+        KlickSettingRowHeader(
+            title = title,
+            icon = icon,
+            accent = accent,
+            subtitle = subtitle,
+            enabled = enabled,
+            trailing = trailing,
+        )
+    }
+}
+
+@Composable
+internal fun KlickSettingRowHeader(
+    title: String,
+    icon: ImageVector,
+    accent: KlickAccent,
+    subtitle: String?,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    trailing: @Composable () -> Unit = {},
+) {
+    val colors = KlickTheme.colors
+    val spacing = KlickTheme.spacing
+
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        KlickIconBadge(
+            icon = icon,
+            accent = accent,
+            backgroundColor = if (enabled) accent.resolve(colors) else colors.surface,
+            iconTint = if (enabled) {
+                colors.badgeIconColorFor(accent.resolve(colors))
+            } else {
+                colors.onSurfaceDisabled
+            },
+            size = 36.dp,
+            iconSize = 20.dp,
+        )
+        Spacer(modifier = Modifier.width(spacing.gutterMd))
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            KlickIconBadge(
-                icon = icon,
-                accent = accent,
-                backgroundColor = if (enabled) accent.resolve(colors) else colors.surface,
-                iconTint = if (enabled) {
-                    colors.badgeIconColorFor(accent.resolve(colors))
-                } else {
-                    colors.onSurfaceDisabled
-                },
-                size = 36.dp,
-                iconSize = 20.dp,
+            KlickText(
+                text = title,
+                style = KlickTextStyle.TitleMedium,
+                color = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            Spacer(modifier = Modifier.width(spacing.gutterMd))
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
+            if (!subtitle.isNullOrBlank()) {
                 KlickText(
-                    text = title,
-                    style = KlickTextStyle.TitleMedium,
-                    color = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
+                    text = subtitle,
+                    style = KlickTextStyle.LabelSmall,
+                    color = if (enabled) colors.onSurfaceMuted else colors.onSurfaceDisabled,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (!subtitle.isNullOrBlank()) {
-                    KlickText(
-                        text = subtitle,
-                        style = KlickTextStyle.LabelSmall,
-                        muted = true,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.width(spacing.gutterMd))
-            Box(contentAlignment = Alignment.CenterEnd) {
-                trailing()
             }
         }
+        Spacer(modifier = Modifier.width(spacing.gutterMd))
+        Box(contentAlignment = Alignment.CenterEnd) {
+            trailing()
+        }
+    }
+}
+
+@Composable
+internal fun KlickPreferenceRowTrailing(
+    summary: String?,
+    showSummaryInTrailing: Boolean,
+    enabled: Boolean,
+    trailingIcon: ImageVector = KlickIcons.ChevronRight,
+) {
+    val colors = KlickTheme.colors
+    val spacing = KlickTheme.spacing
+    val contentColor = if (enabled) colors.onSurfaceMuted else colors.onSurfaceDisabled
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(spacing.gutterXs),
+    ) {
+        if (showSummaryInTrailing && !summary.isNullOrBlank()) {
+            KlickText(
+                text = summary,
+                style = KlickTextStyle.LabelMedium,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 140.dp),
+            )
+        }
+        Icon(
+            imageVector = trailingIcon,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(18.dp),
+        )
     }
 }
 

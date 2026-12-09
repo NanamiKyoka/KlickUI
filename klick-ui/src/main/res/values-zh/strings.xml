@@ -28,4 +28,7 @@
     <string name="klick_more">更多</string>
     <string name="klick_refreshing">正在刷新</string>
     <string name="klick_pull_to_refresh">下拉刷新</string>
+    <string name="klick_none_selected">未选择</string>
+    <string name="klick_not_set">未设置</string>
+    <string name="klick_selected">已选中</string>
 </resources>

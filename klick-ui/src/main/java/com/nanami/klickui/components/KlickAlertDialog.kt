@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -52,6 +53,10 @@ fun KlickAlertDialog(
     confirmEnabled: Boolean = true,
     onConfirm: () -> Unit,
     dismissOnClickOutside: Boolean = true,
+    icon: ImageVector? = KlickIcons.Warning,
+    iconAccent: KlickAccent = KlickAccent.Coral,
+    confirmVariant: KlickButtonVariant = KlickButtonVariant.Destructive,
+    confirmAccent: KlickAccent = KlickAccent.Primary,
     footer: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -111,6 +116,10 @@ fun KlickAlertDialog(
                 dismissText = dismissText,
                 confirmEnabled = confirmEnabled,
                 onConfirm = onConfirm,
+                icon = icon,
+                iconAccent = iconAccent,
+                confirmVariant = confirmVariant,
+                confirmAccent = confirmAccent,
                 footer = footer,
                 modifier = modifier,
                 content = content,
@@ -128,6 +137,10 @@ fun KlickAlertDialogContent(
     dismissText: String? = null,
     confirmEnabled: Boolean = true,
     onConfirm: () -> Unit = onDismissRequest,
+    icon: ImageVector? = KlickIcons.Warning,
+    iconAccent: KlickAccent = KlickAccent.Coral,
+    confirmVariant: KlickButtonVariant = KlickButtonVariant.Destructive,
+    confirmAccent: KlickAccent = KlickAccent.Primary,
     footer: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -148,14 +161,16 @@ fun KlickAlertDialogContent(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                KlickIconBadge(
-                    icon = KlickIcons.Warning,
-                    accent = KlickAccent.Coral,
-                    size = 34.dp,
-                    iconSize = 18.dp,
-                    bordered = true,
-                )
-                Spacer(modifier = Modifier.width(spacing.gutterSm))
+                if (icon != null) {
+                    KlickIconBadge(
+                        icon = icon,
+                        accent = iconAccent,
+                        size = 34.dp,
+                        iconSize = 18.dp,
+                        bordered = true,
+                    )
+                    Spacer(modifier = Modifier.width(spacing.gutterSm))
+                }
                 KlickText(
                     text = title,
                     style = KlickTextStyle.HeadlineMedium,
@@ -191,7 +206,8 @@ fun KlickAlertDialogContent(
                     }
                     KlickButton(
                         text = resolvedConfirmText,
-                        variant = KlickButtonVariant.Destructive,
+                        variant = confirmVariant,
+                        accent = confirmAccent,
                         enabled = confirmEnabled,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                         onClick = onConfirm,
