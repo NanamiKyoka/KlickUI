@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -21,34 +20,35 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.nanami.klickui.components.KlickBentoCard
-import com.nanami.klickui.components.KlickButton
-import com.nanami.klickui.components.KlickButtonVariant
-import com.nanami.klickui.components.KlickIconBadge
-import com.nanami.klickui.components.KlickIconButton
-import com.nanami.klickui.components.KlickListItem
-import com.nanami.klickui.components.KlickSectionHeader
-import com.nanami.klickui.components.KlickStatusBadge
-import com.nanami.klickui.components.KlickSurface
-import com.nanami.klickui.components.KlickSwitch
-import com.nanami.klickui.components.KlickText
-import com.nanami.klickui.components.KlickTextField
-import com.nanami.klickui.components.KlickTextStyle
-import com.nanami.klickui.components.KlickToastTone
-import com.nanami.klickui.components.KlickToolGridCard
-import com.nanami.klickui.components.composite.KlickDropdown
-import com.nanami.klickui.components.composite.KlickExpandableCard
-import com.nanami.klickui.components.composite.KlickFileDropzone
-import com.nanami.klickui.components.composite.KlickPopupMenu
-import com.nanami.klickui.components.composite.KlickPopupMenuContent
-import com.nanami.klickui.components.composite.KlickPopupMenuEntry
-import com.nanami.klickui.components.composite.KlickPopupMenuGroup
-import com.nanami.klickui.components.composite.KlickResultCard
-import com.nanami.klickui.components.composite.KlickSelectedFile
-import com.nanami.klickui.components.composite.KlickSettingRow
-import com.nanami.klickui.components.composite.KlickStepperInput
-import com.nanami.klickui.components.composite.KlickSwapButton
-import com.nanami.klickui.components.composite.KlickUnitInputRow
+import com.nanami.klickui.components.controls.KlickButton
+import com.nanami.klickui.components.controls.KlickButtonVariant
+import com.nanami.klickui.components.controls.KlickDropdown
+import com.nanami.klickui.components.controls.KlickIconButton
+import com.nanami.klickui.components.controls.KlickStepperInput
+import com.nanami.klickui.components.controls.KlickSwapButton
+import com.nanami.klickui.components.controls.KlickSwitch
+import com.nanami.klickui.components.controls.KlickTextField
+import com.nanami.klickui.components.controls.KlickUnitInputRow
+import com.nanami.klickui.components.display.KlickFileDropzone
+import com.nanami.klickui.components.display.KlickIconBadge
+import com.nanami.klickui.components.display.KlickResultCard
+import com.nanami.klickui.components.display.KlickSelectedFile
+import com.nanami.klickui.components.display.KlickStatusBadge
+import com.nanami.klickui.components.display.KlickToolGridCard
+import com.nanami.klickui.components.foundation.KlickBentoCard
+import com.nanami.klickui.components.foundation.KlickIcon
+import com.nanami.klickui.components.foundation.KlickSectionHeader
+import com.nanami.klickui.components.foundation.KlickSurface
+import com.nanami.klickui.components.foundation.KlickText
+import com.nanami.klickui.components.foundation.KlickTextStyle
+import com.nanami.klickui.components.lists.KlickExpandableCard
+import com.nanami.klickui.components.lists.KlickListItem
+import com.nanami.klickui.components.overlays.KlickPopupMenu
+import com.nanami.klickui.components.overlays.KlickPopupMenuContent
+import com.nanami.klickui.components.overlays.KlickPopupMenuEntry
+import com.nanami.klickui.components.overlays.KlickPopupMenuGroup
+import com.nanami.klickui.components.overlays.KlickToastTone
+import com.nanami.klickui.components.preferences.KlickSettingRow
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickTheme
@@ -530,7 +530,7 @@ fun CardsAndRowsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                     selected = listLayerSelected,
                     accent = KlickAccent.Mint,
                     leading = {
-                        Icon(
+                        KlickIcon(
                             imageVector = KlickIcons.DragHandle,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
@@ -552,7 +552,7 @@ fun CardsAndRowsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                     supportingText = "无硬投影扁平状态",
                     enabled = false,
                     leading = {
-                        Icon(
+                        KlickIcon(
                             imageVector = KlickIcons.Tune,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),

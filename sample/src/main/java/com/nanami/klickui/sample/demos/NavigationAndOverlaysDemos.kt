@@ -26,36 +26,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.nanami.klickui.components.KlickAlertDialog
-import com.nanami.klickui.components.KlickAlertDialogContent
-import com.nanami.klickui.components.KlickBottomBarItem
-import com.nanami.klickui.components.KlickBottomDrawer
-import com.nanami.klickui.components.KlickBottomDrawerContent
-import com.nanami.klickui.components.KlickButton
-import com.nanami.klickui.components.KlickButtonVariant
-import com.nanami.klickui.components.KlickCheckbox
-import com.nanami.klickui.components.KlickFloatingActionButton
-import com.nanami.klickui.components.KlickFloatingBottomBar
-import com.nanami.klickui.components.KlickIconButton
-import com.nanami.klickui.components.KlickListItem
-import com.nanami.klickui.components.KlickModalDialog
-import com.nanami.klickui.components.KlickModalDialogContent
-import com.nanami.klickui.components.KlickNavRailItem
-import com.nanami.klickui.components.KlickNavigationRail
-import com.nanami.klickui.components.KlickScaffold
-import com.nanami.klickui.components.KlickSearchBar
-import com.nanami.klickui.components.KlickSearchSuggestion
-import com.nanami.klickui.components.KlickSurface
-import com.nanami.klickui.components.KlickSwitch
-import com.nanami.klickui.components.KlickTabRow
-import com.nanami.klickui.components.KlickText
-import com.nanami.klickui.components.KlickTextField
-import com.nanami.klickui.components.KlickTextStyle
-import com.nanami.klickui.components.KlickToastBanner
-import com.nanami.klickui.components.KlickToastTone
-import com.nanami.klickui.components.KlickTopBar
-import com.nanami.klickui.components.KlickTopBarMode
-import com.nanami.klickui.components.rememberKlickToastHostState
+import com.nanami.klickui.components.controls.KlickButton
+import com.nanami.klickui.components.controls.KlickButtonVariant
+import com.nanami.klickui.components.controls.KlickCheckbox
+import com.nanami.klickui.components.controls.KlickFloatingActionButton
+import com.nanami.klickui.components.controls.KlickIconButton
+import com.nanami.klickui.components.controls.KlickSwitch
+import com.nanami.klickui.components.controls.KlickTextField
+import com.nanami.klickui.components.foundation.KlickSurface
+import com.nanami.klickui.components.foundation.KlickText
+import com.nanami.klickui.components.foundation.KlickTextStyle
+import com.nanami.klickui.components.lists.KlickListItem
+import com.nanami.klickui.components.navigation.KlickBottomBarItem
+import com.nanami.klickui.components.navigation.KlickFloatingBottomBar
+import com.nanami.klickui.components.navigation.KlickNavRailItem
+import com.nanami.klickui.components.navigation.KlickNavigationRail
+import com.nanami.klickui.components.navigation.KlickScaffold
+import com.nanami.klickui.components.navigation.KlickSearchBar
+import com.nanami.klickui.components.navigation.KlickSearchSuggestion
+import com.nanami.klickui.components.navigation.KlickTabRow
+import com.nanami.klickui.components.navigation.KlickTopBar
+import com.nanami.klickui.components.navigation.KlickTopBarMode
+import com.nanami.klickui.components.overlays.KlickAlertDialog
+import com.nanami.klickui.components.overlays.KlickBottomDrawer
+import com.nanami.klickui.components.overlays.KlickModalDialog
+import com.nanami.klickui.components.overlays.KlickToastBanner
+import com.nanami.klickui.components.overlays.KlickToastTone
+import com.nanami.klickui.components.overlays.rememberKlickToastHostState
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickTheme
@@ -640,47 +637,6 @@ fun OverlaysDemo(
                 }
             }
         }
-
-        DemoSection(title = "内联静态结构预览") {
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
-                KlickModalDialogContent(
-                    title = "KlickModalDialog",
-                    subtitle = "1.5.dp 描边 + 硬投影",
-                    onDismissRequest = { onShowToast("关闭预览", KlickToastTone.Default) },
-                    onConfirm = { onShowToast("确认预览", KlickToastTone.Success) },
-                ) {
-                    KlickText(
-                        text = "标准弹窗包含关闭按钮与双按钮页脚。",
-                        style = KlickTextStyle.BodyMedium,
-                        muted = true,
-                    )
-                }
-
-                KlickAlertDialogContent(
-                    title = "KlickAlertDialog",
-                    onDismissRequest = { onShowToast("保留状态", KlickToastTone.Default) },
-                    onConfirm = { onShowToast("确认破坏性操作", KlickToastTone.Error) },
-                ) {
-                    KlickText(
-                        text = "警示弹窗隐藏关闭键并采用珊瑚红确认按钮。",
-                        style = KlickTextStyle.BodyMedium,
-                        muted = true,
-                    )
-                }
-
-                KlickBottomDrawerContent(
-                    title = "KlickBottomDrawer",
-                    subtitle = "顶部圆角 18.dp + 拖拽指示条",
-                    onDismissRequest = {},
-                ) {
-                    KlickText(
-                        text = "支持手势向下拖拽超过 96dp 自动关闭。",
-                        style = KlickTextStyle.BodyMedium,
-                        muted = true,
-                    )
-                }
-            }
-        }
     }
 
     KlickModalDialog(
@@ -688,7 +644,6 @@ fun OverlaysDemo(
         onDismissRequest = { showModal = false },
         title = "标准确认弹窗（滚动与确认开关）",
         subtitle = "modal-enter 200ms · modal-exit 150ms",
-        confirmEnabled = modalConfirmEnabled,
         footer = {
             KlickButton(
                 text = "详情",

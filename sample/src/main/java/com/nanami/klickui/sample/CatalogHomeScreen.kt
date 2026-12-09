@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -21,10 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.nanami.klickui.components.KlickIconBadge
-import com.nanami.klickui.components.KlickSurface
-import com.nanami.klickui.components.KlickText
-import com.nanami.klickui.components.KlickTextStyle
+import com.nanami.klickui.components.display.KlickIconBadge
+import com.nanami.klickui.components.foundation.KlickIcon
+import com.nanami.klickui.components.foundation.KlickSurface
+import com.nanami.klickui.components.foundation.KlickText
+import com.nanami.klickui.components.foundation.KlickTextStyle
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.sample.demos.DemoList
 import com.nanami.klickui.sample.demos.DemoSection
@@ -127,7 +127,7 @@ private fun CatalogSurfaceHeroCard(
                     size = 46.dp,
                     iconSize = 24.dp,
                 )
-                Icon(
+                KlickIcon(
                     imageVector = KlickIcons.ChevronRight,
                     contentDescription = null,
                     tint = fgColor,

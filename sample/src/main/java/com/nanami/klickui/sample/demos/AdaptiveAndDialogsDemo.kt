@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -28,28 +27,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.nanami.klickui.components.KlickAdaptiveSheet
-import com.nanami.klickui.components.KlickAdaptiveSheetPresentation
-import com.nanami.klickui.components.KlickButton
-import com.nanami.klickui.components.KlickButtonVariant
-import com.nanami.klickui.components.KlickChip
-import com.nanami.klickui.components.KlickCollapsibleBox
-import com.nanami.klickui.components.KlickIconBadge
-import com.nanami.klickui.components.KlickListItem
-import com.nanami.klickui.components.KlickPersistentSheet
-import com.nanami.klickui.components.KlickStatusBadge
-import com.nanami.klickui.components.KlickSurface
-import com.nanami.klickui.components.KlickSwitch
-import com.nanami.klickui.components.KlickTabbedDialog
-import com.nanami.klickui.components.KlickTabbedDialogContent
-import com.nanami.klickui.components.KlickText
-import com.nanami.klickui.components.KlickTextStyle
-import com.nanami.klickui.components.KlickToastTone
-import com.nanami.klickui.components.KlickTwoPanelBox
-import com.nanami.klickui.components.KlickWheelPicker
-import com.nanami.klickui.components.KlickWindowWidthSizeClass
-import com.nanami.klickui.components.composite.KlickSegmentedControl
-import com.nanami.klickui.components.rememberKlickWindowWidthSizeClass
+import com.nanami.klickui.components.controls.KlickButton
+import com.nanami.klickui.components.controls.KlickButtonVariant
+import com.nanami.klickui.components.controls.KlickChip
+import com.nanami.klickui.components.controls.KlickSegmentedControl
+import com.nanami.klickui.components.controls.KlickSwitch
+import com.nanami.klickui.components.controls.KlickWheelPicker
+import com.nanami.klickui.components.display.KlickIconBadge
+import com.nanami.klickui.components.display.KlickStatusBadge
+import com.nanami.klickui.components.foundation.KlickIcon
+import com.nanami.klickui.components.foundation.KlickSurface
+import com.nanami.klickui.components.foundation.KlickText
+import com.nanami.klickui.components.foundation.KlickTextStyle
+import com.nanami.klickui.components.foundation.KlickTwoPanelBox
+import com.nanami.klickui.components.lists.KlickCollapsibleBox
+import com.nanami.klickui.components.lists.KlickListItem
+import com.nanami.klickui.components.navigation.KlickTabRow
+import com.nanami.klickui.components.overlays.KlickAdaptiveSheet
+import com.nanami.klickui.components.overlays.KlickAdaptiveSheetPresentation
+import com.nanami.klickui.components.overlays.KlickDialogActions
+import com.nanami.klickui.components.overlays.KlickPersistentSheet
+import com.nanami.klickui.components.overlays.KlickTabbedDialog
+import com.nanami.klickui.components.overlays.KlickToastTone
+import com.nanami.klickui.components.overlays.KlickWindowWidthSizeClass
+import com.nanami.klickui.components.overlays.rememberKlickWindowWidthSizeClass
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickTheme
@@ -166,21 +167,21 @@ fun AdaptiveAndDialogsDemo(
                     onClick = { showTabbedDialog = true },
                 )
 
-                KlickTabbedDialogContent(
-                    title = "内联多页签预览",
-                    subtitle = "KlickTabRow + HorizontalPager 双向同步",
-                    tabs = listOf("显示", "筛选", "定时"),
-                    selectedTabIndex = inlineTabIndex,
-                    onTabSelected = { inlineTabIndex = it },
-                    onDismissRequest = { onShowToast("关闭内联预览", KlickToastTone.Default) },
-                    pagerHeight = 148.dp,
-                    accent = KlickAccent.Yellow,
-                ) { page ->
+                KlickSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(spacing.gutterLg),
+                ) {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                        verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
                     ) {
-                        when (page) {
+                        KlickTabRow(
+                            tabs = listOf("显示", "筛选", "定时"),
+                            selectedIndex = inlineTabIndex,
+                            onSelect = { inlineTabIndex = it },
+                            accent = KlickAccent.Yellow,
+                        )
+                        when (inlineTabIndex) {
                             0 -> {
                                 KlickText(
                                     text = "支持横竖屏排版、双页拼接与硬朗高对比度渲染。",
@@ -463,7 +464,7 @@ fun AdaptiveAndDialogsDemo(
                         onExpandedChange = { collapsibleFilterOpen = it },
                         showDivider = true,
                         leading = {
-                            Icon(
+                            KlickIcon(
                                 imageVector = KlickIcons.Tune,
                                 contentDescription = null,
                                 modifier = Modifier.size(20.dp),
@@ -494,7 +495,7 @@ fun AdaptiveAndDialogsDemo(
                         onExpandedChange = { collapsibleNetworkOpen = it },
                         showDivider = true,
                         leading = {
-                            Icon(
+                            KlickIcon(
                                 imageVector = KlickIcons.Bolt,
                                 contentDescription = null,
                                 modifier = Modifier.size(20.dp),
@@ -526,7 +527,7 @@ fun AdaptiveAndDialogsDemo(
                         expanded = collapsibleCacheOpen,
                         onExpandedChange = { collapsibleCacheOpen = it },
                         leading = {
-                            Icon(
+                            KlickIcon(
                                 imageVector = KlickIcons.Layers,
                                 contentDescription = null,
                                 modifier = Modifier.size(20.dp),
@@ -556,12 +557,14 @@ fun AdaptiveAndDialogsDemo(
         title = "自适应工作区设置",
         subtitle = "窄屏底部抽屉 ↔ 平板居中弹窗",
         presentationOverride = adaptiveOverride,
-        confirmText = "保存配置",
-        confirmAccent = KlickAccent.Yellow,
-        onConfirm = {
-            showAdaptiveSheet = false
-            onShowToast("已保存自适应面板配置", KlickToastTone.Success)
-        },
+        actions = KlickDialogActions(
+            confirmText = "保存配置",
+            confirmAccent = KlickAccent.Yellow,
+            onConfirm = {
+                showAdaptiveSheet = false
+                onShowToast("已保存自适应面板配置", KlickToastTone.Success)
+            },
+        ),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
             Row(
@@ -600,11 +603,13 @@ fun AdaptiveAndDialogsDemo(
         selectedTabIndex = dialogTabIndex,
         onTabSelected = { dialogTabIndex = it },
         accent = KlickAccent.Mint,
-        confirmText = "应用设置",
-        onConfirm = {
-            showTabbedDialog = false
-            onShowToast("已应用设置（筛选：$filterStatus · 定时：${autoSleepMinutes}m）", KlickToastTone.Success)
-        },
+        actions = KlickDialogActions(
+            confirmText = "应用设置",
+            onConfirm = {
+                showTabbedDialog = false
+                onShowToast("已应用设置（筛选：$filterStatus · 定时：${autoSleepMinutes}m）", KlickToastTone.Success)
+            },
+        ),
     ) { page ->
         Column(
             modifier = Modifier.fillMaxWidth(),

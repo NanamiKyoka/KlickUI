@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.State
@@ -44,12 +43,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.nanami.klickui.components.KlickDivider
-import com.nanami.klickui.components.KlickIconBadge
-import com.nanami.klickui.components.KlickSurface
-import com.nanami.klickui.components.KlickText
-import com.nanami.klickui.components.KlickTextStyle
-import com.nanami.klickui.components.KlickTopBar
+import com.nanami.klickui.components.display.KlickIconBadge
+import com.nanami.klickui.components.foundation.KlickDivider
+import com.nanami.klickui.components.foundation.KlickIcon
+import com.nanami.klickui.components.foundation.KlickSurface
+import com.nanami.klickui.components.foundation.KlickText
+import com.nanami.klickui.components.foundation.KlickTextStyle
+import com.nanami.klickui.components.navigation.KlickTopBar
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickMotion
@@ -395,7 +395,7 @@ fun SampleGroupedRow(
                         trailing()
                     }
                     if (showDisclosure) {
-                        Icon(
+                        KlickIcon(
                             imageVector = KlickIcons.ChevronRight,
                             contentDescription = null,
                             tint = colors.onSurfaceMuted,
