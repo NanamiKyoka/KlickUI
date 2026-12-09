@@ -113,11 +113,6 @@ class MainActivity : ComponentActivity() {
                             },
                             amoled = amoled,
                             onToggleAmoled = { amoled = !amoled },
-                            brandPreset = brandPreset,
-                            onBrandPresetChange = {
-                                brandPreset = it
-                                themeSpecOverride = null
-                            },
                             tintCanvasWithBrand = tintCanvasWithBrand,
                             onToggleCanvasTint = {
                                 tintCanvasWithBrand = !tintCanvasWithBrand

@@ -1,7 +1,5 @@
 package com.nanami.klickui.sample.demos
 
-import android.content.res.Configuration
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -10,7 +8,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -19,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nanami.klickui.components.controls.KlickButton
 import com.nanami.klickui.components.controls.KlickButtonVariant
@@ -29,6 +25,7 @@ import com.nanami.klickui.components.display.KlickKeyValueRow
 import com.nanami.klickui.components.display.KlickKeyValueTable
 import com.nanami.klickui.components.display.KlickLoadingIndicator
 import com.nanami.klickui.components.display.KlickProgressBar
+import com.nanami.klickui.components.display.KlickResultCard
 import com.nanami.klickui.components.display.KlickStatCard
 import com.nanami.klickui.components.display.KlickStatusBadge
 import com.nanami.klickui.components.foundation.KlickDivider
@@ -44,15 +41,13 @@ import kotlin.math.roundToInt
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ProgressDemo(onShowToast: (String, KlickToastTone) -> Unit) {
+fun DataAndStatusDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     val spacing = KlickTheme.spacing
     var progressValue by remember { mutableFloatStateOf(0.65f) }
     var badgeCount by remember { mutableIntStateOf(12) }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
-        DemoSection(
-            title = "KlickProgressBar 线形进度条",
-        ) {
+        DemoSection(title = "KlickProgressBar · KlickLoadingIndicator") {
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(spacing.gutterLg),
@@ -65,48 +60,23 @@ fun ProgressDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                         valueFormatter = { "${(it * 100).roundToInt()}%" },
                         accent = KlickAccent.Blue,
                     )
-                    KlickProgressBar(
-                        progress = progressValue,
-                        accent = KlickAccent.Yellow,
-                    )
-                    KlickProgressBar(
-                        progress = progressValue,
-                        accent = KlickAccent.Mint,
-                        segments = 4,
-                    )
-                    KlickText(
-                        text = "不确定循环加载态",
-                        style = KlickTextStyle.LabelSmall,
-                        muted = true,
-                    )
+                    KlickProgressBar(progress = progressValue, accent = KlickAccent.Yellow)
+                    KlickProgressBar(progress = progressValue, accent = KlickAccent.Mint, segments = 4)
                     KlickProgressBar(accent = KlickAccent.Blue)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterLg),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        KlickLoadingIndicator(size = 20.dp, strokeWidth = 2.5.dp, accent = KlickAccent.Yellow)
+                        KlickLoadingIndicator(size = 28.dp, strokeWidth = 3.dp, accent = KlickAccent.Mint)
+                        KlickLoadingIndicator(size = 36.dp, strokeWidth = 4.dp, accent = KlickAccent.Coral)
+                    }
                 }
             }
         }
 
-        DemoSection(
-            title = "KlickLoadingIndicator 机械风环形加载",
-        ) {
-            KlickSurface(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(spacing.gutterLg),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(spacing.gutterLg),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    KlickLoadingIndicator(size = 20.dp, strokeWidth = 2.5.dp, accent = KlickAccent.Yellow)
-                    KlickLoadingIndicator(size = 28.dp, strokeWidth = 3.dp, accent = KlickAccent.Mint)
-                    KlickLoadingIndicator(size = 38.dp, strokeWidth = 4.dp, accent = KlickAccent.Coral)
-                    KlickLoadingIndicator(size = 38.dp, strokeWidth = 4.dp, accent = KlickAccent.Blue)
-                }
-            }
-        }
-
-        DemoSection(
-            title = "KlickStatusBadge 状态标签与计数徽章",
-        ) {
+        DemoSection(title = "KlickStatusBadge 状态与计数徽章") {
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(spacing.gutterLg),
@@ -127,35 +97,20 @@ fun ProgressDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                         KlickButton(
                             text = "计数 +1",
                             variant = KlickButtonVariant.Surface,
-                            onClick = {
-                                badgeCount += 1
-                                onShowToast("当前计数：$badgeCount", KlickToastTone.Default)
-                            },
+                            onClick = { badgeCount += 1 },
                         )
                         KlickButton(
                             text = "置为 105",
                             variant = KlickButtonVariant.Accent,
                             accent = KlickAccent.Yellow,
-                            onClick = {
-                                badgeCount = 105
-                                onShowToast("超出 99 自动显示 99+", KlickToastTone.Success)
-                            },
+                            onClick = { badgeCount = 105 },
                         )
                     }
                 }
             }
         }
-    }
-}
 
-@Composable
-fun DataDisplayDemo(onShowToast: (String, KlickToastTone) -> Unit) {
-    val spacing = KlickTheme.spacing
-
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
-        DemoSection(
-            title = "KlickStatCard 高对比度数据指标卡",
-        ) {
+        DemoSection(title = "KlickStatCard · KlickKeyValueTable · KlickResultCard") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(spacing.gutterMd),
@@ -164,7 +119,7 @@ fun DataDisplayDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                     title = "压缩节省",
                     value = "68.4",
                     unit = "%",
-                    subtitle = "较原始 PNG 体积",
+                    subtitle = "较原始 PNG",
                     trendLabel = "+12%",
                     trendAccent = KlickAccent.Mint,
                     icon = KlickIcons.Compress,
@@ -176,7 +131,7 @@ fun DataDisplayDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                     title = "平均耗时",
                     value = "142",
                     unit = "ms",
-                    subtitle = "16 项并行任务",
+                    subtitle = "16 项并行",
                     trendLabel = "-18ms",
                     trendAccent = KlickAccent.Blue,
                     icon = KlickIcons.Bolt,
@@ -185,52 +140,45 @@ fun DataDisplayDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                     modifier = Modifier.weight(1f),
                 )
             }
-        }
 
-        DemoSection(
-            title = "KlickKeyValueTable 键值参数表",
-        ) {
             KlickKeyValueTable(
                 title = "输出图像规格",
                 rows = listOf(
                     KlickKeyValueRow(
                         key = "分辨率",
                         value = "1920 × 1080 px",
-                        onCopy = { onShowToast("已复制分辨率：1920 × 1080 px", KlickToastTone.Success) },
+                        onCopy = { onShowToast("已复制分辨率", KlickToastTone.Success) },
                     ),
-                    KlickKeyValueRow(
-                        key = "色彩配置文件",
-                        value = "sRGB IEC61966-2.1",
-                        monospaceValue = false,
-                    ),
+                    KlickKeyValueRow(key = "色彩配置", value = "sRGB IEC61966-2.1", monospaceValue = false),
                     KlickKeyValueRow(
                         key = "输出体积",
                         value = "248 KB",
-                        onCopy = { onShowToast("已复制输出体积：248 KB", KlickToastTone.Success) },
-                    ),
-                    KlickKeyValueRow(
-                        key = "SHA-256",
-                        value = "9F8E...4C2A",
-                        onCopy = { onShowToast("已复制校验摘要", KlickToastTone.Default) },
+                        onCopy = { onShowToast("已复制体积", KlickToastTone.Success) },
                     ),
                 ),
             )
+
+            KlickResultCard(
+                title = "组件 Token 输出摘要",
+                onCopy = { onShowToast("已复制 Token", KlickToastTone.Success) },
+                onShare = { onShowToast("触发分享", KlickToastTone.Default) },
+                onExport = { onShowToast("已导出配置", KlickToastTone.Warning) },
+            ) {
+                KlickText(text = "outline: 1.5.dp · hardShadow: 2.dp / 3.dp", style = KlickTextStyle.BodyMedium, muted = true)
+            }
         }
 
-        DemoSection(
-            title = "KlickDivider 硬朗分割线",
-        ) {
+        DemoSection(title = "KlickDivider · KlickEmptyState") {
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(spacing.gutterLg),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
-                    KlickText(text = "默认 1.5.dp 描边水平分割线", style = KlickTextStyle.LabelSmall, muted = true)
                     KlickDivider()
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(28.dp),
+                            .height(24.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -240,61 +188,15 @@ fun DataDisplayDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                     }
                 }
             }
-        }
-
-        DemoSection(
-            title = "KlickEmptyState 统一空状态占位",
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
-                KlickEmptyState(
-                    title = "暂无导出记录",
-                    subtitle = "点击下方按钮创建首个导出任务，或重置筛选条件。",
-                    accent = KlickAccent.Yellow,
-                    actionText = "新建任务",
-                    onAction = { onShowToast("创建首个导出任务", KlickToastTone.Success) },
-                    secondaryActionText = "重置筛选",
-                    onSecondaryAction = { onShowToast("已重置筛选条件", KlickToastTone.Default) },
-                )
-                KlickEmptyState(
-                    title = "无边框画布空态",
-                    subtitle = "适用于全屏空列表背景，无外层描边与硬投影。",
-                    icon = KlickIcons.UploadFile,
-                    accent = KlickAccent.Mint,
-                    bordered = false,
-                )
-            }
-        }
-    }
-}
-
-@Preview(name = "DataDisplayDemo Light", showBackground = true)
-@Composable
-private fun DataDisplayDemoLightPreview() {
-    KlickTheme(darkTheme = false) {
-        Column(
-            modifier = Modifier
-                .background(KlickTheme.colors.canvas)
-                .padding(16.dp),
-        ) {
-            DataDisplayDemo(onShowToast = { _, _ -> })
-        }
-    }
-}
-
-@Preview(
-    name = "DataDisplayDemo Dark",
-    showBackground = true,
-    uiMode = Configuration.UI_MODE_NIGHT_YES,
-)
-@Composable
-private fun DataDisplayDemoDarkPreview() {
-    KlickTheme(darkTheme = true) {
-        Column(
-            modifier = Modifier
-                .background(KlickTheme.colors.canvas)
-                .padding(16.dp),
-        ) {
-            DataDisplayDemo(onShowToast = { _, _ -> })
+            KlickEmptyState(
+                title = "暂无导出记录",
+                subtitle = "点击下方按钮创建首个导出任务，或重置筛选条件。",
+                accent = KlickAccent.Yellow,
+                actionText = "新建任务",
+                onAction = { onShowToast("创建任务", KlickToastTone.Success) },
+                secondaryActionText = "重置筛选",
+                onSecondaryAction = { onShowToast("已重置筛选", KlickToastTone.Default) },
+            )
         }
     }
 }

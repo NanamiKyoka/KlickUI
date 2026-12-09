@@ -50,27 +50,22 @@ import com.nanami.klickui.components.navigation.KlickBottomBarItem
 import com.nanami.klickui.components.navigation.KlickFloatingBottomBar
 import com.nanami.klickui.components.navigation.KlickNavRailItem
 import com.nanami.klickui.components.navigation.KlickNavigationRail
+import com.nanami.klickui.components.navigation.KlickTopBar
+import com.nanami.klickui.components.navigation.KlickTopBarMode
 import com.nanami.klickui.components.overlays.KlickToastHost
 import com.nanami.klickui.components.overlays.KlickToastQueuePolicy
 import com.nanami.klickui.components.overlays.KlickToastTone
 import com.nanami.klickui.components.overlays.rememberKlickToastHostState
-import com.nanami.klickui.sample.demos.AdaptiveAndDialogsDemo
-import com.nanami.klickui.sample.demos.ButtonsDemo
-import com.nanami.klickui.sample.demos.CardsAndRowsDemo
-import com.nanami.klickui.sample.demos.ControlsDemo
-import com.nanami.klickui.sample.demos.DataDisplayDemo
+import com.nanami.klickui.icons.KlickIcons
+import com.nanami.klickui.sample.demos.BasicsAndButtonsDemo
+import com.nanami.klickui.sample.demos.DataAndStatusDemo
 import com.nanami.klickui.sample.demos.DemoList
-import com.nanami.klickui.sample.demos.InputsDemo
-import com.nanami.klickui.sample.demos.LongListAndBatchDemo
-import com.nanami.klickui.sample.demos.MenusDemo
-import com.nanami.klickui.sample.demos.NavigationDemo
-import com.nanami.klickui.sample.demos.OverlaysDemo
-import com.nanami.klickui.sample.demos.ProgressDemo
+import com.nanami.klickui.sample.demos.FormsAndControlsDemo
+import com.nanami.klickui.sample.demos.LayoutAndCardsDemo
+import com.nanami.klickui.sample.demos.NavigationAndListsDemo
+import com.nanami.klickui.sample.demos.OverlaysAndDialogsDemo
 import com.nanami.klickui.sample.demos.SamplePageShell
 import com.nanami.klickui.sample.demos.SampleViewportBody
-import com.nanami.klickui.sample.demos.SettingsPageDemo
-import com.nanami.klickui.sample.demos.SurfacesDemo
-import com.nanami.klickui.sample.demos.TypographyDemo
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickAccentStyle
 import com.nanami.klickui.theme.KlickMotion
@@ -96,8 +91,6 @@ fun KlickShowcaseApp(
     onToggleTheme: (Offset?) -> Unit,
     amoled: Boolean,
     onToggleAmoled: () -> Unit,
-    brandPreset: SampleBrandPreset,
-    onBrandPresetChange: (SampleBrandPreset) -> Unit,
     tintCanvasWithBrand: Boolean,
     onToggleCanvasTint: () -> Unit,
     accentStyle: KlickAccentStyle,
@@ -137,7 +130,9 @@ fun KlickShowcaseApp(
     ) {
         mutableStateMapOf<ShowcaseTab, List<ComponentCategory>>()
     }
-    var dockVisible by rememberSaveable { mutableStateOf(true) }
+
+    var catalogTopBarMode by rememberSaveable { mutableStateOf(KlickTopBarMode.Title) }
+    var catalogSearchQuery by rememberSaveable { mutableStateOf("") }
 
     val saveableStateHolder = rememberSaveableStateHolder()
     val listStates = remember { mutableStateMapOf<String, LazyListState>() }
@@ -160,11 +155,7 @@ fun KlickShowcaseApp(
         policy: KlickToastQueuePolicy = KlickToastQueuePolicy.Replace,
     ) {
         scope.launch {
-            toastHostState.showToast(
-                message = message,
-                tone = tone,
-                policy = policy,
-            )
+            toastHostState.showToast(message = message, tone = tone, policy = policy)
         }
     }
 
@@ -224,30 +215,29 @@ fun KlickShowcaseApp(
         }
     }
 
-    BackHandler(enabled = activeCategory != null || selectedTab != ShowcaseTab.Catalog) {
-        if (activeCategory != null) {
-            popCategory()
-        } else {
-            selectedTab = ShowcaseTab.Catalog
+    val isCatalogSearching = activeCategory == null &&
+        selectedTab == ShowcaseTab.Catalog &&
+        catalogTopBarMode == KlickTopBarMode.Search
+
+    BackHandler(enabled = activeCategory != null || isCatalogSearching || selectedTab != ShowcaseTab.Catalog) {
+        when {
+            activeCategory != null -> popCategory()
+            isCatalogSearching -> {
+                catalogSearchQuery = ""
+                catalogTopBarMode = KlickTopBarMode.Title
+            }
+            else -> selectedTab = ShowcaseTab.Catalog
         }
     }
 
     val navItems = remember {
         ShowcaseTab.entries.map { tab ->
-            KlickBottomBarItem(
-                label = tab.label,
-                icon = tab.icon,
-                contentDescription = tab.title,
-            )
+            KlickBottomBarItem(label = tab.label, icon = tab.icon, contentDescription = tab.title)
         }
     }
     val railItems = remember {
         ShowcaseTab.entries.map { tab ->
-            KlickNavRailItem(
-                label = tab.label,
-                icon = tab.icon,
-                contentDescription = tab.title,
-            )
+            KlickNavRailItem(label = tab.label, icon = tab.icon, contentDescription = tab.title)
         }
     }
 
@@ -257,7 +247,7 @@ fun KlickShowcaseApp(
             .background(colors.canvas),
     ) {
         val isWideScreen = maxWidth >= 680.dp
-        val showBottomBar = !isWideScreen && activeCategory == null && dockVisible
+        val showBottomBar = !isWideScreen && activeCategory == null
         val showNavRail = isWideScreen && activeCategory == null
         val maxContentWidth = if (isWideScreen) 720.dp else Dp.Unspecified
         val pageBottomInset by animateDpAsState(
@@ -295,11 +285,7 @@ fun KlickShowcaseApp(
                 }
             }
 
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-            ) {
+            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                 SampleShadowSafeAnimatedContent(
                     targetState = currentDestination,
                     contentKey = { "${it.tab.name}:${it.category?.name ?: "ROOT"}:${it.depth}" },
@@ -328,8 +314,8 @@ fun KlickShowcaseApp(
                 ) { destination ->
                     val routeKey = destinationKey(destination.tab, destination.category)
                     saveableStateHolder.SaveableStateProvider(routeKey) {
-                        if (destination.category == ComponentCategory.LongLists) {
-                            LongListAndBatchDemo(
+                        if (destination.category == ComponentCategory.NavigationAndLists) {
+                            NavigationAndListsDemo(
                                 darkTheme = darkTheme,
                                 onToggleTheme = onToggleTheme,
                                 onNavigateBack = ::popCategory,
@@ -342,27 +328,52 @@ fun KlickShowcaseApp(
                                         onAction = onAction,
                                     )
                                 },
-                                maxContentWidth = maxContentWidth,
                             )
                         } else {
                             val listState = rememberLazyListState()
-                            SideEffect {
-                                listStates[routeKey] = listState
-                            }
+                            SideEffect { listStates[routeKey] = listState }
+                            val isCatalogRoot = destination.category == null && destination.tab == ShowcaseTab.Catalog
                             val pageTitle = destination.category?.title ?: destination.tab.title
 
                             SamplePageShell(
                                 title = pageTitle,
                                 listState = listState,
-                                onNavigateBack = if (destination.category != null) {
-                                    { popCategory() }
-                                } else {
-                                    null
-                                },
+                                onNavigateBack = if (destination.category != null) ({ popCategory() }) else null,
+                                showLargeTitle = !isCatalogRoot,
+                                topBarOverride = if (isCatalogRoot) {
+                                    {
+                                        KlickTopBar(
+                                            title = "KlickUI",
+                                            mode = catalogTopBarMode,
+                                            searchQuery = catalogSearchQuery,
+                                            onSearchQueryChange = { catalogSearchQuery = it },
+                                            onCloseSearch = {
+                                                catalogSearchQuery = ""
+                                                catalogTopBarMode = KlickTopBarMode.Title
+                                            },
+                                            selectedCount = 0,
+                                            onCloseActionMode = {},
+                                            searchPlaceholder = "搜索组件或分类...",
+                                            titleActions = {
+                                                KlickIconButton(
+                                                    icon = KlickIcons.Search,
+                                                    contentDescription = "搜索组件",
+                                                    onClick = { catalogTopBarMode = KlickTopBarMode.Search },
+                                                )
+                                                KlickIconButton(
+                                                    icon = if (darkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                                                    contentDescription = "切换主题",
+                                                    modifier = Modifier.klickRevealOrigin(themeButtonOrigin),
+                                                    onClick = { onToggleTheme(themeButtonOrigin.centerInRoot) },
+                                                )
+                                            },
+                                        )
+                                    }
+                                } else null,
                                 actions = {
                                     KlickIconButton(
                                         icon = if (darkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                                        contentDescription = if (darkTheme) "切换浅色模式" else "切换深色模式",
+                                        contentDescription = "切换主题",
                                         modifier = Modifier.klickRevealOrigin(themeButtonOrigin),
                                         onClick = { onToggleTheme(themeButtonOrigin.centerInRoot) },
                                     )
@@ -376,27 +387,10 @@ fun KlickShowcaseApp(
                                         item(key = category.name) {
                                             SampleViewportBody {
                                                 when (category) {
-                                                    ComponentCategory.Surfaces -> SurfacesDemo(::showToast)
-                                                    ComponentCategory.Buttons -> ButtonsDemo(::showToast)
-                                                    ComponentCategory.Controls -> ControlsDemo(::showToast)
-                                                    ComponentCategory.Inputs -> InputsDemo(::showToast)
-                                                    ComponentCategory.Menus -> MenusDemo(::showToast)
-                                                    ComponentCategory.CardsAndRows -> CardsAndRowsDemo(::showToast)
-                                                    ComponentCategory.Navigation -> NavigationDemo(
-                                                        dockVisible = dockVisible,
-                                                        onToggleDockVisible = { dockVisible = !dockVisible },
-                                                        onShowToast = ::showToast,
-                                                        onShowActionToast = { msg, tone, actionLabel, onAction ->
-                                                            showActionToast(
-                                                                message = msg,
-                                                                tone = tone,
-                                                                actionLabel = actionLabel,
-                                                                onAction = onAction,
-                                                            )
-                                                        },
-                                                    )
-                                                    ComponentCategory.LongLists -> Unit
-                                                    ComponentCategory.Overlays -> OverlaysDemo(
+                                                    ComponentCategory.BasicsAndButtons -> BasicsAndButtonsDemo(::showToast)
+                                                    ComponentCategory.FormsAndControls -> FormsAndControlsDemo(::showToast)
+                                                    ComponentCategory.NavigationAndLists -> Unit
+                                                    ComponentCategory.OverlaysAndDialogs -> OverlaysAndDialogsDemo(
                                                         onShowToast = { msg, tone -> showToast(msg, tone) },
                                                         onEnqueueToast = { msg, tone ->
                                                             showToast(msg, tone, KlickToastQueuePolicy.Queue)
@@ -412,18 +406,8 @@ fun KlickShowcaseApp(
                                                             )
                                                         },
                                                     )
-                                                    ComponentCategory.AdaptiveAndSheets -> AdaptiveAndDialogsDemo(::showToast)
-                                                    ComponentCategory.PreferenceSettings -> SettingsPageDemo(
-                                                        darkTheme = darkTheme,
-                                                        onToggleTheme = onToggleTheme,
-                                                        amoled = amoled,
-                                                        onToggleAmoled = onToggleAmoled,
-                                                        onApplyThemeSpec = onApplyThemeSpec,
-                                                        onShowToast = ::showToast,
-                                                    )
-                                                    ComponentCategory.Typography -> TypographyDemo()
-                                                    ComponentCategory.Progress -> ProgressDemo(::showToast)
-                                                    ComponentCategory.DataDisplay -> DataDisplayDemo(::showToast)
+                                                    ComponentCategory.LayoutAndCards -> LayoutAndCardsDemo(::showToast)
+                                                    ComponentCategory.DataAndStatus -> DataAndStatusDemo(::showToast)
                                                 }
                                             }
                                         }
@@ -432,35 +416,27 @@ fun KlickShowcaseApp(
                                     when (destination.tab) {
                                         ShowcaseTab.Catalog -> CatalogHomeScreen(
                                             layout = layout,
+                                            searchQuery = catalogSearchQuery,
+                                            onClearSearch = { catalogSearchQuery = "" },
                                             onOpenCategory = ::openCategory,
                                         )
 
-                                        ShowcaseTab.Tokens -> TokensScreen(
-                                            layout = layout,
-                                            onShowToast = ::showToast,
-                                        )
-
-                                        ShowcaseTab.Search -> SearchScreen(
-                                            layout = layout,
-                                            onOpenCategory = ::openCategory,
-                                        )
-
-                                        ShowcaseTab.Settings -> SettingsScreen(
+                                        ShowcaseTab.Settings -> ThemeAndSettingsScreen(
                                             layout = layout,
                                             darkTheme = darkTheme,
                                             onToggleTheme = onToggleTheme,
                                             amoled = amoled,
                                             onToggleAmoled = onToggleAmoled,
-                                            brandPreset = brandPreset,
-                                            onBrandPresetChange = onBrandPresetChange,
                                             tintCanvasWithBrand = tintCanvasWithBrand,
                                             onToggleCanvasTint = onToggleCanvasTint,
                                             accentStyle = accentStyle,
                                             onAccentStyleChange = onAccentStyleChange,
+                                            onApplyThemeSpec = onApplyThemeSpec,
                                             navAccent = navAccent,
                                             onNavAccentChange = onNavAccentChange,
                                             rtlLayout = rtlLayout,
                                             onToggleRtl = onToggleRtl,
+                                            onShowToast = ::showToast,
                                         )
                                     }
                                 }

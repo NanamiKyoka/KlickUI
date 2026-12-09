@@ -1,0 +1,257 @@
+package com.nanami.klickui.sample.demos
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.nanami.klickui.components.controls.KlickButton
+import com.nanami.klickui.components.controls.KlickButtonVariant
+import com.nanami.klickui.components.controls.KlickFloatingActionButton
+import com.nanami.klickui.components.controls.KlickIconButton
+import com.nanami.klickui.components.controls.KlickSwapButton
+import com.nanami.klickui.components.display.KlickIconBadge
+import com.nanami.klickui.components.foundation.KlickSurface
+import com.nanami.klickui.components.foundation.KlickText
+import com.nanami.klickui.components.foundation.KlickTextStyle
+import com.nanami.klickui.components.overlays.KlickToastTone
+import com.nanami.klickui.icons.KlickIcons
+import com.nanami.klickui.theme.KlickAccent
+import com.nanami.klickui.theme.KlickTheme
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun BasicsAndButtonsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
+    val colors = KlickTheme.colors
+    val spacing = KlickTheme.spacing
+    val shapes = KlickTheme.shapes
+    var isLoading by remember { mutableStateOf(false) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
+        DemoSection(title = "KlickSurface 基础材质与形状") {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { onShowToast("按压 KlickSurface", KlickToastTone.Default) },
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterXs)) {
+                    KlickText(text = "可点击基础表面 (14.dp)", style = KlickTextStyle.TitleMedium)
+                    KlickText(
+                        text = "按压时硬投影归零并向右下位移（浅色 2dp / 深色 3dp）",
+                        style = KlickTextStyle.BodyMedium,
+                        muted = true,
+                    )
+                }
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+            ) {
+                KlickSurface(
+                    shape = shapes.small,
+                    backgroundColor = colors.accents.yellow,
+                    onClick = { onShowToast("10.dp 撞色表面", KlickToastTone.Warning) },
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                ) {
+                    KlickText(text = "10.dp 撞色", style = KlickTextStyle.LabelMedium)
+                }
+                KlickSurface(
+                    shape = shapes.large,
+                    backgroundColor = colors.accents.mint,
+                    onClick = { onShowToast("18.dp 大圆角表面", KlickToastTone.Success) },
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                ) {
+                    KlickText(text = "18.dp 大圆角", style = KlickTextStyle.LabelMedium)
+                }
+                KlickSurface(
+                    shape = CircleShape,
+                    backgroundColor = colors.accents.electricPurple,
+                    onClick = { onShowToast("CircleShape 胶囊表面", KlickToastTone.Default) },
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                ) {
+                    KlickText(text = "CircleShape", style = KlickTextStyle.LabelMedium)
+                }
+                KlickSurface(
+                    backgroundColor = colors.disabledContainer,
+                    contentColor = colors.onSurfaceDisabled,
+                    shadowEnabled = false,
+                    enabled = false,
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                ) {
+                    KlickText(text = "禁用无投影", style = KlickTextStyle.LabelMedium)
+                }
+            }
+        }
+
+        DemoSection(title = "KlickButton 变体、加载态与禁用态") {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                    verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                ) {
+                    KlickButton(
+                        text = "主按钮",
+                        variant = KlickButtonVariant.Primary,
+                        onClick = { onShowToast("点击主按钮", KlickToastTone.Default) },
+                    )
+                    KlickButton(
+                        text = "强调色",
+                        variant = KlickButtonVariant.Accent,
+                        accent = KlickAccent.Mint,
+                        leadingIcon = KlickIcons.Bolt,
+                        onClick = { onShowToast("点击强调按钮", KlickToastTone.Success) },
+                    )
+                    KlickButton(
+                        text = "次要",
+                        variant = KlickButtonVariant.Surface,
+                        trailingIcon = KlickIcons.ArrowForward,
+                        onClick = { onShowToast("点击次要按钮", KlickToastTone.Default) },
+                    )
+                    KlickButton(
+                        text = "破坏性",
+                        variant = KlickButtonVariant.Destructive,
+                        onClick = { onShowToast("点击破坏性按钮", KlickToastTone.Error) },
+                    )
+                    KlickButton(
+                        text = "Ghost",
+                        variant = KlickButtonVariant.Ghost,
+                        onClick = { onShowToast("点击 Ghost", KlickToastTone.Default) },
+                    )
+                    KlickButton(
+                        text = "Ghost 描边",
+                        variant = KlickButtonVariant.Ghost,
+                        borderWidth = 1.dp,
+                        leadingIcon = KlickIcons.Edit,
+                        onClick = { onShowToast("点击 Ghost 描边", KlickToastTone.Default) },
+                    )
+                    KlickButton(
+                        text = if (isLoading) "加载中..." else "切换加载态",
+                        variant = KlickButtonVariant.Accent,
+                        accent = KlickAccent.Yellow,
+                        loading = isLoading,
+                        onClick = { isLoading = !isLoading },
+                    )
+                    KlickButton(text = "禁用态", enabled = false, onClick = {})
+                }
+            }
+        }
+
+        DemoSection(title = "KlickIconButton · KlickSwapButton · FAB") {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+                    verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                ) {
+                    KlickIconButton(
+                        icon = KlickIcons.ArrowBack,
+                        contentDescription = "返回",
+                        onClick = { onShowToast("方形图标按钮", KlickToastTone.Default) },
+                    )
+                    KlickIconButton(
+                        icon = KlickIcons.Bookmark,
+                        contentDescription = "收藏",
+                        shape = CircleShape,
+                        backgroundColor = colors.primary,
+                        onClick = { onShowToast("圆形图标按钮", KlickToastTone.Warning) },
+                    )
+                    KlickSwapButton(onClick = { onShowToast("触发互换动画", KlickToastTone.Success) })
+                    KlickIconButton(
+                        icon = KlickIcons.Tune,
+                        contentDescription = "禁用",
+                        enabled = false,
+                        onClick = {},
+                    )
+                    KlickFloatingActionButton(
+                        icon = KlickIcons.Add,
+                        contentDescription = "新建",
+                        accent = KlickAccent.Yellow,
+                        onClick = { onShowToast("标准 FAB", KlickToastTone.Default) },
+                    )
+                    KlickFloatingActionButton(
+                        text = "快速导出",
+                        icon = KlickIcons.Bolt,
+                        accent = KlickAccent.Mint,
+                        onClick = { onShowToast("Extended FAB", KlickToastTone.Success) },
+                    )
+                }
+            }
+        }
+
+        DemoSection(title = "KlickIconBadge 多巴胺图标徽章") {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    listOf(
+                        KlickAccent.Yellow to KlickIcons.Widgets,
+                        KlickAccent.Coral to KlickIcons.TouchApp,
+                        KlickAccent.Mint to KlickIcons.Bolt,
+                        KlickAccent.Blue to KlickIcons.Layers,
+                        KlickAccent.Purple to KlickIcons.Tune,
+                        KlickAccent.ElectricPurple to KlickIcons.GridView,
+                    ).forEach { (accent, icon) ->
+                        KlickIconBadge(icon = icon, accent = accent)
+                    }
+                }
+            }
+        }
+
+        DemoSection(title = "KlickText 8 级排版比例尺") {
+            val specimens = listOf(
+                Triple(KlickTextStyle.HeadlineLarge, "HeadlineLarge", "28sp / 34sp · Bold"),
+                Triple(KlickTextStyle.HeadlineLargeMobile, "HeadlineLargeMobile", "22sp / 28sp · Bold"),
+                Triple(KlickTextStyle.HeadlineMedium, "HeadlineMedium", "17sp / 24sp · Bold"),
+                Triple(KlickTextStyle.TitleMedium, "TitleMedium", "15sp / 20sp · Bold"),
+                Triple(KlickTextStyle.LabelLarge, "LabelLarge", "14sp / 18sp · SemiBold"),
+                Triple(KlickTextStyle.LabelMedium, "LabelMedium", "13sp / 17sp · SemiBold"),
+                Triple(KlickTextStyle.BodyMedium, "BodyMedium", "14sp / 20sp · Medium"),
+                Triple(KlickTextStyle.LabelSmall, "LabelSmall", "12sp / 16sp · Medium"),
+            )
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
+                    specimens.forEach { (style, name, meta) ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            KlickText(
+                                text = name,
+                                style = style,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            KlickText(text = meta, style = KlickTextStyle.LabelSmall, muted = true)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
