@@ -56,6 +56,7 @@ import com.nanami.klickui.components.KlickToastHost
 import com.nanami.klickui.components.KlickToastQueuePolicy
 import com.nanami.klickui.components.KlickToastTone
 import com.nanami.klickui.components.rememberKlickToastHostState
+import com.nanami.klickui.sample.demos.AdaptiveAndDialogsDemo
 import com.nanami.klickui.sample.demos.ButtonsDemo
 import com.nanami.klickui.sample.demos.CardsAndRowsDemo
 import com.nanami.klickui.sample.demos.ControlsDemo
@@ -409,6 +410,7 @@ fun KlickShowcaseApp(
                                                             )
                                                         },
                                                     )
+                                                    ComponentCategory.AdaptiveAndSheets -> AdaptiveAndDialogsDemo(::showToast)
                                                     ComponentCategory.Typography -> TypographyDemo()
                                                     ComponentCategory.Progress -> ProgressDemo(::showToast)
                                                     ComponentCategory.DataDisplay -> DataDisplayDemo(::showToast)
