@@ -8,6 +8,11 @@
     <string name="klick_keep">Keep</string>
     <string name="klick_search_placeholder">Search tools...</string>
     <string name="klick_clear_search">Clear search</string>
+    <string name="klick_close_search">Close search</string>
+    <string name="klick_exit_selection">Exit selection</string>
+    <string name="klick_selected_count">%1$d selected</string>
+    <string name="klick_select_all">Select all</string>
+    <string name="klick_invert_selection">Invert selection</string>
     <string name="klick_select_placeholder">Select</string>
     <string name="klick_import_file">Import file</string>
     <string name="klick_clear_file">Clear file</string>

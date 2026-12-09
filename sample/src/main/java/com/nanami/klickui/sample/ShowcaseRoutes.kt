@@ -108,7 +108,7 @@ object ShowcaseCatalog {
             subtitle = "开关、选择与滑块",
             icon = KlickIcons.Tune,
             accent = KlickAccent.Mint,
-            keywords = listOf("switch", "chip", "checkbox", "radio", "slider", "rangeslider", "segmented", "labeledslider", "开关", "复选", "单选", "滑块"),
+            keywords = listOf("switch", "chip", "checkbox", "tristate", "tri-state", "radio", "slider", "rangeslider", "segmented", "labeledslider", "开关", "复选", "三态", "单选", "滑块"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.Inputs,
@@ -140,7 +140,7 @@ object ShowcaseCatalog {
             subtitle = "导航与页面骨架",
             icon = Icons.Outlined.ViewCarousel,
             accent = KlickAccent.ElectricPurple,
-            keywords = listOf("scaffold", "topbar", "bottombar", "rail", "navigationrail", "tabrow", "searchbar", "navigation", "骨架", "导航", "标签", "搜索"),
+            keywords = listOf("scaffold", "topbar", "searchtopbar", "actiontopbar", "actionmode", "bottombar", "rail", "navigationrail", "tabrow", "searchbar", "navigation", "骨架", "导航", "多选", "标签", "搜索"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.Overlays,
@@ -148,7 +148,7 @@ object ShowcaseCatalog {
             subtitle = "弹窗、抽屉与提示",
             icon = Icons.Outlined.ViewAgenda,
             accent = KlickAccent.Coral,
-            keywords = listOf("modal", "alert", "drawer", "toast", "toasthost", "dialog", "弹窗", "抽屉", "提示"),
+            keywords = listOf("modal", "alert", "drawer", "toast", "toasthost", "snackbar", "undo", "retry", "dialog", "弹窗", "抽屉", "提示", "撤销", "重试", "倒计时"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.Typography,

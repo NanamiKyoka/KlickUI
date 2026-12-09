@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -39,6 +40,11 @@ import com.nanami.klickui.components.KlickSwitch
 import com.nanami.klickui.components.KlickText
 import com.nanami.klickui.components.KlickTextStyle
 import com.nanami.klickui.components.KlickToastTone
+import com.nanami.klickui.components.KlickTriStateCheckbox
+import com.nanami.klickui.components.KlickTriStateFilterState
+import com.nanami.klickui.components.KlickTriStateMark
+import com.nanami.klickui.components.nextTriState
+import com.nanami.klickui.components.toFilterState
 import com.nanami.klickui.components.composite.KlickLabeledSlider
 import com.nanami.klickui.components.composite.KlickSegmentedControl
 import com.nanami.klickui.components.composite.KlickSwapButton
@@ -372,6 +378,9 @@ fun ControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     var rangeValues by remember { mutableStateOf(20f..75f) }
     var checkExif by remember { mutableStateOf(true) }
     var checkWebp by remember { mutableStateOf(false) }
+    var triSelectAll by remember { mutableStateOf(ToggleableState.Indeterminate) }
+    var triFilterAction by remember { mutableStateOf(KlickTriStateFilterState.Include) }
+    var triFilterSciFi by remember { mutableStateOf(KlickTriStateFilterState.Exclude) }
     var selectedCodec by remember { mutableStateOf("PNG") }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
@@ -485,6 +494,79 @@ fun ControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                             )
                         }
                     }
+                }
+            }
+        }
+
+        DemoSection(
+            title = "KlickTriStateCheckbox 三态复选与筛选语义",
+        ) {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterLg),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        KlickTriStateCheckbox(
+                            state = triSelectAll,
+                            onClick = {
+                                triSelectAll = triSelectAll.nextTriState()
+                            },
+                        )
+                        KlickText(
+                            text = "标准三态 (${triSelectAll.name})",
+                            style = KlickTextStyle.LabelMedium,
+                            muted = true,
+                        )
+                        Spacer(modifier = Modifier.weight(1f))
+                        KlickTriStateCheckbox(
+                            state = ToggleableState.Indeterminate,
+                            onClick = {},
+                            enabled = false,
+                        )
+                    }
+                    KlickTriStateCheckbox(
+                        state = triSelectAll,
+                        onClick = {
+                            triSelectAll = triSelectAll.nextTriState()
+                            onShowToast("全选状态：${triSelectAll.name}", KlickToastTone.Default)
+                        },
+                        label = "章节批量下载",
+                        subtitle = "点击在 未选 / 全选 / 部分选中 之间切换",
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    KlickTriStateCheckbox(
+                        state = triFilterAction.toToggleableState(),
+                        onClick = {
+                            triFilterAction = triFilterAction.next()
+                            val label = when (triFilterAction) {
+                                KlickTriStateFilterState.Unselected -> "未选"
+                                KlickTriStateFilterState.Include -> "包含"
+                                KlickTriStateFilterState.Exclude -> "排除"
+                            }
+                            onShowToast("热血标签：$label", KlickToastTone.Success)
+                        },
+                        label = "标签筛选：热血 (${triFilterAction.name})",
+                        subtitle = "包含(薄荷✓) / 排除(珊瑚×) / 未选",
+                        checkedAccent = KlickAccent.Mint,
+                        indeterminateAccent = KlickAccent.Coral,
+                        indeterminateMark = KlickTriStateMark.Cross,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    KlickTriStateCheckbox(
+                        state = triFilterSciFi.toToggleableState(),
+                        onClick = {
+                            triFilterSciFi = triFilterSciFi.toToggleableState().nextTriState().toFilterState()
+                        },
+                        label = "标签筛选：机甲 (${triFilterSciFi.name})",
+                        checkedAccent = KlickAccent.Mint,
+                        indeterminateAccent = KlickAccent.Coral,
+                        indeterminateMark = KlickTriStateMark.Cross,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
         }

@@ -33,6 +33,7 @@ import com.nanami.klickui.components.KlickBottomDrawer
 import com.nanami.klickui.components.KlickBottomDrawerContent
 import com.nanami.klickui.components.KlickButton
 import com.nanami.klickui.components.KlickButtonVariant
+import com.nanami.klickui.components.KlickCheckbox
 import com.nanami.klickui.components.KlickFloatingActionButton
 import com.nanami.klickui.components.KlickFloatingBottomBar
 import com.nanami.klickui.components.KlickIconButton
@@ -53,6 +54,7 @@ import com.nanami.klickui.components.KlickTextStyle
 import com.nanami.klickui.components.KlickToastBanner
 import com.nanami.klickui.components.KlickToastTone
 import com.nanami.klickui.components.KlickTopBar
+import com.nanami.klickui.components.KlickTopBarMode
 import com.nanami.klickui.components.rememberKlickToastHostState
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
@@ -64,6 +66,9 @@ fun NavigationDemo(
     dockVisible: Boolean,
     onToggleDockVisible: () -> Unit,
     onShowToast: (String, KlickToastTone) -> Unit,
+    onShowActionToast: (String, KlickToastTone, String?, (() -> Unit)?) -> Unit = { msg, tone, _, _ ->
+        onShowToast(msg, tone)
+    },
 ) {
     val spacing = KlickTheme.spacing
     var query by remember { mutableStateOf("Dropdown") }
@@ -74,6 +79,18 @@ fun NavigationDemo(
     var scaffoldTab by remember { mutableIntStateOf(0) }
     val scaffoldToastState = rememberKlickToastHostState()
     val scaffoldScope = rememberCoroutineScope()
+
+    var topBarMode by remember { mutableStateOf(KlickTopBarMode.Title) }
+    var topBarSearchQuery by remember { mutableStateOf("") }
+    val sampleShelfTitles = remember { listOf("葬送的芙莉莲", "迷宫饭", "电锯人", "间谍过家家") }
+    var selectedShelfItems by remember { mutableStateOf(setOf("葬送的芙莉莲", "电锯人")) }
+    val visibleShelfTitles = remember(topBarMode, topBarSearchQuery) {
+        if (topBarMode == KlickTopBarMode.Search && topBarSearchQuery.isNotBlank()) {
+            sampleShelfTitles.filter { it.contains(topBarSearchQuery.trim(), ignoreCase = true) }
+        } else {
+            sampleShelfTitles
+        }
+    }
 
     val allSuggestions = remember {
         listOf(
@@ -166,6 +183,144 @@ fun NavigationDemo(
                                 supportingText = "底部内边距已自动为悬浮底栏留出避让空间",
                                 onClick = {
                                     onShowToast("点击骨架内第 $idx 项", KlickToastTone.Default)
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        DemoSection(
+            title = "多状态顶栏切换 (Title / Search / ActionMode)",
+        ) {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterMd),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                    KlickTopBar(
+                        title = "漫画书架",
+                        mode = topBarMode,
+                        searchQuery = topBarSearchQuery,
+                        onSearchQueryChange = { topBarSearchQuery = it },
+                        onCloseSearch = {
+                            topBarSearchQuery = ""
+                            topBarMode = KlickTopBarMode.Title
+                        },
+                        selectedCount = selectedShelfItems.size,
+                        onCloseActionMode = {
+                            topBarMode = KlickTopBarMode.Title
+                        },
+                        titleActions = {
+                            KlickIconButton(
+                                icon = KlickIcons.Search,
+                                contentDescription = "进入搜索态",
+                                onClick = { topBarMode = KlickTopBarMode.Search },
+                            )
+                            KlickIconButton(
+                                icon = KlickIcons.SelectAll,
+                                contentDescription = "进入多选态",
+                                onClick = { topBarMode = KlickTopBarMode.Action },
+                            )
+                        },
+                        searchPlaceholder = "筛选书架作品...",
+                        searchAutoFocus = false,
+                        onSearch = { term ->
+                            onShowToast("检索书架：$term", KlickToastTone.Default)
+                        },
+                        onSelectAll = {
+                            selectedShelfItems = sampleShelfTitles.toSet()
+                        },
+                        onInvertSelection = {
+                            selectedShelfItems = sampleShelfTitles.toSet() - selectedShelfItems
+                        },
+                        actionBarActions = {
+                            KlickIconButton(
+                                icon = KlickIcons.Delete,
+                                contentDescription = "移除所选",
+                                onClick = {
+                                    val previousSelection = selectedShelfItems
+                                    val removedCount = previousSelection.size
+                                    selectedShelfItems = emptySet()
+                                    topBarMode = KlickTopBarMode.Title
+                                    if (removedCount > 0) {
+                                        onShowActionToast(
+                                            "已移除 $removedCount 部作品",
+                                            KlickToastTone.Default,
+                                            "撤销",
+                                        ) {
+                                            selectedShelfItems = previousSelection
+                                            topBarMode = KlickTopBarMode.Action
+                                        }
+                                    }
+                                },
+                                size = 36.dp,
+                                iconSize = 18.dp,
+                            )
+                        },
+                    )
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
+                        listOf(
+                            KlickTopBarMode.Title to "常规态",
+                            KlickTopBarMode.Search to "搜索态",
+                            KlickTopBarMode.Action to "多选态",
+                        ).forEach { (modeOption, label) ->
+                            KlickButton(
+                                text = label,
+                                variant = if (topBarMode == modeOption) {
+                                    KlickButtonVariant.Primary
+                                } else {
+                                    KlickButtonVariant.Surface
+                                },
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                onClick = { topBarMode = modeOption },
+                            )
+                        }
+                    }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterXs)) {
+                        visibleShelfTitles.forEach { title ->
+                            val isSelected = title in selectedShelfItems
+                            KlickListItem(
+                                headline = title,
+                                supportingText = when (topBarMode) {
+                                    KlickTopBarMode.Action -> if (isSelected) "已选中 · 点击取消" else "未选中 · 点击选择"
+                                    KlickTopBarMode.Search -> "搜索匹配项"
+                                    KlickTopBarMode.Title -> "长按或点击右上角进入多选"
+                                },
+                                selected = topBarMode == KlickTopBarMode.Action && isSelected,
+                                leading = if (topBarMode == KlickTopBarMode.Action) {
+                                    {
+                                        KlickCheckbox(
+                                            checked = isSelected,
+                                            onCheckedChange = { checked ->
+                                                selectedShelfItems = if (checked) {
+                                                    selectedShelfItems + title
+                                                } else {
+                                                    selectedShelfItems - title
+                                                }
+                                            },
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                                onClick = {
+                                    if (topBarMode == KlickTopBarMode.Action) {
+                                        selectedShelfItems = if (isSelected) {
+                                            selectedShelfItems - title
+                                        } else {
+                                            selectedShelfItems + title
+                                        }
+                                    } else {
+                                        onShowToast("打开《$title》", KlickToastTone.Default)
+                                    }
+                                },
+                                onLongClick = {
+                                    selectedShelfItems = selectedShelfItems + title
+                                    topBarMode = KlickTopBarMode.Action
                                 },
                             )
                         }
@@ -332,6 +487,14 @@ fun NavigationDemo(
 fun OverlaysDemo(
     onShowToast: (String, KlickToastTone) -> Unit,
     onEnqueueToast: (String, KlickToastTone) -> Unit = onShowToast,
+    onShowActionToast: (
+        message: String,
+        tone: KlickToastTone,
+        actionLabel: String?,
+        onAction: (() -> Unit)?,
+        dismissible: Boolean,
+        showCountdown: Boolean,
+    ) -> Unit = { msg, tone, _, _, _, _ -> onShowToast(msg, tone) },
 ) {
     val spacing = KlickTheme.spacing
     var showModal by remember { mutableStateOf(false) }
@@ -406,11 +569,73 @@ fun OverlaysDemo(
                         onEnqueueToast("第 2 条：排队完成并导出！", KlickToastTone.Success)
                     },
                 )
-                Box(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                ) {
+                    KlickButton(
+                        text = "撤销操作 (Undo)",
+                        variant = KlickButtonVariant.Primary,
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            onShowActionToast(
+                                "已从书架移除《电锯人》",
+                                KlickToastTone.Default,
+                                "撤销",
+                                { onShowToast("已撤销移除", KlickToastTone.Success) },
+                                true,
+                                true,
+                            )
+                        },
+                    )
+                    KlickButton(
+                        text = "错误重试 (Retry)",
+                        variant = KlickButtonVariant.Destructive,
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            onShowActionToast(
+                                "第 142 话加载失败",
+                                KlickToastTone.Error,
+                                "重试",
+                                { onShowToast("正在重新拉取章节...", KlickToastTone.Warning) },
+                                true,
+                                true,
+                            )
+                        },
+                    )
+                }
+                KlickButton(
+                    text = "可手动关闭 Toast (无操作按钮)",
+                    variant = KlickButtonVariant.Surface,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        onShowActionToast(
+                            "书源索引后台更新中，可随时手动关闭",
+                            KlickToastTone.Default,
+                            null,
+                            null,
+                            true,
+                            true,
+                        )
+                    },
+                )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                ) {
                     KlickToastBanner(
                         message = "KlickToastBanner 静态预览",
                         visible = true,
                         tone = KlickToastTone.Success,
+                    )
+                    KlickToastBanner(
+                        message = "已归档 3 本漫画",
+                        visible = true,
+                        tone = KlickToastTone.Default,
+                        actionLabel = "撤销",
+                        onAction = {},
+                        onDismiss = {},
+                        remainingProgress = 0.65f,
                     )
                 }
             }

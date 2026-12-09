@@ -1,5 +1,7 @@
 package com.nanami.klickui
 
+import com.nanami.klickui.components.DEFAULT_KLICK_ACTION_TOAST_DURATION_MILLIS
+import com.nanami.klickui.components.DEFAULT_KLICK_TOAST_DURATION_MILLIS
 import com.nanami.klickui.components.KlickToastHostState
 import com.nanami.klickui.components.KlickToastQueuePolicy
 import com.nanami.klickui.components.KlickToastTone
@@ -147,5 +149,97 @@ class KlickToastHostStateTest {
 
         assertFalse(state.isVisible)
         assertNull(state.currentToast)
+    }
+
+    @Test
+    fun actionToastUsesLongerDefaultDurationAndPopulatesFlags() = runBlocking {
+        val delays = mutableListOf<Long>()
+        val gate = CompletableDeferred<Unit>()
+        var first = true
+        val state = KlickToastHostState { ms ->
+            delays += ms
+            if (first) {
+                first = false
+                gate.await()
+            }
+        }
+
+        val job = launch {
+            state.showToast(
+                message = "Removed item",
+                actionLabel = "Undo",
+                onAction = {},
+            )
+        }
+        yield()
+
+        val toast = state.currentToast
+        assertTrue(state.isVisible)
+        assertEquals("Undo", toast?.actionLabel)
+        assertTrue(toast?.hasAction == true)
+        assertTrue(toast?.dismissible == true)
+        assertTrue(toast?.showCountdown == true)
+        assertEquals(DEFAULT_KLICK_ACTION_TOAST_DURATION_MILLIS, toast?.durationMillis)
+
+        gate.complete(Unit)
+        job.join()
+
+        assertEquals(listOf(DEFAULT_KLICK_ACTION_TOAST_DURATION_MILLIS, 150L), delays)
+        assertEquals(1800L, DEFAULT_KLICK_TOAST_DURATION_MILLIS)
+    }
+
+    @Test
+    fun triggerActionDismissesCurrentAndRunsCallbackSafely() = runBlocking {
+        val gate = CompletableDeferred<Unit>()
+        val state = KlickToastHostState { gate.await() }
+        var actionInvoked = 0
+
+        val job = launch {
+            state.showToast(
+                message = "Deleted",
+                actionLabel = "Undo",
+                onAction = { actionInvoked += 1 },
+            )
+        }
+        yield()
+        assertTrue(state.isVisible)
+
+        state.triggerAction()
+        job.join()
+
+        assertEquals(1, actionInvoked)
+        assertFalse(state.isVisible)
+        assertNull(state.currentToast)
+    }
+
+    @Test
+    fun dismissAdvancesQueuedToastToNextItem() = runBlocking {
+        val gate1 = CompletableDeferred<Unit>()
+        val gate2 = CompletableDeferred<Unit>()
+        var calls = 0
+        val state = KlickToastHostState {
+            calls += 1
+            when (calls) {
+                1 -> gate1.await()
+                2 -> gate2.await()
+            }
+        }
+
+        val job1 = launch { state.showToast("First", policy = KlickToastQueuePolicy.Queue) }
+        yield()
+        val job2 = launch { state.showToast("Second", policy = KlickToastQueuePolicy.Queue) }
+        yield()
+
+        assertEquals("First", state.currentToast?.message)
+        state.dismiss()
+        job1.join()
+        yield()
+
+        assertTrue(state.isVisible)
+        assertEquals("Second", state.currentToast?.message)
+
+        gate2.complete(Unit)
+        job2.join()
+        assertFalse(state.isVisible)
     }
 }

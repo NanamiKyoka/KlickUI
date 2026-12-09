@@ -165,6 +165,26 @@ fun KlickShowcaseApp(
         }
     }
 
+    fun showActionToast(
+        message: String,
+        tone: KlickToastTone = KlickToastTone.Default,
+        actionLabel: String? = null,
+        onAction: (() -> Unit)? = null,
+        dismissible: Boolean = !actionLabel.isNullOrBlank() && onAction != null,
+        showCountdown: Boolean = !actionLabel.isNullOrBlank() && onAction != null,
+    ) {
+        scope.launch {
+            toastHostState.showToast(
+                message = message,
+                tone = tone,
+                actionLabel = actionLabel,
+                onAction = onAction,
+                dismissible = dismissible,
+                showCountdown = showCountdown,
+            )
+        }
+    }
+
     fun openCategory(category: ComponentCategory) {
         val stack = tabStacks[selectedTab].orEmpty()
         if (stack.lastOrNull() != category) {
@@ -345,11 +365,29 @@ fun KlickShowcaseApp(
                                                     dockVisible = dockVisible,
                                                     onToggleDockVisible = { dockVisible = !dockVisible },
                                                     onShowToast = ::showToast,
+                                                    onShowActionToast = { msg, tone, actionLabel, onAction ->
+                                                        showActionToast(
+                                                            message = msg,
+                                                            tone = tone,
+                                                            actionLabel = actionLabel,
+                                                            onAction = onAction,
+                                                        )
+                                                    },
                                                 )
                                                 ComponentCategory.Overlays -> OverlaysDemo(
                                                     onShowToast = { msg, tone -> showToast(msg, tone) },
                                                     onEnqueueToast = { msg, tone ->
                                                         showToast(msg, tone, KlickToastQueuePolicy.Queue)
+                                                    },
+                                                    onShowActionToast = { msg, tone, actionLabel, onAction, dismissible, showCountdown ->
+                                                        showActionToast(
+                                                            message = msg,
+                                                            tone = tone,
+                                                            actionLabel = actionLabel,
+                                                            onAction = onAction,
+                                                            dismissible = dismissible,
+                                                            showCountdown = showCountdown,
+                                                        )
                                                     },
                                                 )
                                                 ComponentCategory.Typography -> TypographyDemo()

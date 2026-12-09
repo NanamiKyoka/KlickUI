@@ -31,6 +31,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -64,106 +66,25 @@ fun KlickSearchBar(
     enabled: Boolean = true,
     interactionSource: MutableInteractionSource? = null,
 ) {
-    val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
+    val colors = KlickTheme.colors
     val elevation = KlickTheme.elevation
-    val resolvedPlaceholder = placeholder ?: stringResource(R.string.klick_search_placeholder)
-    val clearDescription = stringResource(R.string.klick_clear_search)
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
-    val isFocused by resolvedInteraction.collectIsFocusedAsState()
-
-    val borderColor by animateColorAsState(
-        targetValue = when {
-            !enabled -> colors.outlineDisabled
-            isFocused -> colors.outlineFocus
-            else -> colors.outline
-        },
-        animationSpec = KlickMotion.stateSwitchSpec(),
-        label = "klickSearchBarBorder",
-    )
 
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
     ) {
-        KlickSurface(
+        KlickSearchInputSurface(
+            query = query,
+            onQueryChange = onQueryChange,
             modifier = Modifier.fillMaxWidth(),
-            shape = KlickTheme.shapes.medium,
-            backgroundColor = if (enabled) colors.surface else colors.disabledContainer,
-            contentColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
-            borderColor = borderColor,
-            shadowEnabled = enabled,
-            pressed = isFocused && enabled,
-            pressTranslation = elevation.searchFocusTranslation,
+            placeholder = placeholder,
+            onSearch = onSearch,
+            onClear = onClear,
             enabled = enabled,
-            contentPadding = PaddingValues(horizontal = spacing.gutterMd, vertical = 10.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = KlickIcons.Search,
-                    contentDescription = null,
-                    tint = if (isFocused && enabled) colors.onSurface else colors.onSurfaceMuted,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(modifier = Modifier.width(spacing.gutterSm))
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    BasicTextField(
-                        value = query,
-                        onValueChange = onQueryChange,
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = enabled,
-                        singleLine = true,
-                        textStyle = KlickTheme.typography.bodyMedium.copy(
-                            color = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
-                        ),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { onSearch(query) }),
-                        interactionSource = resolvedInteraction,
-                        cursorBrush = SolidColor(colors.outlineFocus),
-                        decorationBox = { innerTextField ->
-                            if (query.isEmpty()) {
-                                KlickText(
-                                    text = resolvedPlaceholder,
-                                    style = KlickTextStyle.BodyMedium,
-                                    color = colors.onSurfaceMuted,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                            innerTextField()
-                        },
-                    )
-                }
-                if (query.isNotEmpty() && enabled) {
-                    Spacer(modifier = Modifier.width(spacing.gutterSm))
-                    Box(
-                        modifier = Modifier
-                            .size(24.dp)
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                onClick = {
-                                    onClear?.invoke() ?: onQueryChange("")
-                                },
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = KlickIcons.Close,
-                            contentDescription = clearDescription,
-                            tint = colors.onSurfaceMuted,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
-            }
-        }
+            interactionSource = resolvedInteraction,
+        )
 
         AnimatedVisibility(
             visible = showSuggestions && suggestions.isNotEmpty(),
@@ -246,6 +167,128 @@ fun KlickSearchBar(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun KlickSearchInputSurface(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String? = null,
+    onSearch: (String) -> Unit = {},
+    onClear: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    contentPadding: PaddingValues = PaddingValues(
+        horizontal = KlickTheme.spacing.gutterMd,
+        vertical = 10.dp,
+    ),
+    focusRequester: FocusRequester? = null,
+    interactionSource: MutableInteractionSource? = null,
+) {
+    val colors = KlickTheme.colors
+    val spacing = KlickTheme.spacing
+    val elevation = KlickTheme.elevation
+    val resolvedPlaceholder = placeholder ?: stringResource(R.string.klick_search_placeholder)
+    val clearDescription = stringResource(R.string.klick_clear_search)
+    val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
+    val isFocused by resolvedInteraction.collectIsFocusedAsState()
+
+    val borderColor by animateColorAsState(
+        targetValue = when {
+            !enabled -> colors.outlineDisabled
+            isFocused -> colors.outlineFocus
+            else -> colors.outline
+        },
+        animationSpec = KlickMotion.stateSwitchSpec(),
+        label = "klickSearchBarBorder",
+    )
+
+    KlickSurface(
+        modifier = modifier,
+        shape = KlickTheme.shapes.medium,
+        backgroundColor = if (enabled) colors.surface else colors.disabledContainer,
+        contentColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
+        borderColor = borderColor,
+        shadowEnabled = enabled,
+        pressed = isFocused && enabled,
+        pressTranslation = elevation.searchFocusTranslation,
+        enabled = enabled,
+        contentPadding = contentPadding,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = KlickIcons.Search,
+                contentDescription = null,
+                tint = if (isFocused && enabled) colors.onSurface else colors.onSurfaceMuted,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(modifier = Modifier.width(spacing.gutterSm))
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                BasicTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (focusRequester != null) {
+                                Modifier.focusRequester(focusRequester)
+                            } else {
+                                Modifier
+                            },
+                        ),
+                    enabled = enabled,
+                    singleLine = true,
+                    textStyle = KlickTheme.typography.bodyMedium.copy(
+                        color = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
+                    ),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { onSearch(query) }),
+                    interactionSource = resolvedInteraction,
+                    cursorBrush = SolidColor(colors.outlineFocus),
+                    decorationBox = { innerTextField ->
+                        if (query.isEmpty()) {
+                            KlickText(
+                                text = resolvedPlaceholder,
+                                style = KlickTextStyle.BodyMedium,
+                                color = colors.onSurfaceMuted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        innerTextField()
+                    },
+                )
+            }
+            if (query.isNotEmpty() && enabled) {
+                Spacer(modifier = Modifier.width(spacing.gutterSm))
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = {
+                                onClear?.invoke() ?: onQueryChange("")
+                            },
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = KlickIcons.Close,
+                        contentDescription = clearDescription,
+                        tint = colors.onSurfaceMuted,
+                        modifier = Modifier.size(18.dp),
+                    )
                 }
             }
         }
