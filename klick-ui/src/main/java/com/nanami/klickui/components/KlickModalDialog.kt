@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -121,6 +122,11 @@ fun KlickModalDialog(
     confirmAccent: KlickAccent = KlickAccent.Primary,
     dismissOnClickOutside: Boolean = true,
     footer: (@Composable RowScope.() -> Unit)? = null,
+    showCloseButton: Boolean = true,
+    showFooter: Boolean = true,
+    scrollableContent: Boolean = true,
+    maxWidth: Dp = 380.dp,
+    maxHeight: Dp = 560.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     KlickAnimatedModalHost(
@@ -152,8 +158,8 @@ fun KlickModalDialog(
                 .navigationBarsPadding()
                 .imePadding()
                 .padding(horizontal = KlickTheme.spacing.gutterLg, vertical = KlickTheme.spacing.gutterLg)
-                .widthIn(max = 380.dp)
-                .heightIn(max = 560.dp)
+                .widthIn(max = maxWidth)
+                .heightIn(max = maxHeight)
                 .fillMaxWidth()
                 .klickHardShadowOverflow(elevation.shadowOffset)
                 .graphicsLayer {
@@ -183,6 +189,9 @@ fun KlickModalDialog(
                 onConfirm = onConfirm,
                 confirmAccent = confirmAccent,
                 footer = footer,
+                showCloseButton = showCloseButton,
+                showFooter = showFooter,
+                scrollableContent = scrollableContent,
                 modifier = modifier,
                 content = content,
             )
@@ -203,6 +212,9 @@ fun KlickModalDialogContent(
     onConfirm: () -> Unit = onDismissRequest,
     confirmAccent: KlickAccent = KlickAccent.Primary,
     footer: (@Composable RowScope.() -> Unit)? = null,
+    showCloseButton: Boolean = true,
+    showFooter: Boolean = true,
+    scrollableContent: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = KlickTheme.colors
@@ -219,28 +231,39 @@ fun KlickModalDialogContent(
         contentPadding = PaddingValues(spacing.gutterLg),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                KlickText(
-                    text = title,
-                    style = KlickTextStyle.HeadlineMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                KlickIconButton(
-                    icon = KlickIcons.Close,
-                    contentDescription = closeDescription,
-                    size = 32.dp,
-                    iconSize = 18.dp,
-                    backgroundColor = colors.surfaceSubtle,
-                    onClick = onDismissRequest,
-                )
+            val hasHeader = title.isNotBlank() || showCloseButton
+            if (hasHeader) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    if (title.isNotBlank()) {
+                        KlickText(
+                            text = title,
+                            style = KlickTextStyle.HeadlineMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                    if (showCloseButton) {
+                        KlickIconButton(
+                            icon = KlickIcons.Close,
+                            contentDescription = closeDescription,
+                            size = 32.dp,
+                            iconSize = 18.dp,
+                            backgroundColor = colors.surfaceSubtle,
+                            onClick = onDismissRequest,
+                        )
+                    }
+                }
             }
 
             if (!subtitle.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(spacing.gutterXs))
+                if (hasHeader) {
+                    Spacer(modifier = Modifier.height(spacing.gutterXs))
+                }
                 KlickText(
                     text = subtitle,
                     style = KlickTextStyle.LabelSmall,
@@ -248,40 +271,44 @@ fun KlickModalDialogContent(
                 )
             }
 
-            Spacer(modifier = Modifier.height(spacing.gutterMd))
+            if (hasHeader || !subtitle.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(spacing.gutterMd))
+            }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState()),
+                    .then(if (scrollableContent) Modifier.verticalScroll(rememberScrollState()) else Modifier),
                 content = content,
             )
-            Spacer(modifier = Modifier.height(spacing.gutterLg))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (footer != null) {
-                    footer()
-                } else {
-                    if (showDismissButton && resolvedDismissText.isNotBlank()) {
+            if (showFooter) {
+                Spacer(modifier = Modifier.height(spacing.gutterLg))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (footer != null) {
+                        footer()
+                    } else {
+                        if (showDismissButton && resolvedDismissText.isNotBlank()) {
+                            KlickButton(
+                                text = resolvedDismissText,
+                                variant = KlickButtonVariant.Surface,
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                onClick = onDismissRequest,
+                            )
+                        }
                         KlickButton(
-                            text = resolvedDismissText,
-                            variant = KlickButtonVariant.Surface,
+                            text = resolvedConfirmText,
+                            variant = KlickButtonVariant.Accent,
+                            accent = confirmAccent,
+                            enabled = confirmEnabled,
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                            onClick = onDismissRequest,
+                            onClick = onConfirm,
                         )
                     }
-                    KlickButton(
-                        text = resolvedConfirmText,
-                        variant = KlickButtonVariant.Accent,
-                        accent = confirmAccent,
-                        enabled = confirmEnabled,
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                        onClick = onConfirm,
-                    )
                 }
             }
         }
