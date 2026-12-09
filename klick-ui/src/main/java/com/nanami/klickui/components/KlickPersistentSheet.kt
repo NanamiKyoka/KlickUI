@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -143,6 +144,7 @@ fun KlickPersistentSheet(
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
+    val elevation = KlickTheme.elevation
     val density = LocalDensity.current
     val coroutineScope = rememberCoroutineScope()
 
@@ -414,7 +416,12 @@ fun KlickPersistentSheet(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .weight(1f, fill = false)
-                                .graphicsLayer { alpha = bodyAlpha },
+                                .klickHardShadowOverflow(elevation.shadowOffset)
+                                .graphicsLayer { alpha = bodyAlpha }
+                                .absolutePadding(
+                                    right = elevation.shadowOffset,
+                                    bottom = elevation.shadowOffset,
+                                ),
                         ) {
                             Spacer(modifier = Modifier.height(spacing.gutterMd))
                             KlickDivider(thickness = 1.dp, color = colors.divider)

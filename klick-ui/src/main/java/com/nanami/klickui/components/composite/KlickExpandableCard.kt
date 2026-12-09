@@ -1,7 +1,6 @@
 package com.nanami.klickui.components.composite
 
 import android.content.res.Configuration
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -41,12 +39,12 @@ import com.nanami.klickui.components.KlickButton
 import com.nanami.klickui.components.KlickButtonVariant
 import com.nanami.klickui.components.KlickDivider
 import com.nanami.klickui.components.KlickIconBadge
+import com.nanami.klickui.components.KlickShadowSafeAnimatedVisibility
 import com.nanami.klickui.components.KlickStatusBadge
 import com.nanami.klickui.components.KlickSurface
 import com.nanami.klickui.components.KlickText
 import com.nanami.klickui.components.KlickTextStyle
 import com.nanami.klickui.components.formatKlickBadgeCount
-import com.nanami.klickui.components.klickHardShadowOverflow
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickMotion
@@ -82,7 +80,6 @@ fun KlickExpandableCard(
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
-    val elevation = KlickTheme.elevation
     val headerInteractionSource = remember { MutableInteractionSource() }
     val resolvedBadge = resolveKlickExpandableBadgeText(badgeText = badgeText, count = count)
     val arrowRotation by animateFloatAsState(
@@ -168,11 +165,9 @@ fun KlickExpandableCard(
                 )
             }
 
-            AnimatedVisibility(
+            KlickShadowSafeAnimatedVisibility(
                 visible = expanded,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .klickHardShadowOverflow(elevation.shadowOffset),
+                modifier = Modifier.fillMaxWidth(),
                 enter = expandVertically(
                     animationSpec = KlickMotion.modalEnterSpec(),
                     expandFrom = Alignment.Top,
@@ -182,14 +177,7 @@ fun KlickExpandableCard(
                     shrinkTowards = Alignment.Top,
                 ) + fadeOut(animationSpec = KlickMotion.modalExitSpec()),
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .absolutePadding(
-                            right = elevation.shadowOffset,
-                            bottom = elevation.shadowOffset,
-                        ),
-                ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     KlickDivider(
                         thickness = 1.dp,
                         color = colors.divider,

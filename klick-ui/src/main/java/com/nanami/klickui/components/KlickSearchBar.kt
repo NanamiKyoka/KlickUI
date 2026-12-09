@@ -1,7 +1,6 @@
 package com.nanami.klickui.components
 
 import android.content.res.Configuration
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -68,7 +66,6 @@ fun KlickSearchBar(
 ) {
     val spacing = KlickTheme.spacing
     val colors = KlickTheme.colors
-    val elevation = KlickTheme.elevation
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
 
     Column(
@@ -86,11 +83,9 @@ fun KlickSearchBar(
             interactionSource = resolvedInteraction,
         )
 
-        AnimatedVisibility(
+        KlickShadowSafeAnimatedVisibility(
             visible = showSuggestions && suggestions.isNotEmpty(),
-            modifier = Modifier
-                .fillMaxWidth()
-                .klickHardShadowOverflow(elevation.shadowOffset),
+            modifier = Modifier.fillMaxWidth(),
             enter = expandVertically(
                 animationSpec = KlickMotion.stateSwitchSpec(),
                 expandFrom = Alignment.Top,
@@ -100,20 +95,12 @@ fun KlickSearchBar(
                 shrinkTowards = Alignment.Top,
             ),
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .absolutePadding(
-                        right = elevation.shadowOffset,
-                        bottom = elevation.shadowOffset,
-                    ),
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = KlickTheme.shapes.medium,
+                backgroundColor = colors.surfaceElevated,
+                borderColor = colors.outline,
             ) {
-                KlickSurface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = KlickTheme.shapes.medium,
-                    backgroundColor = colors.surfaceElevated,
-                    borderColor = colors.outline,
-                ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         suggestions.forEachIndexed { index, suggestion ->
                             Row(
@@ -167,7 +154,6 @@ fun KlickSearchBar(
                             }
                         }
                     }
-                }
             }
         }
     }

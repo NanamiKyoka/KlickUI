@@ -292,9 +292,9 @@ class KlickTokensTest {
         assertEquals(3.dp, darkElevation.searchFocusTranslation)
 
         assertEquals(80, KlickMotion.StateSwitchDurationMillis)
-        assertEquals(70, KlickMotion.PressPulseDurationMillis)
+        assertEquals(32, KlickMotion.PressPulseDurationMillis)
         assertEquals(100, KlickMotion.PressDownDurationMillis)
-        assertEquals(100, KlickMotion.PressReleaseDurationMillis)
+        assertEquals(80, KlickMotion.PressReleaseDurationMillis)
         assertEquals(100, KlickMotion.NavItemPressDurationMillis)
         assertEquals(150, KlickMotion.SurfaceExitDurationMillis)
         assertEquals(150, KlickMotion.ModalExitDurationMillis)

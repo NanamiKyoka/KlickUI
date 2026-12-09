@@ -1,7 +1,6 @@
 package com.nanami.klickui.components.composite
 
 import android.content.res.Configuration
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,11 +32,11 @@ import androidx.compose.ui.unit.dp
 import com.nanami.klickui.R
 import com.nanami.klickui.components.KlickIconBadge
 import com.nanami.klickui.components.KlickIconButton
+import com.nanami.klickui.components.KlickShadowSafeAnimatedContent
 import com.nanami.klickui.components.KlickStatusBadge
 import com.nanami.klickui.components.KlickSurface
 import com.nanami.klickui.components.KlickText
 import com.nanami.klickui.components.KlickTextStyle
-import com.nanami.klickui.components.klickHardShadowOverflow
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickMotion
@@ -69,26 +67,16 @@ fun KlickFileDropzone(
     val resolvedEmptyTitle = emptyTitle ?: stringResource(R.string.klick_import_file)
     val clearFileDescription = stringResource(R.string.klick_clear_file)
 
-    AnimatedContent(
+    KlickShadowSafeAnimatedContent(
         targetState = selectedFile,
-        modifier = modifier
-            .fillMaxWidth()
-            .klickHardShadowOverflow(elevation.shadowOffset),
+        modifier = modifier.fillMaxWidth(),
         transitionSpec = {
             fadeIn(animationSpec = KlickMotion.surfaceEnterSpec()) togetherWith
                 fadeOut(animationSpec = KlickMotion.surfaceExitSpec())
         },
         label = "klickFileDropzone",
     ) { file ->
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .absolutePadding(
-                    right = elevation.shadowOffset,
-                    bottom = elevation.shadowOffset,
-                ),
-        ) {
-            if (file == null) {
+        if (file == null) {
                 val dashedOutlineModifier = if (dashed) {
                     Modifier.drawBehind {
                         val strokePx = elevation.borderWidth.toPx()
@@ -210,7 +198,6 @@ fun KlickFileDropzone(
                         )
                     }
                 }
-            }
         }
     }
 }

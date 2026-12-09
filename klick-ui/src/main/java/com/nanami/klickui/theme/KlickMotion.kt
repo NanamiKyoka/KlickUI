@@ -6,9 +6,9 @@ import androidx.compose.animation.core.tween
 
 object KlickMotion {
     const val StateSwitchDurationMillis = 80
-    const val PressPulseDurationMillis = 70
+    const val PressPulseDurationMillis = 32
     const val PressDownDurationMillis = 100
-    const val PressReleaseDurationMillis = 100
+    const val PressReleaseDurationMillis = 80
     const val NavItemPressDurationMillis = 100
     const val SurfaceExitDurationMillis = 150
     const val ModalExitDurationMillis = 150

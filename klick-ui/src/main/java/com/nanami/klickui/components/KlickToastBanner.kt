@@ -1,7 +1,6 @@
 package com.nanami.klickui.components
 
 import android.content.res.Configuration
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -62,7 +60,6 @@ fun KlickToastBanner(
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
-    val elevation = KlickTheme.elevation
     val closeDescription = stringResource(R.string.klick_close)
 
     val hasAction = !actionLabel.isNullOrBlank() && onAction != null
@@ -92,27 +89,21 @@ fun KlickToastBanner(
         KlickToastTone.Error -> KlickIcons.Close
     }
 
-    AnimatedVisibility(
+    KlickShadowSafeAnimatedVisibility(
         visible = visible,
-        modifier = modifier.klickHardShadowOverflow(elevation.shadowOffset),
+        modifier = modifier,
         enter = fadeIn(animationSpec = KlickMotion.surfaceEnterSpec()) +
             slideInVertically(animationSpec = KlickMotion.surfaceEnterSpec()) { it / 2 },
         exit = fadeOut(animationSpec = KlickMotion.surfaceExitSpec()) +
             slideOutVertically(animationSpec = KlickMotion.surfaceExitSpec()) { it / 2 },
     ) {
-        Box(
-            modifier = Modifier.absolutePadding(
-                right = elevation.shadowOffset,
-                bottom = elevation.shadowOffset,
-            ),
+        KlickSurface(
+            shape = bannerShape,
+            backgroundColor = backgroundColor,
+            contentColor = contentColor,
+            borderColor = borderColor,
+            contentPadding = PaddingValues(0.dp),
         ) {
-            KlickSurface(
-                shape = bannerShape,
-                backgroundColor = backgroundColor,
-                contentColor = contentColor,
-                borderColor = borderColor,
-                contentPadding = PaddingValues(0.dp),
-            ) {
                 Column(modifier = Modifier.width(IntrinsicSize.Max)) {
                     Row(
                         modifier = Modifier.padding(
@@ -203,7 +194,6 @@ fun KlickToastBanner(
                     }
                 }
             }
-        }
     }
 }
 

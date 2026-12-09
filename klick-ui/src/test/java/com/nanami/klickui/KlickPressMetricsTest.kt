@@ -173,10 +173,12 @@ class KlickPressMetricsTest {
 
     @Test
     fun pressPulseDurationScalesWithRemainingProgress() {
-        assertEquals(70, resolveKlickPressPulseDurationMillis(0f))
-        assertEquals(35, resolveKlickPressPulseDurationMillis(0.5f))
-        assertEquals(32, resolveKlickPressPulseDurationMillis(0.9f))
+        assertEquals(32, resolveKlickPressPulseDurationMillis(-0.5f))
+        assertEquals(32, resolveKlickPressPulseDurationMillis(0f))
+        assertEquals(16, resolveKlickPressPulseDurationMillis(0.5f))
+        assertEquals(3, resolveKlickPressPulseDurationMillis(0.9f))
         assertEquals(0, resolveKlickPressPulseDurationMillis(0.99f))
         assertEquals(0, resolveKlickPressPulseDurationMillis(1f))
+        assertEquals(0, resolveKlickPressPulseDurationMillis(1.5f))
     }
 }

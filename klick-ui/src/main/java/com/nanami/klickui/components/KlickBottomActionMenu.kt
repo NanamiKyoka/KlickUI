@@ -1,7 +1,6 @@
 package com.nanami.klickui.components
 
 import android.content.res.Configuration
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -142,7 +141,7 @@ fun KlickBottomActionMenu(
     val resolvedOverflowLabel = overflowLabel ?: stringResource(R.string.klick_more)
     var overflowExpanded by remember { mutableStateOf(false) }
 
-    AnimatedVisibility(
+    KlickShadowSafeAnimatedVisibility(
         visible = visible && items.isNotEmpty(),
         modifier = modifier,
         enter = fadeIn(animationSpec = KlickMotion.surfaceEnterSpec()) +

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,6 +37,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -250,19 +252,31 @@ fun KlickPullRefresh(
         content()
 
         if (isIndicatorVisible) {
-            KlickPullRefreshIndicator(
-                isRefreshing = isRefreshing,
-                progress = progress,
-                accent = accent,
+            Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
+                    .klickHardShadowOverflow(elevation.shadowOffset)
                     .graphicsLayer {
+                        val bodySize = (size.width - elevation.shadowOffset.toPx()).coerceAtLeast(0f)
+                        val pivotX = if (size.width > 0f) (bodySize * 0.5f) / size.width else 0.5f
+                        val pivotY = if (size.height > 0f) (bodySize * 0.5f) / size.height else 0.5f
+                        transformOrigin = TransformOrigin(pivotX, pivotY)
                         this.translationY = translationY
                         this.alpha = indicatorAlpha
                         scaleX = indicatorScale
                         scaleY = indicatorScale
-                    },
-            )
+                    }
+                    .absolutePadding(
+                        right = elevation.shadowOffset,
+                        bottom = elevation.shadowOffset,
+                    ),
+            ) {
+                KlickPullRefreshIndicator(
+                    isRefreshing = isRefreshing,
+                    progress = progress,
+                    accent = accent,
+                )
+            }
         }
     }
 }

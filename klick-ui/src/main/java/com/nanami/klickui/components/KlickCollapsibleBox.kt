@@ -1,7 +1,6 @@
 package com.nanami.klickui.components
 
 import android.content.res.Configuration
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -84,7 +82,6 @@ fun KlickCollapsibleBox(
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
-    val elevation = KlickTheme.elevation
     val interactionSource = remember { MutableInteractionSource() }
     val arrowRotation by animateFloatAsState(
         targetValue = resolveKlickCollapsibleArrowRotation(expanded),
@@ -167,11 +164,9 @@ fun KlickCollapsibleBox(
             )
         }
 
-        AnimatedVisibility(
+        KlickShadowSafeAnimatedVisibility(
             visible = expanded,
-            modifier = Modifier
-                .fillMaxWidth()
-                .klickHardShadowOverflow(elevation.shadowOffset),
+            modifier = Modifier.fillMaxWidth(),
             enter = expandVertically(
                 animationSpec = KlickMotion.modalEnterSpec(),
                 expandFrom = Alignment.Top,
@@ -184,10 +179,6 @@ fun KlickCollapsibleBox(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .absolutePadding(
-                        right = elevation.shadowOffset,
-                        bottom = elevation.shadowOffset,
-                    )
                     .padding(contentPadding),
                 verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
                 content = content,

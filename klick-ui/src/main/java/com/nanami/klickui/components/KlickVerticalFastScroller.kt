@@ -1,7 +1,6 @@
 package com.nanami.klickui.components
 
 import android.content.res.Configuration
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -17,6 +16,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -509,7 +509,12 @@ private fun KlickVerticalFastScrollerOverlay(
     Box(
         modifier = modifier
             .padding(contentPadding)
-            .graphicsLayer { alpha = overlayAlpha },
+            .klickHardShadowOverflow(elevation.shadowOffset)
+            .graphicsLayer { alpha = overlayAlpha }
+            .absolutePadding(
+                right = elevation.shadowOffset,
+                bottom = elevation.shadowOffset,
+            ),
         contentAlignment = Alignment.TopEnd,
     ) {
         Box(
@@ -603,8 +608,9 @@ private fun KlickVerticalFastScrollerOverlay(
             .roundToInt()
             .coerceIn(0, maxBubbleY)
 
-        AnimatedVisibility(
+        KlickShadowSafeAnimatedVisibility(
             visible = showBubble,
+            shadowOffset = elevation.shadowOffset,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(end = touchStripWidth + 6.dp)
@@ -622,6 +628,7 @@ private fun KlickVerticalFastScrollerOverlay(
                     transformOrigin = TransformOrigin(if (isRtl) 0f else 1f, 0.5f),
                     animationSpec = KlickMotion.surfaceExitSpec(),
                 ),
+            label = "klickFastScrollerBubble",
         ) {
             val contentColor = colors.contentColorFor(accentColor)
             KlickSurface(

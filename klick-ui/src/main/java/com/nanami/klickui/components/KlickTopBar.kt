@@ -1,7 +1,6 @@
 package com.nanami.klickui.components
 
 import android.content.res.Configuration
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -284,7 +283,7 @@ fun KlickTopBar(
     actionAccent: KlickAccent = KlickAccent.Primary,
     actionBarActions: @Composable RowScope.() -> Unit = {},
 ) {
-    AnimatedContent(
+    KlickShadowSafeAnimatedContent(
         targetState = mode,
         modifier = modifier.fillMaxWidth(),
         transitionSpec = {
