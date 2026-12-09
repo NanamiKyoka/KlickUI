@@ -1,8 +1,6 @@
 package com.nanami.klickui.sample
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
@@ -274,10 +272,11 @@ fun KlickShowcaseApp(
         )
 
         Row(modifier = Modifier.fillMaxSize()) {
-            AnimatedVisibility(
+            SampleShadowSafeAnimatedVisibility(
                 visible = showNavRail,
                 enter = fadeIn(tween(180)) + expandHorizontally(tween(220)),
                 exit = fadeOut(tween(140)) + shrinkHorizontally(tween(200)),
+                label = "showcaseNavRail",
             ) {
                 Box(
                     modifier = Modifier
@@ -301,7 +300,7 @@ fun KlickShowcaseApp(
                     .weight(1f)
                     .fillMaxHeight(),
             ) {
-                AnimatedContent(
+                SampleShadowSafeAnimatedContent(
                     targetState = currentDestination,
                     contentKey = { "${it.tab.name}:${it.category?.name ?: "ROOT"}:${it.depth}" },
                     transitionSpec = {

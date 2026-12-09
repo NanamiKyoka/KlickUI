@@ -2,7 +2,6 @@ package com.nanami.klickui.sample.demos
 
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -61,6 +60,7 @@ import com.nanami.klickui.components.KlickTopBarMode
 import com.nanami.klickui.components.KlickVerticalFastScroller
 import com.nanami.klickui.components.composite.KlickSegmentedControl
 import com.nanami.klickui.icons.KlickIcons
+import com.nanami.klickui.sample.SampleShadowSafeAnimatedContent
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickMotion
 import com.nanami.klickui.theme.KlickTheme
@@ -408,7 +408,7 @@ fun LongListAndBatchDemo(
                         )
                     }
                 } else {
-                    AnimatedContent(
+                    SampleShadowSafeAnimatedContent(
                         targetState = layoutMode,
                         transitionSpec = {
                             fadeIn(KlickMotion.tabSwitchSpec()) togetherWith fadeOut(KlickMotion.tabSwitchSpec())
