@@ -1,6 +1,5 @@
 package com.nanami.klickui.theme
 
-import androidx.compose.material3.Typography
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
@@ -18,25 +17,7 @@ data class KlickTypography(
     val labelMedium: TextStyle,
     val bodyMedium: TextStyle,
     val labelSmall: TextStyle,
-) {
-    fun toMaterialTypography(): Typography = Typography(
-        displayLarge = headlineLarge,
-        displayMedium = headlineLargeMobile,
-        displaySmall = headlineMedium,
-        headlineLarge = headlineLarge,
-        headlineMedium = headlineLargeMobile,
-        headlineSmall = headlineMedium,
-        titleLarge = headlineMedium,
-        titleMedium = titleMedium,
-        titleSmall = labelLarge,
-        bodyLarge = bodyMedium,
-        bodyMedium = bodyMedium,
-        bodySmall = labelSmall,
-        labelLarge = labelLarge,
-        labelMedium = labelMedium,
-        labelSmall = labelSmall,
-    )
-}
+)
 
 fun klickTypography(fontFamily: FontFamily = FontFamily.SansSerif): KlickTypography =
     KlickTypography(

@@ -1,10 +1,10 @@
 package com.nanami.klickui
 
 import androidx.compose.ui.state.ToggleableState
-import com.nanami.klickui.components.KlickTriStateFilterState
-import com.nanami.klickui.components.nextTriState
-import com.nanami.klickui.components.resolveKlickActionBarSelectedCount
-import com.nanami.klickui.components.toFilterState
+import com.nanami.klickui.components.controls.KlickTriStateFilterState
+import com.nanami.klickui.components.controls.nextTriState
+import com.nanami.klickui.components.controls.toFilterState
+import com.nanami.klickui.components.navigation.resolveKlickActionBarSelectedCount
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

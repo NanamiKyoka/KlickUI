@@ -1,8 +1,8 @@
 package com.nanami.klickui
 
-import com.nanami.klickui.components.resolveKlickRangeValues
-import com.nanami.klickui.components.selectKlickRangeThumb
-import com.nanami.klickui.components.snapKlickRangeThumb
+import com.nanami.klickui.components.controls.resolveKlickRangeValues
+import com.nanami.klickui.components.controls.selectKlickRangeThumb
+import com.nanami.klickui.components.controls.snapKlickRangeThumb
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

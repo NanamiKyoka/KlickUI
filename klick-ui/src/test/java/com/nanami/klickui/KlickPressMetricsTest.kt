@@ -1,12 +1,12 @@
 package com.nanami.klickui
 
 import androidx.compose.ui.unit.dp
-import com.nanami.klickui.components.KlickPressAnimationAction
-import com.nanami.klickui.components.KlickPressEvent
-import com.nanami.klickui.components.KlickPressMachineState
-import com.nanami.klickui.components.reduceKlickPressState
-import com.nanami.klickui.components.resolveKlickPressMetrics
-import com.nanami.klickui.components.resolveKlickPressPulseDurationMillis
+import com.nanami.klickui.components.foundation.KlickPressAnimationAction
+import com.nanami.klickui.components.foundation.KlickPressEvent
+import com.nanami.klickui.components.foundation.KlickPressMachineState
+import com.nanami.klickui.components.foundation.reduceKlickPressState
+import com.nanami.klickui.components.foundation.resolveKlickPressMetrics
+import com.nanami.klickui.components.foundation.resolveKlickPressPulseDurationMillis
 import com.nanami.klickui.theme.klickDarkElevation
 import com.nanami.klickui.theme.klickLightElevation
 import org.junit.Assert.assertEquals

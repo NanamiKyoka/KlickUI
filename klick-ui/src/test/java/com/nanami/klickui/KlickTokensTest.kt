@@ -19,12 +19,12 @@ import com.nanami.klickui.theme.klickLightElevation
 import com.nanami.klickui.theme.klickTypography
 import com.nanami.klickui.theme.oklchToColor
 import com.nanami.klickui.theme.toOklch
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.abs
 
 class KlickTokensTest {
     @Test

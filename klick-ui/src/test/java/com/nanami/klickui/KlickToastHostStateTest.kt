@@ -1,11 +1,11 @@
 package com.nanami.klickui
 
-import com.nanami.klickui.components.DEFAULT_KLICK_ACTION_TOAST_DURATION_MILLIS
-import com.nanami.klickui.components.DEFAULT_KLICK_TOAST_DURATION_MILLIS
-import com.nanami.klickui.components.KlickToastHostState
-import com.nanami.klickui.components.KlickToastQueuePolicy
-import com.nanami.klickui.components.KlickToastTone
-import com.nanami.klickui.components.resolveKlickToastDurationMillis
+import com.nanami.klickui.components.overlays.DEFAULT_KLICK_ACTION_TOAST_DURATION_MILLIS
+import com.nanami.klickui.components.overlays.DEFAULT_KLICK_TOAST_DURATION_MILLIS
+import com.nanami.klickui.components.overlays.KlickToastHostState
+import com.nanami.klickui.components.overlays.KlickToastQueuePolicy
+import com.nanami.klickui.components.overlays.KlickToastTone
+import com.nanami.klickui.components.overlays.resolveKlickToastDurationMillis
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking

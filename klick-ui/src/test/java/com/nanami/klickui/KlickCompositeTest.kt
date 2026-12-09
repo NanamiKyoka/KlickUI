@@ -2,10 +2,10 @@ package com.nanami.klickui
 
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.nanami.klickui.components.composite.KlickSelectedFile
-import com.nanami.klickui.components.composite.resolveKlickDropdownPopupOffsetX
-import com.nanami.klickui.components.composite.resolveKlickDropdownWidthSpec
-import com.nanami.klickui.components.composite.resolveStepperValue
+import com.nanami.klickui.components.controls.resolveKlickDropdownPopupOffsetX
+import com.nanami.klickui.components.controls.resolveKlickDropdownWidthSpec
+import com.nanami.klickui.components.controls.resolveStepperValue
+import com.nanami.klickui.components.display.KlickSelectedFile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -1,16 +1,16 @@
 package com.nanami.klickui
 
-import com.nanami.klickui.components.KlickBottomActionItem
-import com.nanami.klickui.components.buildKlickBottomActionOverflowEntries
-import com.nanami.klickui.components.calculateKlickFastScrollDragFraction
-import com.nanami.klickui.components.calculateKlickFastScrollProgress
-import com.nanami.klickui.components.calculateKlickFastScrollTargetPosition
-import com.nanami.klickui.components.calculateKlickFastScrollThumbOffsetPx
-import com.nanami.klickui.components.calculateKlickPullOffset
-import com.nanami.klickui.components.composite.KlickPopupMenuEntry
-import com.nanami.klickui.components.partitionKlickBottomActions
-import com.nanami.klickui.components.resolveKlickPullProgress
-import com.nanami.klickui.components.shouldTriggerKlickPullRefresh
+import com.nanami.klickui.components.lists.calculateKlickFastScrollDragFraction
+import com.nanami.klickui.components.lists.calculateKlickFastScrollProgress
+import com.nanami.klickui.components.lists.calculateKlickFastScrollTargetPosition
+import com.nanami.klickui.components.lists.calculateKlickFastScrollThumbOffsetPx
+import com.nanami.klickui.components.lists.calculateKlickPullOffset
+import com.nanami.klickui.components.lists.resolveKlickPullProgress
+import com.nanami.klickui.components.lists.shouldTriggerKlickPullRefresh
+import com.nanami.klickui.components.navigation.KlickBottomActionItem
+import com.nanami.klickui.components.navigation.buildKlickBottomActionOverflowEntries
+import com.nanami.klickui.components.navigation.partitionKlickBottomActions
+import com.nanami.klickui.components.overlays.KlickPopupMenuEntry
 import com.nanami.klickui.icons.KlickIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

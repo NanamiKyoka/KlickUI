@@ -1,8 +1,8 @@
 package com.nanami.klickui
 
-import com.nanami.klickui.components.formatKlickBadgeCount
-import com.nanami.klickui.components.resolveKlickProgress
-import com.nanami.klickui.components.resolveKlickProgressSegments
+import com.nanami.klickui.components.display.formatKlickBadgeCount
+import com.nanami.klickui.components.display.resolveKlickProgress
+import com.nanami.klickui.components.display.resolveKlickProgressSegments
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

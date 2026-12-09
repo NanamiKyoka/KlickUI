@@ -8,12 +8,12 @@ import com.nanami.klickui.theme.KlickThemeRevealTransitionEvent
 import com.nanami.klickui.theme.hasKlickRevealReachedTop
 import com.nanami.klickui.theme.reduceKlickThemeRevealState
 import com.nanami.klickui.theme.resolveKlickRevealMaxRadius
+import kotlin.math.hypot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.hypot
 
 class KlickThemeRevealTest {
     @Test
