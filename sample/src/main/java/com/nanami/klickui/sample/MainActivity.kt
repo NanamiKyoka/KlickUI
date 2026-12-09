@@ -12,8 +12,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.nanami.klickui.theme.KlickAccent
@@ -35,13 +37,41 @@ class MainActivity : ComponentActivity() {
             var accentStyle by rememberSaveable { mutableStateOf(KlickAccentStyle.Standard) }
             var rtlLayout by rememberSaveable { mutableStateOf(false) }
             var navAccent by rememberSaveable { mutableStateOf(KlickAccent.Primary) }
+            var themeSpecOverride by rememberSaveable(
+                stateSaver = listSaver(
+                    save = { spec ->
+                        if (spec == null) {
+                            emptyList<Int>()
+                        } else {
+                            listOf(
+                                spec.brand.toArgb(),
+                                spec.canvasTint?.toArgb() ?: Int.MIN_VALUE,
+                                spec.accentStyle.ordinal,
+                            )
+                        }
+                    },
+                    restore = { list ->
+                        if (list.size < 3) {
+                            null
+                        } else {
+                            KlickThemeSpec(
+                                brand = androidx.compose.ui.graphics.Color(list[0]),
+                                canvasTint = list[1].takeIf { it != Int.MIN_VALUE }?.let {
+                                    androidx.compose.ui.graphics.Color(it)
+                                },
+                                accentStyle = KlickAccentStyle.entries[list[2]],
+                            )
+                        }
+                    },
+                ),
+            ) { mutableStateOf<KlickThemeSpec?>(null) }
             val themeRevealState = rememberKlickThemeRevealState()
             val statusBarDark = if (themeRevealState.isRevealing && !themeRevealState.hasRevealReachedTop) {
                 !darkTheme
             } else {
                 darkTheme
             }
-            val themeSpec = remember(brandPreset, tintCanvasWithBrand, accentStyle) {
+            val themeSpec = themeSpecOverride ?: remember(brandPreset, tintCanvasWithBrand, accentStyle) {
                 KlickThemeSpec(
                     brand = brandPreset.brand,
                     canvasTint = if (tintCanvasWithBrand) brandPreset.brand else null,
@@ -84,11 +114,35 @@ class MainActivity : ComponentActivity() {
                             amoled = amoled,
                             onToggleAmoled = { amoled = !amoled },
                             brandPreset = brandPreset,
-                            onBrandPresetChange = { brandPreset = it },
+                            onBrandPresetChange = {
+                                brandPreset = it
+                                themeSpecOverride = null
+                            },
                             tintCanvasWithBrand = tintCanvasWithBrand,
-                            onToggleCanvasTint = { tintCanvasWithBrand = !tintCanvasWithBrand },
+                            onToggleCanvasTint = {
+                                tintCanvasWithBrand = !tintCanvasWithBrand
+                                themeSpecOverride = null
+                            },
                             accentStyle = accentStyle,
-                            onAccentStyleChange = { accentStyle = it },
+                            onAccentStyleChange = {
+                                accentStyle = it
+                                themeSpecOverride = null
+                            },
+                            onApplyThemeSpec = { spec ->
+                                val matchedPreset = SampleBrandPreset.entries.firstOrNull {
+                                    it.brand == spec.brand
+                                }
+                                if (matchedPreset != null) {
+                                    brandPreset = matchedPreset
+                                    tintCanvasWithBrand = spec.canvasTint != null
+                                    accentStyle = spec.accentStyle
+                                    themeSpecOverride = null
+                                } else {
+                                    tintCanvasWithBrand = spec.canvasTint != null
+                                    accentStyle = spec.accentStyle
+                                    themeSpecOverride = spec
+                                }
+                            },
                             navAccent = navAccent,
                             onNavAccentChange = { navAccent = it },
                             rtlLayout = rtlLayout,

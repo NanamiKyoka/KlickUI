@@ -70,12 +70,14 @@ import com.nanami.klickui.sample.demos.OverlaysDemo
 import com.nanami.klickui.sample.demos.ProgressDemo
 import com.nanami.klickui.sample.demos.SamplePageShell
 import com.nanami.klickui.sample.demos.SampleViewportBody
+import com.nanami.klickui.sample.demos.SettingsPageDemo
 import com.nanami.klickui.sample.demos.SurfacesDemo
 import com.nanami.klickui.sample.demos.TypographyDemo
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickAccentStyle
 import com.nanami.klickui.theme.KlickMotion
 import com.nanami.klickui.theme.KlickTheme
+import com.nanami.klickui.theme.KlickThemeSpec
 import com.nanami.klickui.theme.klickRevealOrigin
 import com.nanami.klickui.theme.rememberKlickRevealOriginAnchor
 import kotlinx.coroutines.launch
@@ -102,6 +104,7 @@ fun KlickShowcaseApp(
     onToggleCanvasTint: () -> Unit,
     accentStyle: KlickAccentStyle,
     onAccentStyleChange: (KlickAccentStyle) -> Unit,
+    onApplyThemeSpec: (KlickThemeSpec) -> Unit,
     navAccent: KlickAccent,
     onNavAccentChange: (KlickAccent) -> Unit,
     rtlLayout: Boolean,
@@ -411,6 +414,14 @@ fun KlickShowcaseApp(
                                                         },
                                                     )
                                                     ComponentCategory.AdaptiveAndSheets -> AdaptiveAndDialogsDemo(::showToast)
+                                                    ComponentCategory.PreferenceSettings -> SettingsPageDemo(
+                                                        darkTheme = darkTheme,
+                                                        onToggleTheme = onToggleTheme,
+                                                        amoled = amoled,
+                                                        onToggleAmoled = onToggleAmoled,
+                                                        onApplyThemeSpec = onApplyThemeSpec,
+                                                        onShowToast = ::showToast,
+                                                    )
                                                     ComponentCategory.Typography -> TypographyDemo()
                                                     ComponentCategory.Progress -> ProgressDemo(::showToast)
                                                     ComponentCategory.DataDisplay -> DataDisplayDemo(::showToast)
