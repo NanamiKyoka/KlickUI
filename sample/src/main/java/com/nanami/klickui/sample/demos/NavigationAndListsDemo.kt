@@ -42,6 +42,7 @@ import com.nanami.klickui.components.controls.KlickSegmentedControl
 import com.nanami.klickui.components.display.KlickEmptyState
 import com.nanami.klickui.components.display.KlickStatusBadge
 import com.nanami.klickui.components.foundation.KlickDivider
+import com.nanami.klickui.components.foundation.KlickShadowSafeAnimatedContent
 import com.nanami.klickui.components.foundation.KlickSurface
 import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
@@ -61,7 +62,6 @@ import com.nanami.klickui.components.navigation.KlickTopBarMode
 import com.nanami.klickui.components.overlays.KlickToastTone
 import com.nanami.klickui.components.overlays.rememberKlickToastHostState
 import com.nanami.klickui.icons.KlickIcons
-import com.nanami.klickui.sample.SampleShadowSafeAnimatedContent
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickMotion
 import com.nanami.klickui.theme.KlickTheme
@@ -271,7 +271,7 @@ fun NavigationAndListsDemo(
         }
 
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            SampleShadowSafeAnimatedContent(
+            KlickShadowSafeAnimatedContent(
                 targetState = activePane,
                 transitionSpec = {
                     fadeIn(KlickMotion.tabSwitchSpec()) togetherWith fadeOut(KlickMotion.tabSwitchSpec())

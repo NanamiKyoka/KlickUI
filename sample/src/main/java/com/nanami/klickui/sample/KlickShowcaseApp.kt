@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.nanami.klickui.components.controls.KlickIconButton
+import com.nanami.klickui.components.foundation.KlickShadowSafeAnimatedContent
+import com.nanami.klickui.components.foundation.KlickShadowSafeAnimatedVisibility
 import com.nanami.klickui.components.navigation.KlickBottomBarItem
 import com.nanami.klickui.components.navigation.KlickFloatingBottomBar
 import com.nanami.klickui.components.navigation.KlickNavRailItem
@@ -262,7 +264,7 @@ fun KlickShowcaseApp(
         )
 
         Row(modifier = Modifier.fillMaxSize()) {
-            SampleShadowSafeAnimatedVisibility(
+            KlickShadowSafeAnimatedVisibility(
                 visible = showNavRail,
                 enter = fadeIn(tween(180)) + expandHorizontally(tween(220)),
                 exit = fadeOut(tween(140)) + shrinkHorizontally(tween(200)),
@@ -286,7 +288,7 @@ fun KlickShowcaseApp(
             }
 
             Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                SampleShadowSafeAnimatedContent(
+                KlickShadowSafeAnimatedContent(
                     targetState = currentDestination,
                     contentKey = { "${it.tab.name}:${it.category?.name ?: "ROOT"}:${it.depth}" },
                     transitionSpec = {

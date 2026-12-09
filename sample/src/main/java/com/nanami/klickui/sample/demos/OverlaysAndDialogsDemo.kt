@@ -339,13 +339,35 @@ fun OverlaysAndDialogsDemo(
             },
         ),
     ) {
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
         ) {
-            KlickText(text = "允许确认提交", style = KlickTextStyle.LabelMedium)
-            KlickSwitch(checked = modalConfirmEnabled, onCheckedChange = { modalConfirmEnabled = it })
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                KlickText(text = "允许确认提交", style = KlickTextStyle.LabelMedium)
+                KlickSwitch(checked = modalConfirmEnabled, onCheckedChange = { modalConfirmEnabled = it })
+            }
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterMd),
+            ) {
+                KlickText(
+                    text = "底部硬阴影卡片：验证弹窗滚动区不裁切底边与右侧投影",
+                    style = KlickTextStyle.BodyMedium,
+                    muted = true,
+                )
+            }
+            KlickButton(
+                text = "底部测试动作按钮",
+                variant = KlickButtonVariant.Accent,
+                accent = KlickAccent.Mint,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { onShowToast("触发弹窗内底部按钮", KlickToastTone.Default) },
+            )
         }
     }
 
@@ -360,7 +382,21 @@ fun OverlaysAndDialogsDemo(
             onShowToast("已重置状态", KlickToastTone.Error)
         },
     ) {
-        KlickText(text = "高风险操作使用珊瑚红破坏性确认按钮。", style = KlickTextStyle.BodyMedium, muted = true)
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+        ) {
+            KlickText(text = "高风险操作使用珊瑚红破坏性确认按钮。", style = KlickTextStyle.BodyMedium, muted = true)
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterMd),
+            ) {
+                KlickText(
+                    text = "警示弹窗底部硬阴影容器：确认底边硬阴影完整保留。",
+                    style = KlickTextStyle.LabelMedium,
+                )
+            }
+        }
     }
 
     KlickBottomDrawer(
@@ -392,6 +428,12 @@ fun OverlaysAndDialogsDemo(
                     KlickText(text = "抽屉列表项 #$idx", style = KlickTextStyle.BodyMedium, muted = true)
                 }
             }
+            KlickButton(
+                text = "恢复默认文件名",
+                variant = KlickButtonVariant.Surface,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { drawerInput = "output_v2" },
+            )
         }
     }
 
@@ -410,16 +452,37 @@ fun OverlaysAndDialogsDemo(
             },
         ),
     ) {
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
         ) {
-            KlickText(text = "高对比度硬描边", style = KlickTextStyle.LabelLarge)
-            KlickSwitch(
-                checked = adaptiveHighContrast,
-                onCheckedChange = { adaptiveHighContrast = it },
-                checkedAccent = KlickAccent.Yellow,
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                KlickText(text = "高对比度硬描边", style = KlickTextStyle.LabelLarge)
+                KlickSwitch(
+                    checked = adaptiveHighContrast,
+                    onCheckedChange = { adaptiveHighContrast = it },
+                    checkedAccent = KlickAccent.Yellow,
+                )
+            }
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterMd),
+            ) {
+                KlickText(
+                    text = "自适应容器底部卡片：抽屉与弹窗模式下硬阴影均不被裁切。",
+                    style = KlickTextStyle.BodyMedium,
+                    muted = true,
+                )
+            }
+            KlickButton(
+                text = "检验底部按钮硬阴影",
+                variant = KlickButtonVariant.Surface,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { onShowToast("自适应内容按钮可用", KlickToastTone.Default) },
             )
         }
     }
@@ -442,19 +505,52 @@ fun OverlaysAndDialogsDemo(
         ),
     ) { page ->
         when (page) {
-            0 -> KlickText(text = "根据屏幕宽度自动切换抽屉与弹窗形态。", style = KlickTextStyle.BodyMedium, muted = true)
-            else -> FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+            0 -> Column(
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
             ) {
-                listOf("全部", "连载中", "已完结").forEach { tag ->
-                    KlickChip(
-                        label = tag,
-                        selected = filterStatus == tag,
-                        selectedAccent = KlickAccent.Mint,
-                        onClick = { filterStatus = tag },
+                KlickText(text = "根据屏幕宽度自动切换抽屉与弹窗形态。", style = KlickTextStyle.BodyMedium, muted = true)
+                KlickSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(spacing.gutterMd),
+                ) {
+                    KlickText(
+                        text = "页签分页区卡片：右侧与底部硬阴影均保留安全空间。",
+                        style = KlickTextStyle.BodyMedium,
+                        muted = true,
                     )
                 }
+                KlickButton(
+                    text = "重置显示偏好",
+                    variant = KlickButtonVariant.Surface,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { onShowToast("已重置显示偏好", KlickToastTone.Default) },
+                )
+            }
+
+            else -> Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+            ) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                    verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                ) {
+                    listOf("全部", "连载中", "已完结").forEach { tag ->
+                        KlickChip(
+                            label = tag,
+                            selected = filterStatus == tag,
+                            selectedAccent = KlickAccent.Mint,
+                            onClick = { filterStatus = tag },
+                        )
+                    }
+                }
+                KlickButton(
+                    text = "恢复默认筛选",
+                    variant = KlickButtonVariant.Surface,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { filterStatus = "全部" },
+                )
             }
         }
     }
