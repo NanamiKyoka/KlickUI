@@ -7,7 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.absolutePadding
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
+import com.nanami.klickui.components.foundation.klickHardShadowOverflow
 import com.nanami.klickui.components.lists.KlickListItem
 import com.nanami.klickui.components.navigation.KlickTabRow
 import com.nanami.klickui.theme.KlickAccent
@@ -189,6 +191,7 @@ private fun KlickTabbedDialogBody(
     pageContent: @Composable (page: Int) -> Unit,
 ) {
     val spacing = KlickTheme.spacing
+    val elevation = KlickTheme.elevation
     val resolvedIndex = resolveKlickTabbedDialogPageIndex(selectedTabIndex, tabs.size)
     val currentSelectedIndex by rememberUpdatedState(resolvedIndex)
     val currentOnTabSelected by rememberUpdatedState(onTabSelected)
@@ -230,12 +233,18 @@ private fun KlickTabbedDialogBody(
             verticalAlignment = Alignment.Top,
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (pagerHeight != Dp.Unspecified) Modifier.height(pagerHeight) else Modifier),
+                .then(if (pagerHeight != Dp.Unspecified) Modifier.height(pagerHeight) else Modifier)
+                .klickHardShadowOverflow(elevation.shadowOffset),
         ) { page ->
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
+                    .fillMaxWidth()
+                    .then(if (pagerHeight != Dp.Unspecified) Modifier.fillMaxHeight() else Modifier)
+                    .verticalScroll(rememberScrollState())
+                    .absolutePadding(
+                        right = elevation.shadowOffset,
+                        bottom = elevation.shadowOffset,
+                    ),
             ) {
                 pageContent(page)
             }

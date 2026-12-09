@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -43,6 +42,7 @@ import com.nanami.klickui.components.foundation.KlickSurface
 import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
 import com.nanami.klickui.components.foundation.klickHardShadowOverflow
+import com.nanami.klickui.components.foundation.klickShadowSafeVerticalScroll
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickMotion
@@ -152,6 +152,7 @@ internal fun KlickAlertDialogContent(
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
+    val elevation = KlickTheme.elevation
 
     KlickSurface(
         modifier = modifier.fillMaxWidth(),
@@ -187,7 +188,10 @@ internal fun KlickAlertDialogContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState()),
+                    .klickShadowSafeVerticalScroll(
+                        state = rememberScrollState(),
+                        shadowOffset = elevation.shadowOffset,
+                    ),
                 content = content,
             )
             Spacer(modifier = Modifier.height(spacing.gutterLg))

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,6 +21,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
+import com.nanami.klickui.components.foundation.klickShadowSafeVerticalScroll
 import com.nanami.klickui.components.lists.KlickListItem
 import com.nanami.klickui.theme.KlickTheme
 
@@ -156,7 +156,10 @@ fun KlickAdaptiveSheet(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .verticalScroll(rememberScrollState()),
+                            .klickShadowSafeVerticalScroll(
+                                state = rememberScrollState(),
+                                shadowOffset = KlickTheme.elevation.shadowOffset,
+                            ),
                         content = content,
                     )
                 } else {
@@ -230,7 +233,10 @@ internal fun KlickAdaptiveSheetContent(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .verticalScroll(rememberScrollState()),
+                                .klickShadowSafeVerticalScroll(
+                                    state = rememberScrollState(),
+                                    shadowOffset = KlickTheme.elevation.shadowOffset,
+                                ),
                             content = content,
                         )
                     } else {
