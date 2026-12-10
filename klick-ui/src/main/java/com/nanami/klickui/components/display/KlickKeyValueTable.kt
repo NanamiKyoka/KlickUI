@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
@@ -35,6 +36,8 @@ data class KlickKeyValueRow(
     val value: String,
     val monospaceValue: Boolean = true,
     val onCopy: (() -> Unit)? = null,
+    val stacked: Boolean = false,
+    val valueMaxLines: Int = Int.MAX_VALUE,
 )
 
 @Composable
@@ -71,48 +74,99 @@ fun KlickKeyValueTable(
             }
 
             rows.forEachIndexed { index, row ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = spacing.gutterLg, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    KlickText(
-                        text = row.key,
-                        style = KlickTextStyle.LabelMedium,
-                        muted = true,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(0.42f),
-                    )
-                    Spacer(modifier = Modifier.width(spacing.gutterSm))
-                    Row(
-                        modifier = Modifier.weight(0.58f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.End,
+                val valueOverflow = if (row.valueMaxLines == Int.MAX_VALUE) {
+                    TextOverflow.Clip
+                } else {
+                    TextOverflow.Ellipsis
+                }
+                if (row.stacked) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = spacing.gutterLg, vertical = 11.dp),
+                        verticalArrangement = Arrangement.spacedBy(spacing.gutterXs),
                     ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            KlickText(
+                                text = row.key,
+                                style = KlickTextStyle.LabelMedium,
+                                muted = true,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (row.onCopy != null) {
+                                Spacer(modifier = Modifier.width(spacing.gutterSm))
+                                KlickIconButton(
+                                    icon = KlickIcons.ContentCopy,
+                                    contentDescription = copyDescription,
+                                    size = 30.dp,
+                                    iconSize = 15.dp,
+                                    backgroundColor = colors.surfaceSubtle,
+                                    onClick = row.onCopy,
+                                )
+                            }
+                        }
                         KlickText(
                             text = row.value,
                             style = KlickTextStyle.BodyMedium,
                             color = colors.onSurface,
                             fontFamily = if (row.monospaceValue) FontFamily.Monospace else FontFamily.SansSerif,
                             fontFeatureSettings = if (row.monospaceValue) "tnum" else null,
-                            textAlign = TextAlign.End,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
+                            textAlign = TextAlign.Start,
+                            maxLines = row.valueMaxLines,
+                            overflow = valueOverflow,
+                            modifier = Modifier.fillMaxWidth(),
                         )
-                        if (row.onCopy != null) {
-                            Spacer(modifier = Modifier.width(spacing.gutterSm))
-                            KlickIconButton(
-                                icon = KlickIcons.ContentCopy,
-                                contentDescription = copyDescription,
-                                size = 30.dp,
-                                iconSize = 15.dp,
-                                backgroundColor = colors.surfaceSubtle,
-                                onClick = row.onCopy,
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = spacing.gutterLg, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        KlickText(
+                            text = row.key,
+                            style = KlickTextStyle.LabelMedium,
+                            muted = true,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.widthIn(max = 136.dp),
+                        )
+                        Spacer(modifier = Modifier.width(spacing.gutterMd))
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            KlickText(
+                                text = row.value,
+                                style = KlickTextStyle.BodyMedium,
+                                color = colors.onSurface,
+                                fontFamily = if (row.monospaceValue) FontFamily.Monospace else FontFamily.SansSerif,
+                                fontFeatureSettings = if (row.monospaceValue) "tnum" else null,
+                                textAlign = TextAlign.End,
+                                maxLines = row.valueMaxLines,
+                                overflow = valueOverflow,
+                                modifier = Modifier.weight(1f, fill = false),
                             )
+                            if (row.onCopy != null) {
+                                Spacer(modifier = Modifier.width(spacing.gutterSm))
+                                KlickIconButton(
+                                    icon = KlickIcons.ContentCopy,
+                                    contentDescription = copyDescription,
+                                    size = 30.dp,
+                                    iconSize = 15.dp,
+                                    backgroundColor = colors.surfaceSubtle,
+                                    onClick = row.onCopy,
+                                )
+                            }
                         }
                     }
                 }
@@ -157,6 +211,12 @@ private fun KlickKeyValueTablePreviewContent(darkTheme: Boolean) {
                     KlickKeyValueRow("分辨率", "1920 × 1080 px", onCopy = {}),
                     KlickKeyValueRow("色彩空间", "sRGB IEC61966-2.1", monospaceValue = false),
                     KlickKeyValueRow("压缩比率", "72% -> 248 KB", onCopy = {}),
+                    KlickKeyValueRow(
+                        key = "本机地址",
+                        value = "192.168.31.221:53317\n172.16.0.12:53317",
+                        stacked = true,
+                        onCopy = {},
+                    ),
                 ),
             )
         }
