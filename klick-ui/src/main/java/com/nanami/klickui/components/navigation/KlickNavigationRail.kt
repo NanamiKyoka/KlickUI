@@ -4,8 +4,9 @@ import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -31,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -38,8 +42,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -147,73 +149,27 @@ fun KlickNavigationRail(
             ) {
 
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectableGroup(),
                     verticalArrangement = Arrangement.spacedBy(spacing.gutterXs),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     items.forEachIndexed { index, item ->
-                        val isSelected = index == resolvedSelected
-                        val interactionSource = remember(index) { MutableInteractionSource() }
-                        val pressProgress = rememberKlickPressProgress(
-                            interactionSource = interactionSource,
-                            pressDownSpec = KlickMotion.navItemPressSpec(),
-                            pressReleaseSpec = KlickMotion.pressReleaseSpec(),
-                        )
-                        val itemContentColor by animateColorAsState(
-                            targetValue = if (isSelected) resolvedActiveContent else colors.onSurfaceMuted,
-                            animationSpec = KlickMotion.stateSwitchSpec(),
-                            label = "klickRailItemColor",
-                        )
-
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .onGloballyPositioned { coordinates ->
-                                    val bounds = RailSlotBounds(
-                                        y = coordinates.positionInParent().y,
-                                        height = coordinates.size.height.toFloat(),
-                                    )
-                                    if (slotBounds[index] != bounds) {
-                                        slotBounds[index] = bounds
-                                    }
+                        KlickNavRailItemSlot(
+                            item = item,
+                            index = index,
+                            isSelected = index == resolvedSelected,
+                            showLabels = showLabels,
+                            pillShape = pillShape,
+                            activeContentColor = resolvedActiveContent,
+                            onBoundsChanged = { bounds ->
+                                if (slotBounds[index] != bounds) {
+                                    slotBounds[index] = bounds
                                 }
-                                .graphicsLayer {
-                                    val progress = pressProgress.value
-                                    val itemScale = 1f - 0.04f * progress
-                                    translationY = (1.5.dp * progress).toPx()
-                                    scaleX = itemScale
-                                    scaleY = itemScale
-                                }
-                                .clip(pillShape)
-                                .semantics { selected = isSelected }
-                                .clickable(
-                                    interactionSource = interactionSource,
-                                    indication = null,
-                                    role = Role.Tab,
-                                    onClick = { onSelect(index) },
-                                )
-                                .padding(horizontal = 6.dp, vertical = if (showLabels) 10.dp else 12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            KlickIcon(
-                                imageVector = item.icon,
-                                contentDescription = item.contentDescription,
-                                tint = itemContentColor,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            if (showLabels) {
-                                Spacer(modifier = Modifier.height(spacing.gutterXs))
-                                KlickText(
-                                    text = item.label,
-                                    style = KlickTextStyle.LabelSmall,
-                                    color = itemContentColor,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
+                            },
+                            onClick = { onSelect(index) },
+                        )
                     }
                 }
             }
@@ -222,6 +178,89 @@ fun KlickNavigationRail(
                 Spacer(modifier = Modifier.height(spacing.gutterMd))
                 footer()
             }
+        }
+    }
+}
+
+@Composable
+private fun KlickNavRailItemSlot(
+    item: KlickNavRailItem,
+    index: Int,
+    isSelected: Boolean,
+    showLabels: Boolean,
+    pillShape: Shape,
+    activeContentColor: Color,
+    onBoundsChanged: (RailSlotBounds) -> Unit,
+    onClick: () -> Unit,
+) {
+    val colors = KlickTheme.colors
+    val spacing = KlickTheme.spacing
+    val interactionSource = remember(index) { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
+    val pressProgress = rememberKlickPressProgress(
+        interactionSource = interactionSource,
+        pressDownSpec = KlickMotion.navItemPressSpec(),
+        pressReleaseSpec = KlickMotion.pressReleaseSpec(),
+    )
+    val itemContentColor by animateColorAsState(
+        targetValue = if (isSelected) activeContentColor else colors.onSurfaceMuted,
+        animationSpec = KlickMotion.stateSwitchSpec(),
+        label = "klickRailItemColor",
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .onGloballyPositioned { coordinates ->
+                onBoundsChanged(
+                    RailSlotBounds(
+                        y = coordinates.positionInParent().y,
+                        height = coordinates.size.height.toFloat(),
+                    ),
+                )
+            }
+            .graphicsLayer {
+                val progress = pressProgress.value
+                val itemScale = 1f - 0.04f * progress
+                translationY = (1.5.dp * progress).toPx()
+                scaleX = itemScale
+                scaleY = itemScale
+            }
+            .clip(pillShape)
+            .then(
+                if (isFocused) {
+                    Modifier.border(width = 2.dp, color = colors.outlineFocus, shape = pillShape)
+                } else {
+                    Modifier
+                },
+            )
+            .selectable(
+                selected = isSelected,
+                role = Role.Tab,
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(horizontal = 6.dp, vertical = if (showLabels) 10.dp else 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        KlickIcon(
+            imageVector = item.icon,
+            contentDescription = item.contentDescription,
+            tint = itemContentColor,
+            modifier = Modifier.size(20.dp),
+        )
+        if (showLabels) {
+            Spacer(modifier = Modifier.height(spacing.gutterXs))
+            KlickText(
+                text = item.label,
+                style = KlickTextStyle.LabelSmall,
+                color = itemContentColor,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

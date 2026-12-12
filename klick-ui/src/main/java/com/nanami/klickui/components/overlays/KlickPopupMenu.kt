@@ -5,8 +5,10 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -358,113 +361,138 @@ fun KlickPopupMenuContent(
                 .verticalScroll(rememberScrollState()),
         ) {
             entries.forEachIndexed { index, entry ->
-                when (entry) {
-                    is KlickPopupMenuEntry.SectionHeader -> {
+                KlickPopupMenuEntryRow(
+                    entry = entry,
+                    index = index,
+                    accentColor = accentColor,
+                    onDismissRequest = onDismissRequest,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun KlickPopupMenuEntryRow(
+    entry: KlickPopupMenuEntry,
+    index: Int,
+    accentColor: Color,
+    onDismissRequest: () -> Unit,
+) {
+    val colors = KlickTheme.colors
+    val spacing = KlickTheme.spacing
+    when (entry) {
+        is KlickPopupMenuEntry.SectionHeader -> {
+            KlickText(
+                text = entry.title,
+                style = KlickTextStyle.LabelSmall,
+                color = colors.onSurfaceMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 7.dp),
+            )
+        }
+
+        KlickPopupMenuEntry.Divider -> {
+            KlickDivider(
+                thickness = 1.dp,
+                color = colors.divider,
+            )
+        }
+
+        is KlickPopupMenuEntry.Item -> {
+            val interactionSource = remember(index, entry.label) { MutableInteractionSource() }
+            val isFocused by interactionSource.collectIsFocusedAsState()
+            val pressProgress = rememberKlickPressProgress(
+                interactionSource = interactionSource,
+                enabled = entry.enabled,
+            )
+            val baseContainer = when {
+                !entry.enabled -> colors.surfaceElevated
+                entry.highlighted && entry.destructive -> colors.error
+                entry.highlighted -> accentColor
+                else -> colors.surfaceElevated
+            }
+            val pressedOverlay = when {
+                entry.highlighted -> baseContainer
+                entry.destructive -> colors.error.copy(alpha = 0.14f)
+                else -> colors.surfaceSubtle
+            }
+            val targetContainer = lerp(baseContainer, pressedOverlay, pressProgress.value)
+            val rowBackground by animateColorAsState(
+                targetValue = targetContainer,
+                animationSpec = KlickMotion.stateSwitchSpec(),
+                label = "klickPopupMenuRowBg",
+            )
+            val rowContentColor = when {
+                !entry.enabled -> colors.onSurfaceDisabled
+                entry.highlighted -> colors.contentColorFor(baseContainer)
+                entry.destructive -> colors.error
+                else -> colors.onSurface
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(rowBackground)
+                    .then(
+                        if (entry.enabled && isFocused) {
+                            Modifier.border(width = 2.dp, color = colors.outlineFocus)
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        enabled = entry.enabled,
+                        role = Role.Button,
+                        onClick = {
+                            entry.onClick()
+                            if (entry.dismissOnClick) {
+                                onDismissRequest()
+                            }
+                        },
+                    )
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (entry.icon != null) {
+                    KlickIcon(
+                        imageVector = entry.icon,
+                        contentDescription = null,
+                        tint = rowContentColor,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(spacing.gutterSm))
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    KlickText(
+                        text = entry.label,
+                        style = if (entry.highlighted) KlickTextStyle.LabelLarge else KlickTextStyle.BodyMedium,
+                        color = rowContentColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (!entry.supportingText.isNullOrBlank()) {
                         KlickText(
-                            text = entry.title,
+                            text = entry.supportingText,
                             style = KlickTextStyle.LabelSmall,
-                            color = colors.onSurfaceMuted,
+                            color = if (!entry.enabled) {
+                                colors.onSurfaceMuted
+                            } else if (entry.highlighted || entry.destructive) {
+                                rowContentColor.copy(alpha = 0.8f)
+                            } else {
+                                colors.onSurfaceMuted
+                            },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 7.dp),
                         )
-                    }
-
-                    KlickPopupMenuEntry.Divider -> {
-                        KlickDivider(
-                            thickness = 1.dp,
-                            color = colors.divider,
-                        )
-                    }
-
-                    is KlickPopupMenuEntry.Item -> {
-                        val interactionSource = remember(index, entry.label) { MutableInteractionSource() }
-                        val pressProgress = rememberKlickPressProgress(
-                            interactionSource = interactionSource,
-                            enabled = entry.enabled,
-                        )
-                        val baseContainer = when {
-                            !entry.enabled -> colors.surfaceElevated
-                            entry.highlighted && entry.destructive -> colors.error
-                            entry.highlighted -> accentColor
-                            else -> colors.surfaceElevated
-                        }
-                        val pressedOverlay = when {
-                            entry.highlighted -> baseContainer
-                            entry.destructive -> colors.error.copy(alpha = 0.14f)
-                            else -> colors.surfaceSubtle
-                        }
-                        val targetContainer = lerp(baseContainer, pressedOverlay, pressProgress.value)
-                        val rowBackground by animateColorAsState(
-                            targetValue = targetContainer,
-                            animationSpec = KlickMotion.stateSwitchSpec(),
-                            label = "klickPopupMenuRowBg",
-                        )
-                        val rowContentColor = when {
-                            !entry.enabled -> colors.onSurfaceDisabled
-                            entry.highlighted -> colors.contentColorFor(baseContainer)
-                            entry.destructive -> colors.error
-                            else -> colors.onSurface
-                        }
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(rowBackground)
-                                .clickable(
-                                    interactionSource = interactionSource,
-                                    indication = null,
-                                    enabled = entry.enabled,
-                                    role = Role.Button,
-                                    onClick = {
-                                        entry.onClick()
-                                        if (entry.dismissOnClick) {
-                                            onDismissRequest()
-                                        }
-                                    },
-                                )
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            if (entry.icon != null) {
-                                KlickIcon(
-                                    imageVector = entry.icon,
-                                    contentDescription = null,
-                                    tint = rowContentColor,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Spacer(modifier = Modifier.width(spacing.gutterSm))
-                            }
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                KlickText(
-                                    text = entry.label,
-                                    style = if (entry.highlighted) KlickTextStyle.LabelLarge else KlickTextStyle.BodyMedium,
-                                    color = rowContentColor,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                if (!entry.supportingText.isNullOrBlank()) {
-                                    KlickText(
-                                        text = entry.supportingText,
-                                        style = KlickTextStyle.LabelSmall,
-                                        color = if (!entry.enabled) {
-                                            colors.onSurfaceMuted
-                                        } else if (entry.highlighted || entry.destructive) {
-                                            rowContentColor.copy(alpha = 0.8f)
-                                        } else {
-                                            colors.onSurfaceMuted
-                                        },
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                        }
                     }
                 }
             }

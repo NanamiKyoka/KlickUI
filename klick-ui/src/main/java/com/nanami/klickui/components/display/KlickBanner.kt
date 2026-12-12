@@ -27,7 +27,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
@@ -114,6 +117,13 @@ fun KlickBanner(
     val bannerColors = resolveKlickBannerColors(tone = tone, colors = colors)
     val resolvedIcon = resolveKlickBannerIcon(tone = tone, icon = icon)
     val closeDescription = stringResource(R.string.klick_close)
+    val toneDescription = when (tone) {
+        KlickBannerTone.Info -> stringResource(R.string.klick_banner_info)
+        KlickBannerTone.Success -> stringResource(R.string.klick_banner_success)
+        KlickBannerTone.Warning -> stringResource(R.string.klick_banner_warning)
+        KlickBannerTone.Error -> stringResource(R.string.klick_banner_error)
+        KlickBannerTone.Neutral -> null
+    }
     val stripeWidth = 6.dp
     val stripeDividerWidth = elevation.borderWidth
 
@@ -131,7 +141,15 @@ fun KlickBanner(
         label = "klickBannerVisibility",
     ) {
         KlickSurface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (tone == KlickBannerTone.Error || tone == KlickBannerTone.Warning) {
+                        Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    } else {
+                        Modifier
+                    },
+                ),
             shape = KlickTheme.shapes.medium,
             backgroundColor = bannerColors.containerColor,
             contentColor = bannerColors.contentColor,
@@ -174,6 +192,7 @@ fun KlickBanner(
                         iconSize = 18.dp,
                         shape = KlickTheme.shapes.small,
                         bordered = true,
+                        contentDescription = toneDescription,
                     )
 
                     Spacer(modifier = Modifier.width(spacing.gutterMd))

@@ -5,6 +5,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -108,59 +109,86 @@ fun KlickSearchBar(
             ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         suggestions.forEachIndexed { index, suggestion ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable(
-                                        interactionSource = remember(index) { MutableInteractionSource() },
-                                        indication = null,
-                                        onClick = { onSuggestionClick(suggestion) },
-                                    )
-                                    .padding(horizontal = spacing.gutterMd, vertical = 11.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                KlickIcon(
-                                    imageVector = suggestion.icon,
-                                    contentDescription = null,
-                                    tint = colors.onSurfaceMuted,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Spacer(modifier = Modifier.width(spacing.gutterSm))
-                                KlickText(
-                                    text = suggestion.title,
-                                    style = KlickTextStyle.LabelLarge,
-                                    color = colors.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                if (!suggestion.tag.isNullOrBlank()) {
-                                    Spacer(modifier = Modifier.width(spacing.gutterSm))
-                                    KlickText(
-                                        text = suggestion.tag,
-                                        style = KlickTextStyle.LabelSmall,
-                                        muted = true,
-                                        maxLines = 1,
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(spacing.gutterXs))
-                                KlickIcon(
-                                    imageVector = KlickIcons.ArrowOutward,
-                                    contentDescription = null,
-                                    tint = colors.onSurfaceMuted,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                            if (index < suggestions.lastIndex) {
-                                KlickDivider(
-                                    thickness = 1.dp,
-                                    color = colors.divider,
-                                )
-                            }
+                            KlickSearchSuggestionRow(
+                                suggestion = suggestion,
+                                index = index,
+                                showDivider = index < suggestions.lastIndex,
+                                onClick = { onSuggestionClick(suggestion) },
+                            )
                         }
                     }
             }
         }
+    }
+}
+
+@Composable
+private fun KlickSearchSuggestionRow(
+    suggestion: KlickSearchSuggestion,
+    index: Int,
+    showDivider: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = KlickTheme.colors
+    val spacing = KlickTheme.spacing
+    val interactionSource = remember(index) { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if (isFocused) {
+                    Modifier.border(width = 2.dp, color = colors.outlineFocus)
+                } else {
+                    Modifier
+                },
+            )
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(horizontal = spacing.gutterMd, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        KlickIcon(
+            imageVector = suggestion.icon,
+            contentDescription = null,
+            tint = colors.onSurfaceMuted,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(modifier = Modifier.width(spacing.gutterSm))
+        KlickText(
+            text = suggestion.title,
+            style = KlickTextStyle.LabelLarge,
+            color = colors.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (!suggestion.tag.isNullOrBlank()) {
+            Spacer(modifier = Modifier.width(spacing.gutterSm))
+            KlickText(
+                text = suggestion.tag,
+                style = KlickTextStyle.LabelSmall,
+                muted = true,
+                maxLines = 1,
+            )
+        }
+        Spacer(modifier = Modifier.width(spacing.gutterXs))
+        KlickIcon(
+            imageVector = KlickIcons.ArrowOutward,
+            contentDescription = null,
+            tint = colors.onSurfaceMuted,
+            modifier = Modifier.size(16.dp),
+        )
+    }
+    if (showDivider) {
+        KlickDivider(
+            thickness = 1.dp,
+            color = colors.divider,
+        )
     }
 }
 

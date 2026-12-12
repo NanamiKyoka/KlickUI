@@ -4,29 +4,55 @@ import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.nanami.klickui.R
 import com.nanami.klickui.theme.KlickMotion
 import com.nanami.klickui.theme.KlickTheme
 import kotlin.math.abs
@@ -123,6 +149,7 @@ fun KlickRangeSlider(
 ) {
     val colors = KlickTheme.colors
     val elevation = KlickTheme.elevation
+    val density = LocalDensity.current
     val resolvedRange = resolveKlickRangeValues(value, valueRange, steps)
     val minVal = minOf(valueRange.start, valueRange.endInclusive)
     val maxVal = maxOf(valueRange.start, valueRange.endInclusive)
@@ -130,12 +157,28 @@ fun KlickRangeSlider(
     val startFraction = ((resolvedRange.start - minVal) / span).coerceIn(0f, 1f)
     val endFraction = ((resolvedRange.endInclusive - minVal) / span).coerceIn(0f, 1f)
 
+    val startInteraction = remember { MutableInteractionSource() }
+    val endInteraction = remember { MutableInteractionSource() }
+    val isStartFocused by startInteraction.collectIsFocusedAsState()
+    val isEndFocused by endInteraction.collectIsFocusedAsState()
+    var sliderWidthPx by remember { mutableIntStateOf(0) }
     var activeThumb by remember { mutableStateOf(KlickRangeThumb.None) }
     val currentRange by rememberUpdatedState(resolvedRange)
     val currentOnValueChange by rememberUpdatedState(onValueChange)
     val currentOnFinished by rememberUpdatedState(onValueChangeFinished)
     val currentStartFraction by rememberUpdatedState(startFraction)
     val currentEndFraction by rememberUpdatedState(endFraction)
+
+    val rangeStartLabel = stringResource(R.string.klick_range_start)
+    val rangeEndLabel = stringResource(R.string.klick_range_end)
+    val startPercentText = stringResource(
+        R.string.klick_slider_percent,
+        formatKlickSliderPercent(resolvedRange.start, valueRange),
+    )
+    val endPercentText = stringResource(
+        R.string.klick_slider_percent,
+        formatKlickSliderPercent(resolvedRange.endInclusive, valueRange),
+    )
 
     val startThumbColor by animateColorAsState(
         targetValue = when {
@@ -161,11 +204,16 @@ fun KlickRangeSlider(
     val activeFillColor = if (enabled) activeTrackColor else colors.onSurfaceDisabled.copy(alpha = 0.45f)
     val tickColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled
 
-    Canvas(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .height(36.dp)
-            .pointerInput(enabled, valueRange, steps) {
+            .onSizeChanged { sliderWidthPx = it.width },
+    ) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .pointerInput(enabled, valueRange, steps) {
                 if (!enabled) return@pointerInput
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
@@ -266,7 +314,7 @@ fun KlickRangeSlider(
             }
         }
 
-        fun drawThumb(fractionValue: Float, fillColor: Color, dragging: Boolean) {
+        fun drawThumb(fractionValue: Float, fillColor: Color, dragging: Boolean, focused: Boolean) {
             val shiftPx = if (enabled && dragging) shadowPx else 0f
             val thumbShadowPx = if (enabled && !dragging) shadowPx else 0f
             val left = trackLeft + trackWidth * fractionValue - halfThumb + shiftPx
@@ -287,21 +335,129 @@ fun KlickRangeSlider(
                 cornerRadius = CornerRadius(thumbRadiusPx, thumbRadiusPx),
             )
             drawRoundRect(
-                color = borderColor,
+                color = if (enabled && focused) colors.outlineFocus else borderColor,
                 topLeft = Offset(left, top),
                 size = Size(thumbSizePx, thumbSizePx),
                 cornerRadius = CornerRadius(thumbRadiusPx, thumbRadiusPx),
-                style = Stroke(width = borderPx),
+                style = Stroke(width = if (enabled && focused) maxOf(borderPx, 2.5.dp.toPx()) else borderPx),
             )
         }
 
-        if (activeThumb == KlickRangeThumb.Start) {
-            drawThumb(endFraction, endThumbColor, false)
-            drawThumb(startFraction, startThumbColor, true)
+        if (activeThumb == KlickRangeThumb.Start || isStartFocused) {
+            drawThumb(endFraction, endThumbColor, false, isEndFocused)
+            drawThumb(startFraction, startThumbColor, activeThumb == KlickRangeThumb.Start, isStartFocused)
         } else {
-            drawThumb(startFraction, startThumbColor, false)
-            drawThumb(endFraction, endThumbColor, activeThumb == KlickRangeThumb.End)
+            drawThumb(startFraction, startThumbColor, false, isStartFocused)
+            drawThumb(endFraction, endThumbColor, activeThumb == KlickRangeThumb.End, isEndFocused)
         }
+    }
+
+        val thumbHalfPx = with(density) { 11.dp.toPx() }
+        val focusBoxHalfPx = with(density) { 14.dp.toPx() }
+        val usableWidthPx = (sliderWidthPx - thumbHalfPx * 2f).coerceAtLeast(0f)
+
+        fun handleThumbKey(dragStart: Boolean, event: androidx.compose.ui.input.key.KeyEvent): Boolean {
+            if (!enabled || event.type != KeyEventType.KeyDown) return false
+            val currentFrac = if (dragStart) startFraction else endFraction
+            val currentVal = if (dragStart) resolvedRange.start else resolvedRange.endInclusive
+            val steppedVal = when (event.key) {
+                Key.DirectionLeft, Key.DirectionDown -> stepKlickSliderValue(currentVal, valueRange, steps, -1)
+                Key.DirectionRight, Key.DirectionUp -> stepKlickSliderValue(currentVal, valueRange, steps, 1)
+                Key.PageDown -> stepKlickSliderValue(currentVal, valueRange, steps, -2)
+                Key.PageUp -> stepKlickSliderValue(currentVal, valueRange, steps, 2)
+                Key.MoveHome -> if (dragStart) minVal else resolvedRange.start
+                Key.MoveEnd -> if (dragStart) resolvedRange.endInclusive else maxVal
+                else -> return false
+            }
+            val nextFrac = ((steppedVal - minVal) / span).coerceIn(0f, 1f)
+            if (nextFrac == currentFrac && steppedVal == currentVal) return true
+            val nextRange = snapKlickRangeThumb(
+                rawFraction = nextFrac,
+                currentRange = resolvedRange,
+                valueRange = valueRange,
+                steps = steps,
+                dragStartThumb = dragStart,
+            )
+            onValueChange(nextRange)
+            onValueChangeFinished?.invoke()
+            return true
+        }
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .offset {
+                    val centerX = thumbHalfPx + usableWidthPx * startFraction
+                    IntOffset((centerX - focusBoxHalfPx).roundToInt(), 0)
+                }
+                .size(28.dp)
+                .focusable(enabled = enabled, interactionSource = startInteraction)
+                .onKeyEvent { handleThumbKey(dragStart = true, event = it) }
+                .semantics {
+                    if (!enabled) disabled()
+                    contentDescription = rangeStartLabel
+                    stateDescription = startPercentText
+                    progressBarRangeInfo = ProgressBarRangeInfo(
+                        current = resolvedRange.start,
+                        range = minVal..resolvedRange.endInclusive,
+                        steps = steps,
+                    )
+                    if (enabled) {
+                        setProgress { target ->
+                            val targetFrac = (target.coerceIn(minVal, resolvedRange.endInclusive) - minVal) / span
+                            onValueChange(
+                                snapKlickRangeThumb(
+                                    rawFraction = targetFrac,
+                                    currentRange = resolvedRange,
+                                    valueRange = valueRange,
+                                    steps = steps,
+                                    dragStartThumb = true,
+                                ),
+                            )
+                            onValueChangeFinished?.invoke()
+                            true
+                        }
+                    }
+                },
+        )
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .offset {
+                    val centerX = thumbHalfPx + usableWidthPx * endFraction
+                    IntOffset((centerX - focusBoxHalfPx).roundToInt(), 0)
+                }
+                .size(28.dp)
+                .focusable(enabled = enabled, interactionSource = endInteraction)
+                .onKeyEvent { handleThumbKey(dragStart = false, event = it) }
+                .semantics {
+                    if (!enabled) disabled()
+                    contentDescription = rangeEndLabel
+                    stateDescription = endPercentText
+                    progressBarRangeInfo = ProgressBarRangeInfo(
+                        current = resolvedRange.endInclusive,
+                        range = resolvedRange.start..maxVal,
+                        steps = steps,
+                    )
+                    if (enabled) {
+                        setProgress { target ->
+                            val targetFrac = (target.coerceIn(resolvedRange.start, maxVal) - minVal) / span
+                            onValueChange(
+                                snapKlickRangeThumb(
+                                    rawFraction = targetFrac,
+                                    currentRange = resolvedRange,
+                                    valueRange = valueRange,
+                                    steps = steps,
+                                    dragStartThumb = false,
+                                ),
+                            )
+                            onValueChangeFinished?.invoke()
+                            true
+                        }
+                    }
+                },
+        )
     }
 }
 

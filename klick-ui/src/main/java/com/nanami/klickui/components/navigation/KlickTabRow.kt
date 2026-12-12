@@ -4,8 +4,9 @@ import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,8 +33,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -108,6 +109,7 @@ fun KlickTabRow(
             Row(
                 modifier = Modifier
                     .fillMaxSize()
+                    .selectableGroup()
                     .drawBehind {
                         val width = indicatorWidth.value
                         if (initialized && width > 0f) {
@@ -121,53 +123,90 @@ fun KlickTabRow(
                     },
             ) {
                 tabs.forEachIndexed { index, title ->
-                    val isSelected = index == resolvedIndex
-                    val textColor by animateColorAsState(
-                        targetValue = when {
-                            !enabled -> colors.onSurfaceDisabled
-                            isSelected -> colors.onSurface
-                            else -> colors.onSurfaceMuted
+                    KlickTabRowItem(
+                        title = title,
+                        index = index,
+                        isSelected = index == resolvedIndex,
+                        enabled = enabled,
+                        onBoundsChanged = { bounds ->
+                            if (boundsMap[index] != bounds) {
+                                boundsMap[index] = bounds
+                            }
                         },
-                        animationSpec = KlickMotion.stateSwitchSpec(),
-                        label = "klickTabLabelColor",
-                    )
-
-                    Box(
+                        onClick = { onSelect(index) },
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxSize()
-                            .onGloballyPositioned { coordinates ->
-                                val bounds = TabIndicatorBounds(
-                                    x = coordinates.positionInParent().x,
-                                    width = coordinates.size.width.toFloat(),
-                                )
-                                if (boundsMap[index] != bounds) {
-                                    boundsMap[index] = bounds
-                                }
-                            }
-                            .semantics { selected = isSelected }
-                            .clickable(
-                                interactionSource = remember(index) { MutableInteractionSource() },
-                                indication = null,
-                                enabled = enabled,
-                                role = Role.Tab,
-                                onClick = { onSelect(index) },
-                            )
-                            .padding(horizontal = 8.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        KlickText(
-                            text = title,
-                            style = if (isSelected) KlickTextStyle.LabelLarge else KlickTextStyle.LabelMedium,
-                            color = textColor,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                            .fillMaxSize(),
+                    )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun KlickTabRowItem(
+    title: String,
+    index: Int,
+    isSelected: Boolean,
+    enabled: Boolean,
+    onBoundsChanged: (TabIndicatorBounds) -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = KlickTheme.colors
+    val interactionSource = remember(index) { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
+    val textColor by animateColorAsState(
+        targetValue = when {
+            !enabled -> colors.onSurfaceDisabled
+            isSelected -> colors.onSurface
+            else -> colors.onSurfaceMuted
+        },
+        animationSpec = KlickMotion.stateSwitchSpec(),
+        label = "klickTabLabelColor",
+    )
+
+    Box(
+        modifier = modifier
+            .onGloballyPositioned { coordinates ->
+                onBoundsChanged(
+                    TabIndicatorBounds(
+                        x = coordinates.positionInParent().x,
+                        width = coordinates.size.width.toFloat(),
+                    ),
+                )
+            }
+            .then(
+                if (enabled && isFocused) {
+                    Modifier.border(
+                        width = 2.dp,
+                        color = colors.outlineFocus,
+                        shape = KlickTheme.shapes.small,
+                    )
+                } else {
+                    Modifier
+                },
+            )
+            .selectable(
+                selected = isSelected,
+                enabled = enabled,
+                role = Role.Tab,
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        KlickText(
+            text = title,
+            style = if (isSelected) KlickTextStyle.LabelLarge else KlickTextStyle.LabelMedium,
+            color = textColor,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

@@ -4,8 +4,7 @@ import android.content.res.Configuration
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -37,7 +36,12 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -102,12 +106,11 @@ internal fun KlickAnimatedModalHost(
             modifier = Modifier
                 .fillMaxSize()
                 .background(colors.scrim.copy(alpha = colors.scrim.alpha * scrimAlpha))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    enabled = dismissOnClickOutside,
-                    onClick = onDismissRequest,
-                ),
+                .pointerInput(dismissOnClickOutside) {
+                    if (dismissOnClickOutside) {
+                        detectTapGestures(onTap = { onDismissRequest() })
+                    }
+                },
             contentAlignment = contentAlignment,
         ) {
             content(animatingVisible)
@@ -224,11 +227,9 @@ fun KlickModalDialog(
                     right = elevation.shadowOffset,
                     bottom = elevation.shadowOffset,
                 )
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = {},
-                ),
+                .pointerInput(Unit) {
+                    detectTapGestures { }
+                },
         ) {
             KlickModalDialogContent(
                 title = title,
@@ -263,7 +264,14 @@ internal fun KlickModalDialogContent(
     val closeDescription = stringResource(R.string.klick_close)
 
     KlickSurface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics {
+                isTraversalGroup = true
+                if (title.isNotBlank()) {
+                    paneTitle = title
+                }
+            },
         shape = KlickTheme.shapes.medium,
         backgroundColor = colors.surfaceElevated,
         borderColor = colors.outline,
@@ -281,7 +289,9 @@ internal fun KlickModalDialogContent(
                         KlickText(
                             text = title,
                             style = KlickTextStyle.HeadlineMedium,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .semantics { heading() },
                         )
                     } else {
                         Spacer(modifier = Modifier.weight(1f))

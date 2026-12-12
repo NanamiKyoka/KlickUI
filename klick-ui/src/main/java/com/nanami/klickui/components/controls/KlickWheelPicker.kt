@@ -4,9 +4,11 @@ import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,10 +35,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -91,6 +100,16 @@ internal fun resolveKlickWheelCenteredIndex(
     itemCenters: List<Pair<Int, Int>>,
     viewportCenterPx: Int,
 ): Int? = itemCenters.minByOrNull { (_, centerPx) -> abs(centerPx - viewportCenterPx) }?.first
+
+internal fun resolveKlickWheelKeyIndex(
+    currentIndex: Int,
+    itemCount: Int,
+    delta: Int,
+): Int? {
+    if (itemCount <= 0) return null
+    val target = (currentIndex + delta).coerceIn(0, itemCount - 1)
+    return target.takeIf { it != currentIndex }
+}
 
 internal fun resolveKlickWheelItemVisuals(
     distanceFromCenterItems: Float,
@@ -158,6 +177,8 @@ fun <T> KlickWheelPicker(
     val resolvedIndex = selectedIndex.coerceIn(0, items.lastIndex)
     val currentSelectedIndex by rememberUpdatedState(resolvedIndex)
     val currentOnSelectedIndexChange by rememberUpdatedState(onSelectedIndexChange)
+    val pickerInteraction = remember { MutableInteractionSource() }
+    val isPickerFocused by pickerInteraction.collectIsFocusedAsState()
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = resolvedIndex)
     val flingBehavior = rememberSnapFlingBehavior(
         lazyListState = listState,
@@ -199,12 +220,43 @@ fun <T> KlickWheelPicker(
             }
     }
 
+    val effectiveBorderColor = when {
+        !enabled -> colors.outlineDisabled
+        isPickerFocused -> colors.outlineFocus
+        else -> borderColor
+    }
+    val effectiveBorderWidth = if (enabled && isPickerFocused) maxOf(elevation.borderWidth, 2.dp) else elevation.borderWidth
+
     KlickSurface(
-        modifier = modifier.height(totalHeight),
+        modifier = modifier
+            .height(totalHeight)
+            .focusable(enabled = enabled, interactionSource = pickerInteraction)
+            .onKeyEvent { event ->
+                if (!enabled || event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                val targetIndex = when (event.key) {
+                    Key.DirectionUp -> resolveKlickWheelKeyIndex(resolvedIndex, items.size, -1)
+                    Key.DirectionDown -> resolveKlickWheelKeyIndex(resolvedIndex, items.size, 1)
+                    Key.PageUp -> resolveKlickWheelKeyIndex(resolvedIndex, items.size, -3)
+                    Key.PageDown -> resolveKlickWheelKeyIndex(resolvedIndex, items.size, 3)
+                    Key.MoveHome -> 0.takeIf { resolvedIndex != 0 }
+                    Key.MoveEnd -> items.lastIndex.takeIf { resolvedIndex != items.lastIndex }
+                    else -> return@onKeyEvent false
+                } ?: return@onKeyEvent true
+                coroutineScope.launch {
+                    listState.animateScrollToItem(targetIndex)
+                }
+                currentOnSelectedIndexChange(targetIndex)
+                true
+            }
+            .semantics {
+                if (!enabled) disabled()
+                stateDescription = itemLabel(items[resolvedIndex])
+            },
         shape = shapes.medium,
         backgroundColor = containerColor,
         contentColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
-        borderColor = borderColor,
+        borderColor = effectiveBorderColor,
+        borderWidth = effectiveBorderWidth,
         shadowEnabled = enabled,
         enabled = enabled,
         contentPadding = PaddingValues(0.dp),
@@ -254,6 +306,8 @@ fun <T> KlickWheelPicker(
                         distanceFromCenterItems = distanceItems,
                         halfVisibleCount = halfVisible,
                     )
+                    val itemInteraction = remember(index) { MutableInteractionSource() }
+                    val isItemFocused by itemInteraction.collectIsFocusedAsState()
 
                     Box(
                         modifier = Modifier
@@ -264,9 +318,23 @@ fun <T> KlickWheelPicker(
                                 scaleX = visuals.scale
                                 scaleY = visuals.scale
                             }
-                            .semantics { selected = isCentered }
+                            .then(
+                                if (enabled && isItemFocused) {
+                                    Modifier.border(
+                                        width = 2.dp,
+                                        color = colors.outlineFocus,
+                                        shape = shapes.small,
+                                    )
+                                } else {
+                                    Modifier
+                                },
+                            )
+                            .semantics {
+                                selected = isCentered
+                                if (!enabled) disabled()
+                            }
                             .clickable(
-                                interactionSource = remember(index) { MutableInteractionSource() },
+                                interactionSource = itemInteraction,
                                 indication = null,
                                 enabled = enabled,
                                 role = Role.Button,

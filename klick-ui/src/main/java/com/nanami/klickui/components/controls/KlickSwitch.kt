@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -42,6 +43,7 @@ fun KlickSwitch(
     val colors = KlickTheme.colors
     val elevation = KlickTheme.elevation
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
+    val isFocused by resolvedInteraction.collectIsFocusedAsState()
 
     val targetTrackColor = when {
         !enabled -> colors.disabledContainer
@@ -58,11 +60,18 @@ fun KlickSwitch(
         animationSpec = KlickMotion.stateSwitchSpec(),
         label = "klickSwitchThumbOffset",
     )
-    val borderColor = when {
+    val targetBorderColor = when {
         !enabled -> colors.outlineDisabled
+        isFocused -> colors.outlineFocus
         checked -> colors.borderColorFor(targetTrackColor)
         else -> colors.outline
     }
+    val borderColor by animateColorAsState(
+        targetValue = targetBorderColor,
+        animationSpec = KlickMotion.stateSwitchSpec(),
+        label = "klickSwitchBorder",
+    )
+    val borderWidth = if (enabled && isFocused) maxOf(elevation.borderWidth, 2.dp) else elevation.borderWidth
     val thumbColor = when {
         !enabled -> colors.onSurfaceDisabled
         checked -> colors.contentColorFor(targetTrackColor)
@@ -84,7 +93,7 @@ fun KlickSwitch(
                 }
             }
             .background(color = trackColor, shape = CircleShape)
-            .border(width = elevation.borderWidth, color = borderColor, shape = CircleShape)
+            .border(width = borderWidth, color = borderColor, shape = CircleShape)
             .clip(CircleShape)
             .toggleable(
                 value = checked,

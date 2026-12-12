@@ -7,6 +7,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -92,11 +93,13 @@ fun KlickCheckbox(
 ) {
     val colors = KlickTheme.colors
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
+    val isFocused by resolvedInteraction.collectIsFocusedAsState()
     val accentColor = checkedAccent.resolve(colors)
 
     KlickCheckboxBox(
         state = if (checked) ToggleableState.On else ToggleableState.Off,
         enabled = enabled,
+        isFocused = isFocused,
         checkedColor = accentColor,
         indeterminateColor = accentColor,
         uncheckedColor = colors.surface,
@@ -126,7 +129,10 @@ fun KlickCheckbox(
     checkedAccent: KlickAccent = KlickAccent.Primary,
     interactionSource: MutableInteractionSource? = null,
 ) {
+    val colors = KlickTheme.colors
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
+    val isFocused by resolvedInteraction.collectIsFocusedAsState()
+    val accentColor = checkedAccent.resolve(colors)
 
     KlickLabeledCheckboxRow(
         label = label,
@@ -142,12 +148,16 @@ fun KlickCheckbox(
             onValueChange = onCheckedChange,
         ),
     ) {
-        KlickCheckbox(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
+        KlickCheckboxBox(
+            state = if (checked) ToggleableState.On else ToggleableState.Off,
             enabled = enabled,
-            checkedAccent = checkedAccent,
-            interactionSource = resolvedInteraction,
+            isFocused = isFocused,
+            checkedColor = accentColor,
+            indeterminateColor = accentColor,
+            uncheckedColor = colors.surface,
+            checkmarkColor = null,
+            borderColor = null,
+            indeterminateMark = KlickTriStateMark.Dash,
         )
     }
 }
@@ -169,6 +179,7 @@ fun KlickTriStateCheckbox(
     interactionSource: MutableInteractionSource? = null,
 ) {
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
+    val isFocused by resolvedInteraction.collectIsFocusedAsState()
     val interactionModifier = if (onClick != null) {
         Modifier.triStateToggleable(
             state = state,
@@ -185,6 +196,7 @@ fun KlickTriStateCheckbox(
     KlickCheckboxBox(
         state = state,
         enabled = enabled,
+        isFocused = isFocused && onClick != null,
         checkedColor = checkedColor,
         indeterminateColor = indeterminateColor,
         uncheckedColor = uncheckedColor,
@@ -216,6 +228,7 @@ fun KlickTriStateCheckbox(
     interactionSource: MutableInteractionSource? = null,
 ) {
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
+    val isFocused by resolvedInteraction.collectIsFocusedAsState()
 
     KlickLabeledCheckboxRow(
         label = label,
@@ -231,19 +244,16 @@ fun KlickTriStateCheckbox(
             onClick = onClick,
         ),
     ) {
-        KlickTriStateCheckbox(
+        KlickCheckboxBox(
             state = state,
-            onClick = null,
             enabled = enabled,
-            checkedAccent = checkedAccent,
-            indeterminateAccent = indeterminateAccent,
-            indeterminateMark = indeterminateMark,
+            isFocused = isFocused,
             checkedColor = checkedColor,
             indeterminateColor = indeterminateColor,
             uncheckedColor = uncheckedColor,
             checkmarkColor = checkmarkColor,
             borderColor = borderColor,
-            interactionSource = resolvedInteraction,
+            indeterminateMark = indeterminateMark,
         )
     }
 }
@@ -290,6 +300,7 @@ private fun KlickLabeledCheckboxRow(
 private fun KlickCheckboxBox(
     state: ToggleableState,
     enabled: Boolean,
+    isFocused: Boolean,
     checkedColor: Color,
     indeterminateColor: Color,
     uncheckedColor: Color,
@@ -323,12 +334,19 @@ private fun KlickCheckboxBox(
         animationSpec = KlickMotion.stateSwitchSpec(),
         label = "klickCheckboxIndeterminate",
     )
-    val resolvedBorderColor = when {
+    val targetBorderColor = when {
         !enabled -> colors.outlineDisabled
+        isFocused -> colors.outlineFocus
         borderColor != null -> borderColor
         state == ToggleableState.Off -> colors.outline
         else -> colors.borderColorFor(activeFillColor)
     }
+    val resolvedBorderColor by animateColorAsState(
+        targetValue = targetBorderColor,
+        animationSpec = KlickMotion.stateSwitchSpec(),
+        label = "klickCheckboxBorder",
+    )
+    val resolvedBorderWidth = if (enabled && isFocused) maxOf(elevation.borderWidth, 2.dp) else elevation.borderWidth
     val glyphColor = when {
         !enabled -> colors.onSurfaceDisabled
         checkmarkColor != null -> checkmarkColor
@@ -350,7 +368,7 @@ private fun KlickCheckboxBox(
                 }
             }
             .background(color = fillColor, shape = boxShape)
-            .border(width = elevation.borderWidth, color = resolvedBorderColor, shape = boxShape)
+            .border(width = resolvedBorderWidth, color = resolvedBorderColor, shape = boxShape)
             .clip(boxShape)
             .then(interactionModifier),
         contentAlignment = Alignment.Center,

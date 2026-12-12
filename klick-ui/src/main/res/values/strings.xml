@@ -51,4 +51,14 @@
     <string name="klick_weekday_fri_short">Fri</string>
     <string name="klick_weekday_sat_short">Sat</string>
     <string name="klick_weekday_sun_short">Sun</string>
+    <string name="klick_slider_percent">%1$d%%</string>
+    <string name="klick_range_start">Range start</string>
+    <string name="klick_range_end">Range end</string>
+    <string name="klick_range_in_range">In range</string>
+    <string name="klick_banner_info">Information</string>
+    <string name="klick_banner_success">Success</string>
+    <string name="klick_banner_warning">Warning</string>
+    <string name="klick_banner_error">Error</string>
+    <string name="klick_year_picker_expanded">Year picker expanded</string>
+    <string name="klick_year_picker_collapsed">Year picker collapsed</string>
 </resources>

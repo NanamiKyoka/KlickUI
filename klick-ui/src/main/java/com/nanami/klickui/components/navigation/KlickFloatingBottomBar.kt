@@ -5,8 +5,9 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,6 +19,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -42,7 +45,6 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.hideFromAccessibility
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -159,76 +161,113 @@ fun KlickFloatingBottomBar(
         ) {
 
             Row(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .selectableGroup(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(spacing.gutterXs),
             ) {
                 items.forEachIndexed { index, item ->
-                    val isSelected = index == resolvedSelected
-                    val interactionSource = remember(index) { MutableInteractionSource() }
-                    val pressProgress = rememberKlickPressProgress(
-                        interactionSource = interactionSource,
-                        enabled = visible,
-                        pressDownSpec = KlickMotion.navItemPressSpec(),
-                        pressReleaseSpec = KlickMotion.pressReleaseSpec(),
-                    )
-                    val itemContentColor by animateColorAsState(
-                        targetValue = if (isSelected) resolvedActiveContent else colors.onSurfaceMuted,
-                        animationSpec = KlickMotion.stateSwitchSpec(),
-                        label = "klickNavItemColor",
-                    )
-
-                    Row(
+                    KlickFloatingBottomBarSlot(
+                        item = item,
+                        index = index,
+                        isSelected = index == resolvedSelected,
+                        visible = visible,
+                        activeContentColor = resolvedActiveContent,
+                        onBoundsChanged = { bounds ->
+                            if (tabBounds[index] != bounds) {
+                                tabBounds[index] = bounds
+                            }
+                        },
+                        onClick = { onSelect(index) },
                         modifier = Modifier
                             .weight(1f)
-                            .height(44.dp)
-                            .onGloballyPositioned { coordinates ->
-                                val bounds = TabSlotBounds(
-                                    x = coordinates.positionInParent().x,
-                                    width = coordinates.size.width.toFloat(),
-                                )
-                                if (tabBounds[index] != bounds) {
-                                    tabBounds[index] = bounds
-                                }
-                            }
-                            .graphicsLayer {
-                                val progress = pressProgress.value
-                                val itemScale = 1f - 0.04f * progress
-                                translationY = (1.5.dp * progress).toPx()
-                                scaleX = itemScale
-                                scaleY = itemScale
-                            }
-                            .clip(CircleShape)
-                            .semantics { selected = isSelected }
-                            .clickable(
-                                interactionSource = interactionSource,
-                                indication = null,
-                                enabled = visible,
-                                role = Role.Tab,
-                                onClick = { onSelect(index) },
-                            ),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                    ) {
-                        KlickIcon(
-                            imageVector = item.icon,
-                            contentDescription = item.contentDescription,
-                            tint = itemContentColor,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(modifier = Modifier.width(spacing.gutterXs))
-                        KlickText(
-                            text = item.label,
-                            style = KlickTextStyle.LabelMedium,
-                            color = itemContentColor,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                            .height(44.dp),
+                    )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun KlickFloatingBottomBarSlot(
+    item: KlickBottomBarItem,
+    index: Int,
+    isSelected: Boolean,
+    visible: Boolean,
+    activeContentColor: Color,
+    onBoundsChanged: (TabSlotBounds) -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = KlickTheme.colors
+    val spacing = KlickTheme.spacing
+    val interactionSource = remember(index) { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
+    val pressProgress = rememberKlickPressProgress(
+        interactionSource = interactionSource,
+        enabled = visible,
+        pressDownSpec = KlickMotion.navItemPressSpec(),
+        pressReleaseSpec = KlickMotion.pressReleaseSpec(),
+    )
+    val itemContentColor by animateColorAsState(
+        targetValue = if (isSelected) activeContentColor else colors.onSurfaceMuted,
+        animationSpec = KlickMotion.stateSwitchSpec(),
+        label = "klickNavItemColor",
+    )
+
+    Row(
+        modifier = modifier
+            .onGloballyPositioned { coordinates ->
+                onBoundsChanged(
+                    TabSlotBounds(
+                        x = coordinates.positionInParent().x,
+                        width = coordinates.size.width.toFloat(),
+                    ),
+                )
+            }
+            .graphicsLayer {
+                val progress = pressProgress.value
+                val itemScale = 1f - 0.04f * progress
+                translationY = (1.5.dp * progress).toPx()
+                scaleX = itemScale
+                scaleY = itemScale
+            }
+            .clip(CircleShape)
+            .then(
+                if (visible && isFocused) {
+                    Modifier.border(width = 2.dp, color = colors.outlineFocus, shape = CircleShape)
+                } else {
+                    Modifier
+                },
+            )
+            .selectable(
+                selected = isSelected,
+                enabled = visible,
+                role = Role.Tab,
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        KlickIcon(
+            imageVector = item.icon,
+            contentDescription = item.contentDescription,
+            tint = itemContentColor,
+            modifier = Modifier.size(20.dp),
+        )
+        Spacer(modifier = Modifier.width(spacing.gutterXs))
+        KlickText(
+            text = item.label,
+            style = KlickTextStyle.LabelMedium,
+            color = itemContentColor,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

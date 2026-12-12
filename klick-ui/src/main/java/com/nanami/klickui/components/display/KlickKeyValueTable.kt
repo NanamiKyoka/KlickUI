@@ -74,110 +74,125 @@ fun KlickKeyValueTable(
             }
 
             rows.forEachIndexed { index, row ->
-                val valueOverflow = if (row.valueMaxLines == Int.MAX_VALUE) {
-                    TextOverflow.Clip
-                } else {
-                    TextOverflow.Ellipsis
+                KlickKeyValueTableRow(
+                    row = row,
+                    copyDescription = copyDescription,
+                    showDivider = index < rows.lastIndex,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun KlickKeyValueTableRow(
+    row: KlickKeyValueRow,
+    copyDescription: String,
+    showDivider: Boolean,
+) {
+    val colors = KlickTheme.colors
+    val spacing = KlickTheme.spacing
+    val valueOverflow = if (row.valueMaxLines == Int.MAX_VALUE) {
+        TextOverflow.Clip
+    } else {
+        TextOverflow.Ellipsis
+    }
+    if (row.stacked) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = spacing.gutterLg, vertical = 11.dp),
+            verticalArrangement = Arrangement.spacedBy(spacing.gutterXs),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                KlickText(
+                    text = row.key,
+                    style = KlickTextStyle.LabelMedium,
+                    muted = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (row.onCopy != null) {
+                    Spacer(modifier = Modifier.width(spacing.gutterSm))
+                    KlickIconButton(
+                        icon = KlickIcons.ContentCopy,
+                        contentDescription = copyDescription,
+                        size = 30.dp,
+                        iconSize = 15.dp,
+                        backgroundColor = colors.surfaceSubtle,
+                        onClick = row.onCopy,
+                    )
                 }
-                if (row.stacked) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = spacing.gutterLg, vertical = 11.dp),
-                        verticalArrangement = Arrangement.spacedBy(spacing.gutterXs),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            KlickText(
-                                text = row.key,
-                                style = KlickTextStyle.LabelMedium,
-                                muted = true,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                            )
-                            if (row.onCopy != null) {
-                                Spacer(modifier = Modifier.width(spacing.gutterSm))
-                                KlickIconButton(
-                                    icon = KlickIcons.ContentCopy,
-                                    contentDescription = copyDescription,
-                                    size = 30.dp,
-                                    iconSize = 15.dp,
-                                    backgroundColor = colors.surfaceSubtle,
-                                    onClick = row.onCopy,
-                                )
-                            }
-                        }
-                        KlickText(
-                            text = row.value,
-                            style = KlickTextStyle.BodyMedium,
-                            color = colors.onSurface,
-                            fontFamily = if (row.monospaceValue) FontFamily.Monospace else FontFamily.SansSerif,
-                            fontFeatureSettings = if (row.monospaceValue) "tnum" else null,
-                            textAlign = TextAlign.Start,
-                            maxLines = row.valueMaxLines,
-                            overflow = valueOverflow,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = spacing.gutterLg, vertical = 11.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        KlickText(
-                            text = row.key,
-                            style = KlickTextStyle.LabelMedium,
-                            muted = true,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.widthIn(max = 136.dp),
-                        )
-                        Spacer(modifier = Modifier.width(spacing.gutterMd))
-                        Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.End,
-                        ) {
-                            KlickText(
-                                text = row.value,
-                                style = KlickTextStyle.BodyMedium,
-                                color = colors.onSurface,
-                                fontFamily = if (row.monospaceValue) FontFamily.Monospace else FontFamily.SansSerif,
-                                fontFeatureSettings = if (row.monospaceValue) "tnum" else null,
-                                textAlign = TextAlign.End,
-                                maxLines = row.valueMaxLines,
-                                overflow = valueOverflow,
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
-                            if (row.onCopy != null) {
-                                Spacer(modifier = Modifier.width(spacing.gutterSm))
-                                KlickIconButton(
-                                    icon = KlickIcons.ContentCopy,
-                                    contentDescription = copyDescription,
-                                    size = 30.dp,
-                                    iconSize = 15.dp,
-                                    backgroundColor = colors.surfaceSubtle,
-                                    onClick = row.onCopy,
-                                )
-                            }
-                        }
-                    }
-                }
-                if (index < rows.lastIndex) {
-                    KlickDivider(
-                        thickness = 1.dp,
-                        color = colors.divider,
+            }
+            KlickText(
+                text = row.value,
+                style = KlickTextStyle.BodyMedium,
+                color = colors.onSurface,
+                fontFamily = if (row.monospaceValue) FontFamily.Monospace else FontFamily.SansSerif,
+                fontFeatureSettings = if (row.monospaceValue) "tnum" else null,
+                textAlign = TextAlign.Start,
+                maxLines = row.valueMaxLines,
+                overflow = valueOverflow,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    } else {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = spacing.gutterLg, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            KlickText(
+                text = row.key,
+                style = KlickTextStyle.LabelMedium,
+                muted = true,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 136.dp),
+            )
+            Spacer(modifier = Modifier.width(spacing.gutterMd))
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End,
+            ) {
+                KlickText(
+                    text = row.value,
+                    style = KlickTextStyle.BodyMedium,
+                    color = colors.onSurface,
+                    fontFamily = if (row.monospaceValue) FontFamily.Monospace else FontFamily.SansSerif,
+                    fontFeatureSettings = if (row.monospaceValue) "tnum" else null,
+                    textAlign = TextAlign.End,
+                    maxLines = row.valueMaxLines,
+                    overflow = valueOverflow,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (row.onCopy != null) {
+                    Spacer(modifier = Modifier.width(spacing.gutterSm))
+                    KlickIconButton(
+                        icon = KlickIcons.ContentCopy,
+                        contentDescription = copyDescription,
+                        size = 30.dp,
+                        iconSize = 15.dp,
+                        backgroundColor = colors.surfaceSubtle,
+                        onClick = row.onCopy,
                     )
                 }
             }
         }
+    }
+    if (showDivider) {
+        KlickDivider(
+            thickness = 1.dp,
+            color = colors.divider,
+        )
     }
 }
 

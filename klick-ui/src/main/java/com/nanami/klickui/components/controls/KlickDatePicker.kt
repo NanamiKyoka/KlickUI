@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,8 +43,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,6 +66,31 @@ import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickMotion
 import com.nanami.klickui.theme.KlickTheme
+
+internal fun resolveKlickDateCellStateDescription(
+    isToday: Boolean,
+    isSelected: Boolean,
+    isRangeStart: Boolean,
+    isRangeEnd: Boolean,
+    isInRange: Boolean,
+    todayLabel: String,
+    selectedLabel: String,
+    rangeStartLabel: String,
+    rangeEndLabel: String,
+    inRangeLabel: String,
+): String? {
+    val parts = buildList {
+        if (isToday) add(todayLabel)
+        when {
+            isRangeStart && isRangeEnd -> add(selectedLabel)
+            isRangeStart -> add(rangeStartLabel)
+            isRangeEnd -> add(rangeEndLabel)
+            isInRange -> add(inRangeLabel)
+            isSelected -> add(selectedLabel)
+        }
+    }
+    return parts.takeIf { it.isNotEmpty() }?.joinToString(separator = ", ")
+}
 
 @Composable
 fun KlickDatePicker(
@@ -469,7 +498,15 @@ private fun KlickCalendarPanel(
 
                 val selectorBg = if (isYearPickerVisible) accentColor else colors.surfaceSubtle
                 val selectorContent = colors.contentColorFor(selectorBg)
+                val yearPickerStateDesc = stringResource(
+                    if (isYearPickerVisible) {
+                        R.string.klick_year_picker_expanded
+                    } else {
+                        R.string.klick_year_picker_collapsed
+                    },
+                )
                 KlickSurface(
+                    modifier = Modifier.semantics { stateDescription = yearPickerStateDesc },
                     shape = KlickTheme.shapes.small,
                     backgroundColor = selectorBg,
                     contentColor = selectorContent,
@@ -497,7 +534,7 @@ private fun KlickCalendarPanel(
                         )
                         KlickIcon(
                             imageVector = KlickIcons.KeyboardArrowDown,
-                            contentDescription = stringResource(R.string.klick_switch_year),
+                            contentDescription = null,
                             tint = selectorContent,
                             modifier = Modifier
                                 .size(18.dp)
@@ -663,12 +700,36 @@ private fun KlickCalendarDayCell(
     val colors = KlickTheme.colors
     val elevation = KlickTheme.elevation
     val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
     val pressProgress = rememberKlickPressProgress(
         interactionSource = interactionSource,
         enabled = cell.isEnabled && !cell.isSelected,
     )
 
     val dayText = cell.date.dayOfMonth.toString()
+    val dateDescription = cell.date.formatIso()
+    val cellStateDescription = resolveKlickDateCellStateDescription(
+        isToday = cell.isToday,
+        isSelected = cell.isSelected,
+        isRangeStart = cell.isRangeStart,
+        isRangeEnd = cell.isRangeEnd,
+        isInRange = cell.isInRange,
+        todayLabel = stringResource(R.string.klick_today),
+        selectedLabel = stringResource(R.string.klick_selected),
+        rangeStartLabel = stringResource(R.string.klick_range_start),
+        rangeEndLabel = stringResource(R.string.klick_range_end),
+        inRangeLabel = stringResource(R.string.klick_range_in_range),
+    )
+    val cellSemanticsModifier = Modifier.semantics {
+        contentDescription = dateDescription
+        selected = cell.isSelected
+        if (cellStateDescription != null) {
+            stateDescription = cellStateDescription
+        }
+        if (!cell.isEnabled) {
+            disabled()
+        }
+    }
 
     Box(
         modifier = modifier.drawBehind {
@@ -713,7 +774,7 @@ private fun KlickCalendarDayCell(
             KlickSurface(
                 modifier = Modifier
                     .size(36.dp)
-                    .semantics { selected = true },
+                    .then(cellSemanticsModifier),
                 shape = KlickTheme.shapes.small,
                 backgroundColor = if (cell.isEnabled) accentColor else colors.disabledContainer,
                 contentColor = selectedContentColor,
@@ -755,17 +816,22 @@ private fun KlickCalendarDayCell(
                     .size(36.dp)
                     .background(color = dayBg, shape = KlickTheme.shapes.small)
                     .then(
-                        if (cell.isToday) {
-                            Modifier.border(
+                        when {
+                            cell.isEnabled && isFocused -> Modifier.border(
+                                width = maxOf(elevation.borderWidth, 2.dp),
+                                color = colors.outlineFocus,
+                                shape = KlickTheme.shapes.small,
+                            )
+                            cell.isToday -> Modifier.border(
                                 width = elevation.borderWidth,
                                 color = if (cell.isEnabled) colors.outlineFocus else colors.outlineDisabled,
                                 shape = KlickTheme.shapes.small,
                             )
-                        } else {
-                            Modifier
+                            else -> Modifier
                         },
                     )
                     .clip(KlickTheme.shapes.small)
+                    .then(cellSemanticsModifier)
                     .then(
                         if (cell.isEnabled) {
                             Modifier.clickable(

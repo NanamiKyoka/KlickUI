@@ -87,6 +87,7 @@ data class KlickThemePalettePreset(
 /**
  * 内置主题色板预设集合，直接对接 [KlickThemeSpec] 与色彩生成引擎。
  */
+@Immutable
 object KlickThemePaletteDefaults {
     val presets: List<KlickThemePalettePreset> = listOf(
         KlickThemePalettePreset(

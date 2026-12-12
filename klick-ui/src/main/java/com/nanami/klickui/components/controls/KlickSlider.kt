@@ -4,8 +4,11 @@ import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,17 +25,69 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.nanami.klickui.R
 import com.nanami.klickui.theme.KlickMotion
 import com.nanami.klickui.theme.KlickTheme
 import kotlin.math.roundToInt
+
+internal fun snapKlickSliderValue(
+    rawFraction: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    steps: Int,
+): Float {
+    val minVal = minOf(valueRange.start, valueRange.endInclusive)
+    val maxVal = maxOf(valueRange.start, valueRange.endInclusive)
+    val span = (maxVal - minVal).takeIf { it > 0f } ?: return minVal
+    val clamped = rawFraction.coerceIn(0f, 1f)
+    val steppedFraction = if (steps > 0) {
+        val segments = steps + 1
+        (clamped * segments).roundToInt().toFloat() / segments.toFloat()
+    } else {
+        clamped
+    }
+    return (minVal + steppedFraction * span).coerceIn(minVal, maxVal)
+}
+
+internal fun stepKlickSliderValue(
+    currentValue: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    steps: Int,
+    stepDelta: Int,
+): Float {
+    val minVal = minOf(valueRange.start, valueRange.endInclusive)
+    val maxVal = maxOf(valueRange.start, valueRange.endInclusive)
+    val span = (maxVal - minVal).takeIf { it > 0f } ?: return minVal
+    val currentFraction = ((currentValue.coerceIn(minVal, maxVal) - minVal) / span).coerceIn(0f, 1f)
+    val increment = if (steps > 0) 1f / (steps + 1).toFloat() else 0.05f
+    return snapKlickSliderValue(currentFraction + increment * stepDelta, valueRange, steps)
+}
+
+internal fun formatKlickSliderPercent(
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+): Int {
+    val minVal = minOf(valueRange.start, valueRange.endInclusive)
+    val maxVal = maxOf(valueRange.start, valueRange.endInclusive)
+    val span = (maxVal - minVal).takeIf { it > 0f } ?: return 0
+    val fraction = ((value.coerceIn(minVal, maxVal) - minVal) / span).coerceIn(0f, 1f)
+    return (fraction * 100f).roundToInt().coerceIn(0, 100)
+}
 
 @Composable
 fun KlickSlider(
@@ -50,7 +105,13 @@ fun KlickSlider(
     val coercedValue = value.coerceIn(valueRange.start, valueRange.endInclusive)
     val rangeSpan = (valueRange.endInclusive - valueRange.start).takeIf { it > 0f } ?: 1f
     val fraction = ((coercedValue - valueRange.start) / rangeSpan).coerceIn(0f, 1f)
+    val percentText = stringResource(
+        R.string.klick_slider_percent,
+        formatKlickSliderPercent(coercedValue, valueRange),
+    )
 
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
     var isDragging by remember { mutableStateOf(false) }
     val thumbFillColor by animateColorAsState(
         targetValue = when {
@@ -63,30 +124,44 @@ fun KlickSlider(
     )
 
     val borderColor = if (enabled) colors.outline else colors.outlineDisabled
+    val thumbBorderColor = when {
+        !enabled -> colors.outlineDisabled
+        isFocused -> colors.outlineFocus
+        else -> colors.outline
+    }
     val trackFillColor = if (enabled) colors.surface else colors.disabledContainer
     val activeFillColor = if (enabled) activeTrackColor else colors.onSurfaceDisabled.copy(alpha = 0.45f)
     val tickColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled
-
-    fun snapToValue(rawFraction: Float): Float {
-        val clamped = rawFraction.coerceIn(0f, 1f)
-        val steppedFraction = if (steps > 0) {
-            val segments = steps + 1
-            (clamped * segments).roundToInt().toFloat() / segments.toFloat()
-        } else {
-            clamped
-        }
-        return valueRange.start + steppedFraction * rangeSpan
-    }
 
     Canvas(
         modifier = modifier
             .fillMaxWidth()
             .height(36.dp)
+            .focusable(enabled = enabled, interactionSource = interactionSource)
+            .onKeyEvent { event ->
+                if (!enabled || event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                val target = when (event.key) {
+                    Key.DirectionLeft, Key.DirectionDown -> stepKlickSliderValue(coercedValue, valueRange, steps, -1)
+                    Key.DirectionRight, Key.DirectionUp -> stepKlickSliderValue(coercedValue, valueRange, steps, 1)
+                    Key.PageDown -> stepKlickSliderValue(coercedValue, valueRange, steps, -2)
+                    Key.PageUp -> stepKlickSliderValue(coercedValue, valueRange, steps, 2)
+                    Key.MoveHome -> minOf(valueRange.start, valueRange.endInclusive)
+                    Key.MoveEnd -> maxOf(valueRange.start, valueRange.endInclusive)
+                    else -> null
+                } ?: return@onKeyEvent false
+                onValueChange(target)
+                onValueChangeFinished?.invoke()
+                true
+            }
             .semantics {
+                if (!enabled) disabled()
+                stateDescription = percentText
                 progressBarRangeInfo = ProgressBarRangeInfo(coercedValue, valueRange, steps)
                 if (enabled) {
                     setProgress { target ->
-                        onValueChange(target.coerceIn(valueRange.start, valueRange.endInclusive))
+                        val targetFraction = (target - valueRange.start) / rangeSpan
+                        onValueChange(snapKlickSliderValue(targetFraction, valueRange, steps))
+                        onValueChangeFinished?.invoke()
                         true
                     }
                 }
@@ -99,7 +174,7 @@ fun KlickSlider(
                     val usableWidth = (size.width - thumbHalf * 2f).coerceAtLeast(1f)
                     fun updateAt(change: PointerInputChange) {
                         val raw = (change.position.x - thumbHalf) / usableWidth
-                        onValueChange(snapToValue(raw))
+                        onValueChange(snapKlickSliderValue(raw, valueRange, steps))
                     }
 
                     isDragging = true
@@ -200,11 +275,11 @@ fun KlickSlider(
         )
 
         drawRoundRect(
-            color = borderColor,
+            color = thumbBorderColor,
             topLeft = Offset(thumbLeft, thumbTop),
             size = Size(thumbSizePx, thumbSizePx),
             cornerRadius = CornerRadius(thumbRadiusPx, thumbRadiusPx),
-            style = Stroke(width = borderPx),
+            style = Stroke(width = if (enabled && isFocused) maxOf(borderPx, 2.5.dp.toPx()) else borderPx),
         )
     }
 }

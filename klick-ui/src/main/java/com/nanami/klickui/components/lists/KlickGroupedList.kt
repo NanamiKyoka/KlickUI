@@ -68,6 +68,7 @@ interface KlickGroupedListScope {
     )
 }
 
+@Immutable
 internal data class KlickGroupedListEntry(
     val key: Any?,
     val content: @Composable () -> Unit,

@@ -11,6 +11,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -302,8 +303,13 @@ fun KlickSurface(
         pressed = pressed,
         enabled = enabled,
     )
+    val isInteractive = onClick != null || onLongClick != null
+    val isFocused by resolvedInteraction.collectIsFocusedAsState()
+    val showFocusRing = isInteractive && enabled && isFocused
+    val effectiveBorderColor = if (showFocusRing) KlickTheme.colors.outlineFocus else borderColor
+    val effectiveBorderWidth = if (showFocusRing) maxOf(borderWidth, 2.dp) else borderWidth
 
-    val clickableModifier = if (onClick != null || onLongClick != null) {
+    val clickableModifier = if (isInteractive) {
         Modifier.combinedClickable(
             interactionSource = resolvedInteraction,
             indication = null,
@@ -349,8 +355,8 @@ fun KlickSurface(
             }
             .background(color = backgroundColor, shape = shape)
             .then(
-                if (borderWidth > 0.dp) {
-                    Modifier.border(width = borderWidth, color = borderColor, shape = shape)
+                if (effectiveBorderWidth > 0.dp) {
+                    Modifier.border(width = effectiveBorderWidth, color = effectiveBorderColor, shape = shape)
                 } else {
                     Modifier
                 },

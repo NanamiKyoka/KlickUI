@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -195,7 +196,7 @@ fun KlickBottomActionMenu(
                             accent = accent,
                             onClick = action.onClick,
                             modifier = Modifier.weight(1f),
-                            interactionKey = index to action.label,
+                            interactionKey = "$index:${action.label}",
                         )
                     }
 
@@ -243,12 +244,13 @@ private fun KlickBottomActionSlot(
     accent: KlickAccent,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    interactionKey: Any,
+    interactionKey: String,
 ) {
     val colors = KlickTheme.colors
     val accentColor = accent.resolve(colors)
     val slotShape = KlickTheme.shapes.medium
     val interactionSource = remember(interactionKey) { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
     val pressProgress = rememberKlickPressProgress(
         interactionSource = interactionSource,
         enabled = enabled,
@@ -282,10 +284,10 @@ private fun KlickBottomActionSlot(
         animationSpec = KlickMotion.stateSwitchSpec(),
         label = "klickBottomActionContent",
     )
-    val borderModifier = if (highlighted && enabled) {
-        Modifier.border(1.dp, colors.borderColorFor(baseContainer), slotShape)
-    } else {
-        Modifier
+    val borderModifier = when {
+        enabled && isFocused -> Modifier.border(2.dp, colors.outlineFocus, slotShape)
+        highlighted && enabled -> Modifier.border(1.dp, colors.borderColorFor(baseContainer), slotShape)
+        else -> Modifier
     }
 
     Column(

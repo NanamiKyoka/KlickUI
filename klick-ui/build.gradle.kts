@@ -7,6 +7,15 @@ android {
     namespace = "com.nanami.klickui"
 }
 
+composeCompiler {
+    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose_stability.conf"))
+    if (providers.gradleProperty("klickui.composeReports").orNull?.toBoolean() == true) {
+        val reportsDir = layout.buildDirectory.dir("compose_reports")
+        reportsDestination.set(reportsDir)
+        metricsDestination.set(reportsDir)
+    }
+}
+
 dependencies {
     api(platform("androidx.compose:compose-bom:2026.09.00"))
     api("androidx.compose.ui:ui")

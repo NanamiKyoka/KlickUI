@@ -51,4 +51,14 @@
     <string name="klick_weekday_fri_short">五</string>
     <string name="klick_weekday_sat_short">六</string>
     <string name="klick_weekday_sun_short">日</string>
+    <string name="klick_slider_percent">%1$d%%</string>
+    <string name="klick_range_start">范围起点</string>
+    <string name="klick_range_end">范围终点</string>
+    <string name="klick_range_in_range">在范围内</string>
+    <string name="klick_banner_info">提示</string>
+    <string name="klick_banner_success">成功</string>
+    <string name="klick_banner_warning">警告</string>
+    <string name="klick_banner_error">错误</string>
+    <string name="klick_year_picker_expanded">年份选择已展开</string>
+    <string name="klick_year_picker_collapsed">年份选择已收起</string>
 </resources>

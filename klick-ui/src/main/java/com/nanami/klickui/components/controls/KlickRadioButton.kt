@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,9 +45,37 @@ fun KlickRadioButton(
     selectedAccent: KlickAccent = KlickAccent.Primary,
     interactionSource: MutableInteractionSource? = null,
 ) {
+    val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
+    val isFocused by resolvedInteraction.collectIsFocusedAsState()
+
+    KlickRadioButtonCircle(
+        selected = selected,
+        enabled = enabled,
+        isFocused = isFocused,
+        selectedAccent = selectedAccent,
+        modifier = modifier,
+        interactionModifier = Modifier.selectable(
+            selected = selected,
+            enabled = enabled,
+            role = Role.RadioButton,
+            interactionSource = resolvedInteraction,
+            indication = null,
+            onClick = onClick,
+        ),
+    )
+}
+
+@Composable
+private fun KlickRadioButtonCircle(
+    selected: Boolean,
+    enabled: Boolean,
+    isFocused: Boolean,
+    selectedAccent: KlickAccent,
+    modifier: Modifier = Modifier,
+    interactionModifier: Modifier = Modifier,
+) {
     val colors = KlickTheme.colors
     val elevation = KlickTheme.elevation
-    val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
     val accentColor = selectedAccent.resolve(colors)
 
     val containerColor by animateColorAsState(
@@ -63,11 +92,18 @@ fun KlickRadioButton(
         animationSpec = KlickMotion.stateSwitchSpec(),
         label = "klickRadioDotScale",
     )
-    val borderColor = when {
+    val targetBorderColor = when {
         !enabled -> colors.outlineDisabled
+        isFocused -> colors.outlineFocus
         selected -> colors.borderColorFor(accentColor)
         else -> colors.outline
     }
+    val borderColor by animateColorAsState(
+        targetValue = targetBorderColor,
+        animationSpec = KlickMotion.stateSwitchSpec(),
+        label = "klickRadioBorder",
+    )
+    val borderWidth = if (enabled && isFocused) maxOf(elevation.borderWidth, 2.dp) else elevation.borderWidth
     val dotColor = if (enabled) colors.contentColorFor(accentColor) else colors.onSurfaceDisabled
     val shadowOffset = if (enabled) elevation.shadowOffset else 0.dp
 
@@ -84,16 +120,9 @@ fun KlickRadioButton(
                 }
             }
             .background(color = containerColor, shape = CircleShape)
-            .border(width = elevation.borderWidth, color = borderColor, shape = CircleShape)
+            .border(width = borderWidth, color = borderColor, shape = CircleShape)
             .clip(CircleShape)
-            .selectable(
-                selected = selected,
-                enabled = enabled,
-                role = Role.RadioButton,
-                interactionSource = resolvedInteraction,
-                indication = null,
-                onClick = onClick,
-            ),
+            .then(interactionModifier),
         contentAlignment = Alignment.Center,
     ) {
         if (dotScale > 0.01f) {
@@ -124,6 +153,7 @@ fun KlickRadioButton(
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
+    val isFocused by resolvedInteraction.collectIsFocusedAsState()
 
     Row(
         modifier = modifier.selectable(
@@ -136,12 +166,11 @@ fun KlickRadioButton(
         ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        KlickRadioButton(
+        KlickRadioButtonCircle(
             selected = selected,
-            onClick = onClick,
             enabled = enabled,
+            isFocused = isFocused,
             selectedAccent = selectedAccent,
-            interactionSource = resolvedInteraction,
         )
         Spacer(modifier = Modifier.width(spacing.gutterMd))
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
