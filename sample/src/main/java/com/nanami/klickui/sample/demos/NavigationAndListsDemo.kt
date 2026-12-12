@@ -39,13 +39,16 @@ import com.nanami.klickui.components.controls.KlickCheckbox
 import com.nanami.klickui.components.controls.KlickFloatingActionButton
 import com.nanami.klickui.components.controls.KlickIconButton
 import com.nanami.klickui.components.controls.KlickSegmentedControl
+import com.nanami.klickui.components.controls.KlickSwitch
 import com.nanami.klickui.components.display.KlickEmptyState
+import com.nanami.klickui.components.display.KlickIconBadge
 import com.nanami.klickui.components.display.KlickStatusBadge
 import com.nanami.klickui.components.foundation.KlickDivider
 import com.nanami.klickui.components.foundation.KlickShadowSafeAnimatedContent
 import com.nanami.klickui.components.foundation.KlickSurface
 import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
+import com.nanami.klickui.components.lists.KlickGroupedList
 import com.nanami.klickui.components.lists.KlickListItem
 import com.nanami.klickui.components.lists.KlickPullRefresh
 import com.nanami.klickui.components.lists.KlickVerticalFastScroller
@@ -61,6 +64,8 @@ import com.nanami.klickui.components.navigation.KlickTopBar
 import com.nanami.klickui.components.navigation.KlickTopBarMode
 import com.nanami.klickui.components.overlays.KlickToastTone
 import com.nanami.klickui.components.overlays.rememberKlickToastHostState
+import com.nanami.klickui.components.preferences.KlickListPreferenceRow
+import com.nanami.klickui.components.preferences.KlickSettingRow
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickMotion
@@ -72,6 +77,7 @@ import kotlinx.coroutines.launch
 
 private enum class NavListPane(val label: String) {
     ListAndBatch("列表与批量"),
+    GroupedList("分组列表"),
     NavigationAndScaffold("导航与骨架"),
 }
 
@@ -374,6 +380,139 @@ fun NavigationAndListsDemo(
                                                 },
                                             )
                                         }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    NavListPane.GroupedList -> {
+                        var autoCache by remember { mutableStateOf(true) }
+                        var badgeReminder by remember { mutableStateOf(false) }
+                        var exportFormat by remember { mutableStateOf("WebP 高效") }
+                        var groupedShowShadow by remember { mutableStateOf(true) }
+                        var indentedDivider by remember { mutableStateOf(false) }
+                        val quickEntries = remember {
+                            listOf(
+                                Triple("sync", "云端同步队列", "最近同步：2 分钟前"),
+                                Triple("backup", "本地快照管理", "已保存 4 个恢复点"),
+                                Triple("diagnostics", "导出诊断报告", "包含主题令牌与帧率摘要"),
+                            )
+                        }
+
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(spacing.pageMargin),
+                            verticalArrangement = Arrangement.spacedBy(spacing.section),
+                        ) {
+                            item {
+                                KlickGroupedList(
+                                    title = "偏好与状态分组",
+                                    footer = "同一分组内可混排开关行、单选偏好行与普通列表行，按压态保持圆角裁切且不裁切投影。",
+                                    dividerStartPadding = 64.dp,
+                                    showShadow = groupedShowShadow,
+                                ) {
+                                    item(key = "auto_cache") {
+                                        KlickSettingRow(
+                                            title = "自动离线缓存",
+                                            subtitle = "仅在 Wi-Fi 环境下预加载",
+                                            icon = KlickIcons.Download,
+                                            accent = KlickAccent.Mint,
+                                        ) {
+                                            KlickSwitch(
+                                                checked = autoCache,
+                                                onCheckedChange = {
+                                                    autoCache = it
+                                                    onShowToast(
+                                                        if (it) "已开启自动离线缓存" else "已关闭自动离线缓存",
+                                                        KlickToastTone.Default,
+                                                    )
+                                                },
+                                                checkedAccent = KlickAccent.Mint,
+                                            )
+                                        }
+                                    }
+                                    item(key = "badge_reminder") {
+                                        KlickSettingRow(
+                                            title = "消息角标提醒",
+                                            subtitle = "有未读更新时在导航角显示计数",
+                                            icon = KlickIcons.Inbox,
+                                            accent = KlickAccent.Yellow,
+                                        ) {
+                                            KlickSwitch(
+                                                checked = badgeReminder,
+                                                onCheckedChange = { badgeReminder = it },
+                                                checkedAccent = KlickAccent.Yellow,
+                                            )
+                                        }
+                                    }
+                                    item(key = "export_format") {
+                                        KlickListPreferenceRow(
+                                            title = "默认导出格式",
+                                            icon = KlickIcons.Layers,
+                                            options = listOf("PNG 无损", "WebP 高效", "JPEG 标准"),
+                                            selectedOption = exportFormat,
+                                            onOptionSelected = {
+                                                exportFormat = it
+                                                onShowToast("已切换格式：$it", KlickToastTone.Success)
+                                            },
+                                            accent = KlickAccent.Blue,
+                                        )
+                                    }
+                                    item(key = "clear_cache") {
+                                        KlickListItem(
+                                            headline = "清理本地缓存",
+                                            supportingText = "当前占用 128 MB",
+                                            leading = {
+                                                KlickIconBadge(
+                                                    icon = KlickIcons.Delete,
+                                                    accent = KlickAccent.Coral,
+                                                    size = 36.dp,
+                                                    iconSize = 20.dp,
+                                                )
+                                            },
+                                            trailing = {
+                                                KlickStatusBadge(text = "可清理", accent = KlickAccent.Coral)
+                                            },
+                                            onClick = { onShowToast("已触发缓存清理", KlickToastTone.Success) },
+                                        )
+                                    }
+                                }
+                            }
+
+                            item {
+                                Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                                    KlickGroupedList(
+                                        title = "动态项目（items DSL）",
+                                        footer = "通过 items(list) 收集列表项，点击下方按钮可切换阴影与分隔线缩进。",
+                                        dividerStartPadding = if (indentedDivider) 16.dp else 0.dp,
+                                        dividerEndPadding = if (indentedDivider) 16.dp else 0.dp,
+                                        showShadow = groupedShowShadow,
+                                    ) {
+                                        items(quickEntries, key = { it.first }) { (id, title, subtitle) ->
+                                            KlickListItem(
+                                                headline = title,
+                                                supportingText = subtitle,
+                                                trailing = {
+                                                    KlickStatusBadge(text = id.uppercase(), accent = KlickAccent.Primary)
+                                                },
+                                                onClick = { onShowToast("点击：$title", KlickToastTone.Default) },
+                                            )
+                                        }
+                                    }
+
+                                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
+                                        KlickButton(
+                                            text = if (groupedShowShadow) "关闭硬阴影" else "开启硬阴影",
+                                            variant = KlickButtonVariant.Surface,
+                                            onClick = { groupedShowShadow = !groupedShowShadow },
+                                        )
+                                        KlickButton(
+                                            text = if (indentedDivider) "通栏分隔线" else "缩进分隔线",
+                                            variant = KlickButtonVariant.Accent,
+                                            accent = KlickAccent.Yellow,
+                                            onClick = { indentedDivider = !indentedDivider },
+                                        )
                                     }
                                 }
                             }

@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -19,8 +22,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nanami.klickui.components.controls.KlickButton
 import com.nanami.klickui.components.controls.KlickButtonVariant
+import com.nanami.klickui.components.controls.KlickIconButton
 import com.nanami.klickui.components.controls.KlickLabeledSlider
+import com.nanami.klickui.components.display.KlickBadge
+import com.nanami.klickui.components.display.KlickBadgeBox
+import com.nanami.klickui.components.display.KlickBadgeTone
 import com.nanami.klickui.components.display.KlickEmptyState
+import com.nanami.klickui.components.display.KlickIconBadge
 import com.nanami.klickui.components.display.KlickKeyValueRow
 import com.nanami.klickui.components.display.KlickKeyValueTable
 import com.nanami.klickui.components.display.KlickLoadingIndicator
@@ -42,9 +50,12 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DataAndStatusDemo(onShowToast: (String, KlickToastTone) -> Unit) {
+    val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
     var progressValue by remember { mutableFloatStateOf(0.65f) }
     var badgeCount by remember { mutableIntStateOf(12) }
+    var unreadCount by remember { mutableIntStateOf(5) }
+    var badgeVisible by remember { mutableStateOf(true) }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(title = "KlickProgressBar · KlickLoadingIndicator") {
@@ -104,6 +115,122 @@ fun DataAndStatusDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                             variant = KlickButtonVariant.Accent,
                             accent = KlickAccent.Yellow,
                             onClick = { badgeCount = 105 },
+                        )
+                    }
+                }
+            }
+        }
+
+        DemoSection(title = "KlickBadge · KlickBadgeBox 角标与红点") {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                        verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                    ) {
+                        KlickBadge(tone = KlickBadgeTone.Error)
+                        KlickBadge(tone = KlickBadgeTone.Primary)
+                        KlickBadge(tone = KlickBadgeTone.Success)
+                        KlickBadge(tone = KlickBadgeTone.Warning)
+                        KlickBadge(tone = KlickBadgeTone.Info)
+                        KlickBadge(tone = KlickBadgeTone.Neutral)
+                        KlickBadge(count = unreadCount, tone = KlickBadgeTone.Error)
+                        KlickBadge(count = 99, tone = KlickBadgeTone.Primary)
+                        KlickBadge(count = 128, tone = KlickBadgeTone.Info)
+                        KlickBadge(text = "NEW", tone = KlickBadgeTone.Warning)
+                        KlickBadge(text = "VIP", tone = KlickBadgeTone.Success)
+                        KlickBadge(count = 8, tone = KlickBadgeTone.Neutral, showBorder = false)
+                    }
+                    Row(
+                        modifier = Modifier.padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterLg),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        KlickBadgeBox(
+                            visible = badgeVisible,
+                            badge = { KlickBadge(tone = KlickBadgeTone.Error) },
+                        ) {
+                            KlickIconButton(
+                                icon = KlickIcons.Inbox,
+                                contentDescription = "收件箱",
+                                onClick = { onShowToast("未读通知：红点提醒", KlickToastTone.Default) },
+                            )
+                        }
+                        KlickBadgeBox(
+                            visible = badgeVisible,
+                            badge = { KlickBadge(count = unreadCount, tone = KlickBadgeTone.Error) },
+                        ) {
+                            KlickIconButton(
+                                icon = KlickIcons.Bookmark,
+                                contentDescription = "收藏",
+                                backgroundColor = colors.primary,
+                                onClick = { onShowToast("当前角标计数：$unreadCount", KlickToastTone.Default) },
+                            )
+                        }
+                        KlickBadgeBox(
+                            visible = badgeVisible,
+                            badge = { KlickBadge(count = 128, tone = KlickBadgeTone.Primary) },
+                        ) {
+                            KlickIconBadge(
+                                icon = KlickIcons.Layers,
+                                accent = KlickAccent.Mint,
+                                bordered = true,
+                            )
+                        }
+                        KlickBadgeBox(
+                            visible = badgeVisible,
+                            badge = { KlickBadge(text = "NEW", tone = KlickBadgeTone.Warning) },
+                        ) {
+                            KlickIconBadge(
+                                icon = KlickIcons.Star,
+                                accent = KlickAccent.Blue,
+                                bordered = true,
+                            )
+                        }
+                        KlickBadgeBox(
+                            visible = badgeVisible,
+                            badge = { KlickBadge(tone = KlickBadgeTone.Success) },
+                        ) {
+                            KlickIconButton(
+                                icon = KlickIcons.Person,
+                                contentDescription = "个人",
+                                shape = CircleShape,
+                                onClick = { onShowToast("圆形按钮角标", KlickToastTone.Success) },
+                            )
+                        }
+                    }
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                        verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                    ) {
+                        KlickButton(
+                            text = "+1",
+                            variant = KlickButtonVariant.Surface,
+                            onClick = { unreadCount += 1 },
+                        )
+                        KlickButton(
+                            text = "置为 99",
+                            variant = KlickButtonVariant.Surface,
+                            onClick = { unreadCount = 99 },
+                        )
+                        KlickButton(
+                            text = "置为 108",
+                            variant = KlickButtonVariant.Accent,
+                            accent = KlickAccent.Yellow,
+                            onClick = { unreadCount = 108 },
+                        )
+                        KlickButton(
+                            text = "归零",
+                            variant = KlickButtonVariant.Surface,
+                            onClick = { unreadCount = 0 },
+                        )
+                        KlickButton(
+                            text = if (badgeVisible) "隐藏角标" else "显示角标",
+                            variant = KlickButtonVariant.Primary,
+                            onClick = { badgeVisible = !badgeVisible },
                         )
                     }
                 }

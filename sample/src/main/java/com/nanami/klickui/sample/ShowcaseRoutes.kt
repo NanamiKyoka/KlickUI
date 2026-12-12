@@ -94,7 +94,7 @@ object ShowcaseCatalog {
             subtitle = "顶栏、快滚、刷新与批量栏",
             icon = Icons.Outlined.ViewCarousel,
             accent = KlickAccent.Blue,
-            keywords = listOf("topbar", "tabrow", "searchbar", "pullrefresh", "fastscroller", "bottomactionmenu", "scaffold", "导航", "顶栏", "刷新", "快滚", "批量"),
+            keywords = listOf("topbar", "tabrow", "searchbar", "pullrefresh", "fastscroller", "bottomactionmenu", "scaffold", "groupedlist", "导航", "顶栏", "刷新", "快滚", "批量", "分组列表"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.OverlaysAndDialogs,
@@ -118,7 +118,7 @@ object ShowcaseCatalog {
             subtitle = "进度、指标卡、键值表与空态",
             icon = KlickIcons.Bolt,
             accent = KlickAccent.ElectricPurple,
-            keywords = listOf("progress", "loading", "statusbadge", "statcard", "keyvaluetable", "resultcard", "emptystate", "divider", "进度", "加载", "指标", "表格", "空状态", "分割线"),
+            keywords = listOf("progress", "loading", "statusbadge", "badge", "badgebox", "statcard", "keyvaluetable", "resultcard", "emptystate", "divider", "进度", "加载", "角标", "红点", "指标", "表格", "空状态", "分割线"),
         ),
     )
 }
