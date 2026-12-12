@@ -31,4 +31,24 @@
     <string name="klick_none_selected">None selected</string>
     <string name="klick_not_set">Not set</string>
     <string name="klick_selected">Selected</string>
+    <string name="klick_today">Today</string>
+    <string name="klick_clear">Clear</string>
+    <string name="klick_select_date">Select date</string>
+    <string name="klick_select_date_range">Select date range</string>
+    <string name="klick_select_time">Select time</string>
+    <string name="klick_previous_month">Previous month</string>
+    <string name="klick_next_month">Next month</string>
+    <string name="klick_switch_year">Switch year</string>
+    <string name="klick_year_month_format">%1$04d-%2$02d</string>
+    <string name="klick_am">AM</string>
+    <string name="klick_pm">PM</string>
+    <string name="klick_hour">Hour</string>
+    <string name="klick_minute">Minute</string>
+    <string name="klick_weekday_mon_short">Mon</string>
+    <string name="klick_weekday_tue_short">Tue</string>
+    <string name="klick_weekday_wed_short">Wed</string>
+    <string name="klick_weekday_thu_short">Thu</string>
+    <string name="klick_weekday_fri_short">Fri</string>
+    <string name="klick_weekday_sat_short">Sat</string>
+    <string name="klick_weekday_sun_short">Sun</string>
 </resources>
