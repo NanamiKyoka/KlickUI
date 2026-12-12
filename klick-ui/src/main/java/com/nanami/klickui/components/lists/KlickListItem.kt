@@ -1,7 +1,9 @@
 package com.nanami.klickui.components.lists
 
 import android.content.res.Configuration
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,11 +35,13 @@ import com.nanami.klickui.components.foundation.KlickIcon
 import com.nanami.klickui.components.foundation.KlickSurface
 import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
+import com.nanami.klickui.components.foundation.rememberKlickPressProgress
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickTheme
 import com.nanami.klickui.theme.LocalKlickContentColor
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun KlickListItem(
     headline: String,
@@ -64,37 +69,32 @@ fun KlickListItem(
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
-    val resolvedBg = when {
+    val groupedContext = LocalKlickGroupedRowContext.current
+    val baseBg = when {
         !enabled -> colors.disabledContainer
         backgroundColor != null -> backgroundColor
         selected -> accent.resolve(colors)
+        groupedContext != null -> Color.Transparent
         else -> colors.surface
     }
-    val resolvedContentColor = when {
-        !enabled -> colors.onSurfaceDisabled
-        else -> colors.contentColorFor(resolvedBg)
+    val effectiveBg = if (baseBg == Color.Transparent && groupedContext != null) {
+        groupedContext.containerColor
+    } else {
+        baseBg
+    }
+    val resolvedContentColor = if (!enabled) {
+        colors.onSurfaceDisabled
+    } else {
+        colors.contentColorFor(effectiveBg)
     }
     val resolvedBorderColor = when {
         !enabled -> colors.outlineDisabled
         borderColor != null -> borderColor
-        else -> colors.borderColorFor(resolvedBg)
+        else -> colors.borderColorFor(effectiveBg)
     }
     val isClickable = onClick != null || onLongClick != null
 
-    KlickSurface(
-        modifier = modifier.fillMaxWidth(),
-        shape = shape,
-        backgroundColor = resolvedBg,
-        contentColor = resolvedContentColor,
-        borderColor = resolvedBorderColor,
-        shadowEnabled = shadowEnabled && enabled,
-        enabled = enabled,
-        onClick = onClick,
-        onLongClick = onLongClick,
-        role = if (isClickable) Role.Button else null,
-        interactionSource = interactionSource,
-        contentPadding = contentPadding,
-    ) {
+    val rowContent: @Composable () -> Unit = {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -159,6 +159,68 @@ fun KlickListItem(
                     )
                 }
             }
+        }
+    }
+
+    if (groupedContext != null) {
+        val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
+        val pressProgress = rememberKlickPressProgress(
+            interactionSource = resolvedInteraction,
+            enabled = enabled && isClickable,
+        )
+        val animatedBg = if (enabled && isClickable) {
+            resolveKlickGroupedRowPressedColor(
+                baseColor = baseBg,
+                groupContainerColor = groupedContext.containerColor,
+                colors = colors,
+                pressProgress = pressProgress.value,
+            )
+        } else {
+            baseBg
+        }
+        val clickableModifier = if (isClickable) {
+            Modifier.combinedClickable(
+                interactionSource = resolvedInteraction,
+                indication = null,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick ?: {},
+                onLongClick = onLongClick,
+            )
+        } else {
+            Modifier
+        }
+
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(animatedBg)
+                .then(clickableModifier)
+                .padding(contentPadding),
+        ) {
+            CompositionLocalProvider(
+                LocalKlickContentColor provides resolvedContentColor,
+                LocalKlickGroupedRowContext provides null,
+            ) {
+                rowContent()
+            }
+        }
+    } else {
+        KlickSurface(
+            modifier = modifier.fillMaxWidth(),
+            shape = shape,
+            backgroundColor = baseBg,
+            contentColor = resolvedContentColor,
+            borderColor = resolvedBorderColor,
+            shadowEnabled = shadowEnabled && enabled,
+            enabled = enabled,
+            onClick = onClick,
+            onLongClick = onLongClick,
+            role = if (isClickable) Role.Button else null,
+            interactionSource = interactionSource,
+            contentPadding = contentPadding,
+        ) {
+            rowContent()
         }
     }
 }

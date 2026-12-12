@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,7 @@ import com.nanami.klickui.components.foundation.KlickSurface
 import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
 import com.nanami.klickui.components.foundation.klickHardShadowOverflow
+import com.nanami.klickui.components.lists.LocalKlickGroupedRowContext
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickAccentStyle
@@ -54,6 +56,7 @@ import com.nanami.klickui.theme.KlickColorSeed
 import com.nanami.klickui.theme.KlickMotion
 import com.nanami.klickui.theme.KlickTheme
 import com.nanami.klickui.theme.KlickThemeSpec
+import com.nanami.klickui.theme.LocalKlickContentColor
 
 /**
  * 主题色板预设条目，封装预设标识、显示名称与对应的 [KlickThemeSpec] 配方。
@@ -271,17 +274,9 @@ private fun KlickThemePaletteRowContent(
     val selectedLabel = presets.getOrNull(selectedIndex)?.label
     val hasStaticSubtitle = !subtitle.isNullOrBlank()
     val headerSubtitle = if (hasStaticSubtitle) subtitle else selectedLabel
+    val groupedContext = LocalKlickGroupedRowContext.current
 
-    KlickSurface(
-        modifier = modifier.fillMaxWidth(),
-        shape = KlickTheme.shapes.medium,
-        backgroundColor = if (enabled) colors.surface else colors.disabledContainer,
-        contentColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
-        borderColor = if (enabled) colors.outline else colors.outlineDisabled,
-        shadowEnabled = enabled,
-        enabled = enabled,
-        contentPadding = PaddingValues(0.dp),
-    ) {
+    val body: @Composable () -> Unit = {
         Column(modifier = Modifier.fillMaxWidth()) {
             KlickSettingRowHeader(
                 title = title,
@@ -289,6 +284,11 @@ private fun KlickThemePaletteRowContent(
                 accent = accent,
                 subtitle = headerSubtitle,
                 enabled = enabled,
+                contentColor = if (enabled) {
+                    if (groupedContext != null) colors.contentColorFor(groupedContext.containerColor) else colors.onSurface
+                } else {
+                    colors.onSurfaceDisabled
+                },
                 modifier = Modifier.padding(horizontal = spacing.gutterLg, vertical = spacing.gutterMd),
                 trailing = {
                     if (trailing != null) {
@@ -339,6 +339,39 @@ private fun KlickThemePaletteRowContent(
                     }
                 }
             }
+        }
+    }
+
+    if (groupedContext != null) {
+        val contentColor = if (enabled) {
+            colors.contentColorFor(groupedContext.containerColor)
+        } else {
+            colors.onSurfaceDisabled
+        }
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(if (enabled) Color.Transparent else colors.disabledContainer),
+        ) {
+            CompositionLocalProvider(
+                LocalKlickContentColor provides contentColor,
+                LocalKlickGroupedRowContext provides null,
+            ) {
+                body()
+            }
+        }
+    } else {
+        KlickSurface(
+            modifier = modifier.fillMaxWidth(),
+            shape = KlickTheme.shapes.medium,
+            backgroundColor = if (enabled) colors.surface else colors.disabledContainer,
+            contentColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
+            borderColor = if (enabled) colors.outline else colors.outlineDisabled,
+            shadowEnabled = enabled,
+            enabled = enabled,
+            contentPadding = PaddingValues(0.dp),
+        ) {
+            body()
         }
     }
 }

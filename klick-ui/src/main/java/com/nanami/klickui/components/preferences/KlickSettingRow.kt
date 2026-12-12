@@ -2,6 +2,8 @@ package com.nanami.klickui.components.preferences
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,8 +16,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -27,9 +32,13 @@ import com.nanami.klickui.components.foundation.KlickIcon
 import com.nanami.klickui.components.foundation.KlickSurface
 import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
+import com.nanami.klickui.components.foundation.rememberKlickPressProgress
+import com.nanami.klickui.components.lists.LocalKlickGroupedRowContext
+import com.nanami.klickui.components.lists.resolveKlickGroupedRowPressedColor
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickTheme
+import com.nanami.klickui.theme.LocalKlickContentColor
 
 @Composable
 fun KlickSettingRow(
@@ -44,27 +53,87 @@ fun KlickSettingRow(
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
+    val groupedContext = LocalKlickGroupedRowContext.current
 
-    KlickSurface(
-        modifier = modifier.fillMaxWidth(),
-        shape = KlickTheme.shapes.medium,
-        backgroundColor = if (enabled) colors.surface else colors.disabledContainer,
-        contentColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
-        borderColor = if (enabled) colors.outline else colors.outlineDisabled,
-        shadowEnabled = enabled,
-        enabled = enabled,
-        onClick = onClick,
-        role = if (onClick != null) Role.Button else null,
-        contentPadding = PaddingValues(horizontal = spacing.gutterLg, vertical = spacing.gutterMd),
-    ) {
-        KlickSettingRowHeader(
-            title = title,
-            icon = icon,
-            accent = accent,
-            subtitle = subtitle,
-            enabled = enabled,
-            trailing = trailing,
+    if (groupedContext != null) {
+        val resolvedInteraction = remember { MutableInteractionSource() }
+        val isClickable = onClick != null
+        val pressProgress = rememberKlickPressProgress(
+            interactionSource = resolvedInteraction,
+            enabled = enabled && isClickable,
         )
+        val baseBg = if (enabled) Color.Transparent else colors.disabledContainer
+        val rowBg = if (enabled && isClickable) {
+            resolveKlickGroupedRowPressedColor(
+                baseColor = baseBg,
+                groupContainerColor = groupedContext.containerColor,
+                colors = colors,
+                pressProgress = pressProgress.value,
+            )
+        } else {
+            baseBg
+        }
+        val contentColor = if (enabled) {
+            colors.contentColorFor(groupedContext.containerColor)
+        } else {
+            colors.onSurfaceDisabled
+        }
+        val clickableModifier = if (onClick != null) {
+            Modifier.clickable(
+                interactionSource = resolvedInteraction,
+                indication = null,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick,
+            )
+        } else {
+            Modifier
+        }
+
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(rowBg)
+                .then(clickableModifier)
+                .padding(horizontal = spacing.gutterLg, vertical = spacing.gutterMd),
+        ) {
+            CompositionLocalProvider(
+                LocalKlickContentColor provides contentColor,
+                LocalKlickGroupedRowContext provides null,
+            ) {
+                KlickSettingRowHeader(
+                    title = title,
+                    icon = icon,
+                    accent = accent,
+                    subtitle = subtitle,
+                    enabled = enabled,
+                    contentColor = contentColor,
+                    trailing = trailing,
+                )
+            }
+        }
+    } else {
+        KlickSurface(
+            modifier = modifier.fillMaxWidth(),
+            shape = KlickTheme.shapes.medium,
+            backgroundColor = if (enabled) colors.surface else colors.disabledContainer,
+            contentColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
+            borderColor = if (enabled) colors.outline else colors.outlineDisabled,
+            shadowEnabled = enabled,
+            enabled = enabled,
+            onClick = onClick,
+            role = if (onClick != null) Role.Button else null,
+            contentPadding = PaddingValues(horizontal = spacing.gutterLg, vertical = spacing.gutterMd),
+        ) {
+            KlickSettingRowHeader(
+                title = title,
+                icon = icon,
+                accent = accent,
+                subtitle = subtitle,
+                enabled = enabled,
+                trailing = trailing,
+            )
+        }
     }
 }
 
@@ -76,6 +145,7 @@ internal fun KlickSettingRowHeader(
     subtitle: String?,
     enabled: Boolean,
     modifier: Modifier = Modifier,
+    contentColor: Color = if (enabled) KlickTheme.colors.onSurface else KlickTheme.colors.onSurfaceDisabled,
     trailing: @Composable () -> Unit = {},
 ) {
     val colors = KlickTheme.colors
@@ -105,7 +175,7 @@ internal fun KlickSettingRowHeader(
             KlickText(
                 text = title,
                 style = KlickTextStyle.TitleMedium,
-                color = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
+                color = contentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
