@@ -1,7 +1,5 @@
 # KlickUI
 
-[![CI](https://github.com/NanamiKyoka/KlickUI/actions/workflows/ci.yml/badge.svg)](https://github.com/NanamiKyoka/KlickUI/actions/workflows/ci.yml)
-
 [English](README.md) | 简体中文
 
 基于 `androidx.compose.ui` 与 `androidx.compose.foundation` 构建的 Soft Neo-Brutalism 风格 Jetpack Compose UI 组件库。
@@ -155,13 +153,9 @@ fun SampleScreen() {
 
 ## 预览图
 
-后续将在此补充 `:sample` 实际运行截图：
-
-<!--
-| Light | Dark | AMOLED |
-| :---: | :---: | :---: |
-| ![Light](docs/screenshots/light.png) | ![Dark](docs/screenshots/dark.png) | ![AMOLED](docs/screenshots/amoled.png) |
--->
+| 组件目录（浅色） | 组件目录（深色） | 主题与设置（AMOLED） | 表单与控件 |
+| :---: | :---: | :---: | :---: |
+| <img src="res/images/catalog-light.png" width="210" alt="组件目录 浅色" /> | <img src="res/images/catalog-dark.png" width="210" alt="组件目录 深色" /> | <img src="res/images/theme-amoled.png" width="210" alt="主题与设置 AMOLED" /> | <img src="res/images/controls-light.png" width="210" alt="表单与控件" /> |
 
 ## 开发与验证
 

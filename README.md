@@ -1,7 +1,5 @@
 # KlickUI
 
-[![CI](https://github.com/NanamiKyoka/KlickUI/actions/workflows/ci.yml/badge.svg)](https://github.com/NanamiKyoka/KlickUI/actions/workflows/ci.yml)
-
 English | [简体中文](README_ZH.md)
 
 Soft Neo-Brutalist Jetpack Compose UI component library built solely on `androidx.compose.ui` and `androidx.compose.foundation`.
@@ -155,13 +153,9 @@ All components live under `com.nanami.klickui.components.<package>`:
 
 ## Screenshots
 
-Screenshots captured from `:sample` will be added here.
-
-<!--
-| Light | Dark | AMOLED |
-| :---: | :---: | :---: |
-| ![Light](docs/screenshots/light.png) | ![Dark](docs/screenshots/dark.png) | ![AMOLED](docs/screenshots/amoled.png) |
--->
+| Catalog (Light) | Catalog (Dark) | Theme & Settings (AMOLED) | Forms & Controls |
+| :---: | :---: | :---: | :---: |
+| <img src="res/images/catalog-light.png" width="210" alt="Catalog Light" /> | <img src="res/images/catalog-dark.png" width="210" alt="Catalog Dark" /> | <img src="res/images/theme-amoled.png" width="210" alt="Theme AMOLED" /> | <img src="res/images/controls-light.png" width="210" alt="Forms and Controls" /> |
 
 ## Development & Verification
 
