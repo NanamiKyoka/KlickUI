@@ -86,7 +86,7 @@ object ShowcaseCatalog {
             subtitle = "开关、选择、滑块与输入",
             icon = KlickIcons.Tune,
             accent = KlickAccent.Mint,
-            keywords = listOf("switch", "checkbox", "tristate", "radio", "chip", "segmented", "slider", "rangeslider", "textfield", "stepper", "unit", "dropzone", "表单", "开关", "复选", "滑块", "输入"),
+            keywords = listOf("switch", "checkbox", "tristate", "radio", "chip", "segmented", "slider", "rangeslider", "textfield", "stepper", "unit", "dropzone", "datepicker", "daterangepicker", "timepicker", "表单", "开关", "复选", "滑块", "输入", "日期", "时间"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.NavigationAndLists,

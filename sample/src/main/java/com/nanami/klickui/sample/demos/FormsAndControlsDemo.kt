@@ -24,6 +24,13 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.nanami.klickui.components.controls.KlickCheckbox
 import com.nanami.klickui.components.controls.KlickChip
+import com.nanami.klickui.components.controls.KlickDate
+import com.nanami.klickui.components.controls.KlickDatePicker
+import com.nanami.klickui.components.controls.KlickDatePickerDialog
+import com.nanami.klickui.components.controls.KlickDateRangePicker
+import com.nanami.klickui.components.controls.KlickDateRangePickerDialog
+import com.nanami.klickui.components.controls.KlickButton
+import com.nanami.klickui.components.controls.KlickButtonVariant
 import com.nanami.klickui.components.controls.KlickLabeledSlider
 import com.nanami.klickui.components.controls.KlickRadioButton
 import com.nanami.klickui.components.controls.KlickRangeSlider
@@ -32,6 +39,8 @@ import com.nanami.klickui.components.controls.KlickSlider
 import com.nanami.klickui.components.controls.KlickStepperInput
 import com.nanami.klickui.components.controls.KlickSwitch
 import com.nanami.klickui.components.controls.KlickTextField
+import com.nanami.klickui.components.controls.KlickTimePicker
+import com.nanami.klickui.components.controls.KlickTimePickerDialog
 import com.nanami.klickui.components.controls.KlickTriStateCheckbox
 import com.nanami.klickui.components.controls.KlickTriStateFilterState
 import com.nanami.klickui.components.controls.KlickTriStateMark
@@ -76,6 +85,20 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     var selectedFile by remember {
         mutableStateOf<KlickSelectedFile?>(KlickSelectedFile("cover_raw_01.png", "4.8 MB", "PNG"))
     }
+
+    val demoToday = remember { KlickDate.today() }
+    var dateMode by remember { mutableStateOf("单日选择") }
+    var selectedDate by remember { mutableStateOf<KlickDate?>(demoToday) }
+    var rangeStart by remember { mutableStateOf<KlickDate?>(null) }
+    var rangeEnd by remember { mutableStateOf<KlickDate?>(null) }
+    var showDateDialog by remember { mutableStateOf(false) }
+    var showDateRangeDialog by remember { mutableStateOf(false) }
+
+    var is24Hour by remember { mutableStateOf(true) }
+    var minuteStep by remember { mutableIntStateOf(5) }
+    var pickedHour by remember { mutableIntStateOf(14) }
+    var pickedMinute by remember { mutableIntStateOf(30) }
+    var showTimeDialog by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(title = "KlickSwitch · Checkbox · TriState · Radio") {
@@ -257,5 +280,146 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                 },
             )
         }
+
+        DemoSection(title = "KlickDatePicker · 日期与范围选择器") {
+            KlickSegmentedControl(
+                options = listOf("单日选择", "范围选择"),
+                selectedOption = dateMode,
+                onOptionSelected = { dateMode = it },
+                accent = KlickAccent.Yellow,
+            )
+
+            if (dateMode == "单日选择") {
+                KlickDatePicker(
+                    selectedDate = selectedDate,
+                    onDateSelected = {
+                        selectedDate = it
+                        onShowToast("已选择日期：${it.formatIso()}", KlickToastTone.Default)
+                    },
+                    accent = KlickAccent.Yellow,
+                )
+            } else {
+                KlickDateRangePicker(
+                    startDate = rangeStart,
+                    endDate = rangeEnd,
+                    onRangeSelected = { start, end ->
+                        rangeStart = start
+                        rangeEnd = end
+                        if (start != null && end != null) {
+                            onShowToast("已选择范围：${start.formatIso()} ~ ${end.formatIso()}", KlickToastTone.Success)
+                        }
+                    },
+                    accent = KlickAccent.Mint,
+                )
+            }
+
+            val dateSummary = if (dateMode == "单日选择") {
+                "当前日期：${selectedDate?.formatIso() ?: "未选择"}"
+            } else {
+                val startText = rangeStart?.formatIso() ?: "未选择"
+                val endText = rangeEnd?.formatIso() ?: "未选择"
+                "当前范围：$startText ~ $endText"
+            }
+            KlickText(text = dateSummary, style = KlickTextStyle.LabelMedium, muted = true)
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+            ) {
+                KlickButton(
+                    text = "打开单日弹窗",
+                    variant = KlickButtonVariant.Primary,
+                    onClick = { showDateDialog = true },
+                )
+                KlickButton(
+                    text = "打开范围弹窗",
+                    variant = KlickButtonVariant.Accent,
+                    accent = KlickAccent.Mint,
+                    onClick = { showDateRangeDialog = true },
+                )
+            }
+        }
+
+        DemoSection(title = "KlickTimePicker · 滚轮时间选择器") {
+            KlickSegmentedControl(
+                options = listOf("24 小时制", "12 小时制"),
+                selectedOption = if (is24Hour) "24 小时制" else "12 小时制",
+                onOptionSelected = { is24Hour = it == "24 小时制" },
+                accent = KlickAccent.Blue,
+            )
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+            ) {
+                listOf(1, 5, 15).forEach { step ->
+                    KlickChip(
+                        label = "$step 分步长",
+                        selected = minuteStep == step,
+                        selectedAccent = KlickAccent.Blue,
+                        onClick = { minuteStep = step },
+                    )
+                }
+            }
+
+            KlickTimePicker(
+                hour = pickedHour,
+                minute = pickedMinute,
+                onTimeChange = { h, m ->
+                    pickedHour = h
+                    pickedMinute = m
+                },
+                is24Hour = is24Hour,
+                minuteStep = minuteStep,
+                accent = KlickAccent.Blue,
+            )
+
+            KlickButton(
+                text = "打开时间选择弹窗",
+                variant = KlickButtonVariant.Primary,
+                onClick = { showTimeDialog = true },
+            )
+        }
     }
+
+    KlickDatePickerDialog(
+        visible = showDateDialog,
+        onDismissRequest = { showDateDialog = false },
+        initialSelectedDate = selectedDate,
+        accent = KlickAccent.Yellow,
+        onConfirm = { chosen ->
+            selectedDate = chosen
+            onShowToast("弹窗确认日期：${chosen.formatIso()}", KlickToastTone.Success)
+        },
+    )
+
+    KlickDateRangePickerDialog(
+        visible = showDateRangeDialog,
+        onDismissRequest = { showDateRangeDialog = false },
+        initialStartDate = rangeStart,
+        initialEndDate = rangeEnd,
+        accent = KlickAccent.Mint,
+        onConfirm = { start, end ->
+            rangeStart = start
+            rangeEnd = end
+            onShowToast("弹窗确认范围：${start.formatIso()} ~ ${end.formatIso()}", KlickToastTone.Success)
+        },
+    )
+
+    KlickTimePickerDialog(
+        visible = showTimeDialog,
+        onDismissRequest = { showTimeDialog = false },
+        initialHour = pickedHour,
+        initialMinute = pickedMinute,
+        is24Hour = is24Hour,
+        minuteStep = minuteStep,
+        accent = KlickAccent.Blue,
+        onConfirm = { h, m ->
+            pickedHour = h
+            pickedMinute = m
+            val hh = h.toString().padStart(2, '0')
+            val mm = m.toString().padStart(2, '0')
+            onShowToast("弹窗确认时间：$hh:$mm", KlickToastTone.Success)
+        },
+    )
 }
