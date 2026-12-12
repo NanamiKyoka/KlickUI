@@ -27,6 +27,8 @@ import com.nanami.klickui.components.controls.KlickLabeledSlider
 import com.nanami.klickui.components.display.KlickBadge
 import com.nanami.klickui.components.display.KlickBadgeBox
 import com.nanami.klickui.components.display.KlickBadgeTone
+import com.nanami.klickui.components.display.KlickBanner
+import com.nanami.klickui.components.display.KlickBannerTone
 import com.nanami.klickui.components.display.KlickEmptyState
 import com.nanami.klickui.components.display.KlickIconBadge
 import com.nanami.klickui.components.display.KlickKeyValueRow
@@ -34,6 +36,10 @@ import com.nanami.klickui.components.display.KlickKeyValueTable
 import com.nanami.klickui.components.display.KlickLoadingIndicator
 import com.nanami.klickui.components.display.KlickProgressBar
 import com.nanami.klickui.components.display.KlickResultCard
+import com.nanami.klickui.components.display.KlickSkeletonBox
+import com.nanami.klickui.components.display.KlickSkeletonCard
+import com.nanami.klickui.components.display.KlickSkeletonCircle
+import com.nanami.klickui.components.display.KlickSkeletonText
 import com.nanami.klickui.components.display.KlickStatCard
 import com.nanami.klickui.components.display.KlickStatusBadge
 import com.nanami.klickui.components.foundation.KlickDivider
@@ -56,6 +62,9 @@ fun DataAndStatusDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     var badgeCount by remember { mutableIntStateOf(12) }
     var unreadCount by remember { mutableIntStateOf(5) }
     var badgeVisible by remember { mutableStateOf(true) }
+    var warningBannerVisible by remember { mutableStateOf(true) }
+    var skeletonAnimated by remember { mutableStateOf(true) }
+    var skeletonShowMedia by remember { mutableStateOf(true) }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(title = "KlickProgressBar · KlickLoadingIndicator") {
@@ -323,6 +332,98 @@ fun DataAndStatusDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                 onAction = { onShowToast("创建任务", KlickToastTone.Success) },
                 secondaryActionText = "重置筛选",
                 onSecondaryAction = { onShowToast("已重置筛选", KlickToastTone.Default) },
+            )
+        }
+
+        DemoSection(title = "KlickBanner 页面内联提示横幅") {
+            KlickBanner(
+                title = "同步已就绪",
+                message = "所有组件令牌配置已校验通过，可安全导出。",
+                tone = KlickBannerTone.Info,
+            )
+            KlickBanner(
+                title = "导出成功",
+                message = "已生成 12 张高清资源包并保存至本地目录。",
+                tone = KlickBannerTone.Success,
+            )
+            KlickBanner(
+                title = "离线模式",
+                message = "当前未连接到工作区服务，部分云端预设暂不可用。",
+                tone = KlickBannerTone.Warning,
+                actionLabel = "立即重连",
+                onAction = { onShowToast("正在重新连接工作区...", KlickToastTone.Warning) },
+                onDismiss = { warningBannerVisible = false },
+                visible = warningBannerVisible,
+            )
+            KlickBanner(
+                title = "权限缺失",
+                message = "需要授予文件写入权限才能覆盖历史导出记录。",
+                tone = KlickBannerTone.Error,
+                actionLabel = "去授权",
+                onAction = { onShowToast("已发起存储权限申请", KlickToastTone.Error) },
+            )
+            KlickBanner(
+                message = "紧凑型中性提示：不含标题，适用于页面内常驻说明。",
+                tone = KlickBannerTone.Neutral,
+            )
+            if (!warningBannerVisible) {
+                KlickButton(
+                    text = "恢复可关闭警告横幅",
+                    variant = KlickButtonVariant.Surface,
+                    onClick = { warningBannerVisible = true },
+                )
+            }
+        }
+
+        DemoSection(title = "KlickSkeleton 骨架屏占位") {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+            ) {
+                KlickButton(
+                    text = if (skeletonAnimated) "切换为静态模式" else "开启动画扫描",
+                    variant = KlickButtonVariant.Primary,
+                    onClick = { skeletonAnimated = !skeletonAnimated },
+                )
+                KlickButton(
+                    text = if (skeletonShowMedia) "隐藏卡片媒体块" else "显示卡片媒体块",
+                    variant = KlickButtonVariant.Surface,
+                    onClick = { skeletonShowMedia = !skeletonShowMedia },
+                )
+            }
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        KlickSkeletonCircle(
+                            size = 44.dp,
+                            animated = skeletonAnimated,
+                        )
+                        KlickSkeletonText(
+                            lines = 2,
+                            lastLineWidthFraction = 0.55f,
+                            animated = skeletonAnimated,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    KlickSkeletonBox(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(38.dp),
+                        animated = skeletonAnimated,
+                    )
+                }
+            }
+            KlickSkeletonCard(
+                showMedia = skeletonShowMedia,
+                lines = 3,
+                animated = skeletonAnimated,
             )
         }
     }

@@ -118,7 +118,7 @@ object ShowcaseCatalog {
             subtitle = "进度、指标卡、键值表与空态",
             icon = KlickIcons.Bolt,
             accent = KlickAccent.ElectricPurple,
-            keywords = listOf("progress", "loading", "statusbadge", "badge", "badgebox", "statcard", "keyvaluetable", "resultcard", "emptystate", "divider", "进度", "加载", "角标", "红点", "指标", "表格", "空状态", "分割线"),
+            keywords = listOf("progress", "loading", "statusbadge", "badge", "badgebox", "banner", "skeleton", "statcard", "keyvaluetable", "resultcard", "emptystate", "divider", "进度", "加载", "角标", "红点", "横幅", "骨架屏", "指标", "表格", "空状态", "分割线"),
         ),
     )
 }
