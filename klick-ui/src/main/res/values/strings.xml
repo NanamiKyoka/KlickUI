@@ -81,4 +81,8 @@
     <string name="klick_dismiss_tooltip">Dismiss tooltip</string>
     <string name="klick_popover">Popover</string>
     <string name="klick_swipe_close_actions">Close actions</string>
+    <string name="klick_otp_input_label">Verification code</string>
+    <string name="klick_otp_pin_label">PIN code</string>
+    <string name="klick_otp_progress">%1$d of %2$d characters entered</string>
+    <string name="klick_otp_error_default">Invalid verification code</string>
 </resources>

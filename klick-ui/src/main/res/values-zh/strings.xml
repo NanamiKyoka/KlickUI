@@ -81,4 +81,8 @@
     <string name="klick_dismiss_tooltip">关闭提示</string>
     <string name="klick_popover">弹出面板</string>
     <string name="klick_swipe_close_actions">收起操作</string>
+    <string name="klick_otp_input_label">验证码</string>
+    <string name="klick_otp_pin_label">PIN 码</string>
+    <string name="klick_otp_progress">已输入 %1$d / 共 %2$d 位</string>
+    <string name="klick_otp_error_default">验证码输入有误</string>
 </resources>

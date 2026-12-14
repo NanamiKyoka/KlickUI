@@ -37,6 +37,7 @@ import com.nanami.klickui.components.controls.KlickDateRangePickerDialog
 import com.nanami.klickui.components.controls.KlickButton
 import com.nanami.klickui.components.controls.KlickButtonVariant
 import com.nanami.klickui.components.controls.KlickLabeledSlider
+import com.nanami.klickui.components.controls.KlickOtpInput
 import com.nanami.klickui.components.controls.KlickRadioButton
 import com.nanami.klickui.components.controls.KlickRangeSlider
 import com.nanami.klickui.components.controls.KlickSegmentedControl
@@ -85,6 +86,9 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
 
     var nameInput by remember { mutableStateOf("KlickUI_export") }
     var passwordInput by remember { mutableStateOf("123") }
+    var otpCode by remember { mutableStateOf("482") }
+    var otpError by remember { mutableStateOf(false) }
+    var pinCode by remember { mutableStateOf("19") }
     var threadCount by remember { mutableIntStateOf(4) }
     var unitValue by remember { mutableStateOf("100") }
     var selectedUnit by remember { mutableStateOf("cm") }
@@ -273,6 +277,58 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                         onUnitSelected = { selectedUnit = it },
                         label = "尺寸输入",
                         accent = KlickAccent.Blue,
+                    )
+                }
+            }
+        }
+
+        DemoSection(title = "KlickOtpInput · 验证码与遮罩 PIN") {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        KlickText(text = "6 位数字验证码（支持粘贴与退格）", style = KlickTextStyle.TitleMedium)
+                        KlickChip(
+                            label = if (otpError) "错误态：开" else "错误态：关",
+                            selected = otpError,
+                            selectedAccent = KlickAccent.Coral,
+                            onClick = { otpError = !otpError },
+                        )
+                    }
+                    KlickOtpInput(
+                        value = otpCode,
+                        onValueChange = {
+                            otpCode = it
+                            if (otpError && it.length < 6) {
+                                otpError = false
+                            }
+                        },
+                        length = 6,
+                        isError = otpError,
+                        errorText = "验证码校验失败，请核对后重试",
+                        helperText = "输入 6 位数字后自动触发完成回调",
+                        onComplete = { code ->
+                            if (!otpError) {
+                                onShowToast("验证码已填满：$code", KlickToastTone.Success)
+                            }
+                        },
+                    )
+                    KlickText(text = "4 位遮罩 PIN 码", style = KlickTextStyle.TitleMedium)
+                    KlickOtpInput(
+                        value = pinCode,
+                        onValueChange = { pinCode = it },
+                        length = 4,
+                        masked = true,
+                        helperText = "已输入 ${pinCode.length} / 4 位",
+                        onComplete = { code ->
+                            onShowToast("PIN 已输入完成（${code.length} 位）", KlickToastTone.Default)
+                        },
                     )
                 }
             }
