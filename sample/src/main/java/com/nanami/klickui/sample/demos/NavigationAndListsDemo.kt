@@ -23,8 +23,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -51,7 +54,11 @@ import com.nanami.klickui.components.foundation.KlickTextStyle
 import com.nanami.klickui.components.lists.KlickGroupedList
 import com.nanami.klickui.components.lists.KlickListItem
 import com.nanami.klickui.components.lists.KlickPullRefresh
+import com.nanami.klickui.components.lists.KlickSwipeAction
+import com.nanami.klickui.components.lists.KlickSwipeActionItem
+import com.nanami.klickui.components.lists.KlickSwipeActionState
 import com.nanami.klickui.components.lists.KlickVerticalFastScroller
+import com.nanami.klickui.components.lists.rememberKlickSwipeActionState
 import com.nanami.klickui.components.navigation.KlickBottomActionItem
 import com.nanami.klickui.components.navigation.KlickBottomActionMenu
 import com.nanami.klickui.components.navigation.KlickBottomBarItem
@@ -76,10 +83,31 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private enum class NavListPane(val label: String) {
-    ListAndBatch("列表与批量"),
+    ListAndBatch("列表批量"),
+    SwipeActions("侧滑操作"),
     GroupedList("分组列表"),
-    NavigationAndScaffold("导航与骨架"),
+    NavigationAndScaffold("导航骨架"),
 }
+
+private data class SwipeDemoItem(
+    val id: Int,
+    val title: String,
+    val subtitle: String,
+    val pinned: Boolean = false,
+    val starred: Boolean = false,
+    val supportsStartSwipe: Boolean = true,
+)
+
+private fun buildSwipeDemoItems(): List<SwipeDemoItem> = listOf(
+    SwipeDemoItem(1, "KlickSwipeActionItem 手势冲突隔离", "右滑置顶/收藏，左滑归档/删除", pinned = true),
+    SwipeDemoItem(2, "列表互斥展开控制", "展开任意一项时自动收起其余已展开项", starred = true),
+    SwipeDemoItem(3, "无障碍 customActions 适配", "支持屏幕阅读器与键盘方向键/Escape 操作"),
+    SwipeDemoItem(4, "Soft Neo-Brutalism 硬阴影保护", "操作按钮与前景卡片均保留 1.5dp 描边与硬阴影"),
+    SwipeDemoItem(5, "仅支持左滑操作示例", "未配置 startActions 时向右滑动自动锁定", supportsStartSwipe = false),
+    SwipeDemoItem(6, "与 LazyColumn 纵向滚动共存", "轻微斜向滑动优先响应列表纵向滚动"),
+    SwipeDemoItem(7, "支持撤销的归档与删除", "点击归档或删除后可通过 Toast 撤销恢复"),
+    SwipeDemoItem(8, "点击重置或展开前景交互", "展开后点击前景区会自动收起而非触发正文点击"),
+)
 
 private data class ChapterRow(
     val id: Int,
@@ -380,6 +408,212 @@ fun NavigationAndListsDemo(
                                                 },
                                             )
                                         }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    NavListPane.SwipeActions -> {
+                        var swipeItems by remember { mutableStateOf(buildSwipeDemoItems()) }
+                        val rowStates = remember { mutableStateMapOf<Int, KlickSwipeActionState>() }
+                        var activeSwipeItemId by remember { mutableStateOf<Int?>(null) }
+
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            if (swipeItems.isEmpty()) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(spacing.pageMargin),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    KlickEmptyState(
+                                        title = "演示项已全部处理",
+                                        actionText = "重置演示项",
+                                        onAction = { swipeItems = buildSwipeDemoItems() },
+                                    )
+                                }
+                            } else {
+                                LazyColumn(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding = PaddingValues(spacing.pageMargin),
+                                    verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                                ) {
+                                    item(key = "swipe_header") {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(bottom = spacing.gutterXs),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Column(
+                                                modifier = Modifier.weight(1f),
+                                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                                            ) {
+                                                KlickText(text = "侧滑操作列表", style = KlickTextStyle.TitleMedium)
+                                                KlickText(
+                                                    text = "展开一项会自动收起其他项，点击列表项可查看交互反馈",
+                                                    style = KlickTextStyle.LabelSmall,
+                                                    muted = true,
+                                                )
+                                            }
+                                            KlickButton(
+                                                text = "重置列表",
+                                                variant = KlickButtonVariant.Surface,
+                                                onClick = {
+                                                    scope.launch {
+                                                        rowStates.values.forEach { it.close() }
+                                                        swipeItems = buildSwipeDemoItems()
+                                                        onShowToast("已重置侧滑演示列表", KlickToastTone.Default)
+                                                    }
+                                                },
+                                            )
+                                        }
+                                    }
+
+                                    items(swipeItems, key = { it.id }) { item ->
+                                        val swipeState = rememberKlickSwipeActionState()
+                                        DisposableEffect(item.id, swipeState) {
+                                            rowStates[item.id] = swipeState
+                                            onDispose {
+                                                if (rowStates[item.id] === swipeState) {
+                                                    rowStates.remove(item.id)
+                                                }
+                                                if (activeSwipeItemId == item.id) {
+                                                    activeSwipeItemId = null
+                                                }
+                                            }
+                                        }
+                                        LaunchedEffect(swipeState.isOpen) {
+                                            if (swipeState.isOpen) {
+                                                val prevId = activeSwipeItemId
+                                                activeSwipeItemId = item.id
+                                                if (prevId != null && prevId != item.id) {
+                                                    rowStates[prevId]?.close()
+                                                }
+                                            } else if (activeSwipeItemId == item.id) {
+                                                activeSwipeItemId = null
+                                            }
+                                        }
+
+                                        val startActions = remember(item.id, item.pinned, item.starred, item.supportsStartSwipe, colors) {
+                                            if (!item.supportsStartSwipe) {
+                                                emptyList()
+                                            } else {
+                                                listOf(
+                                                    KlickSwipeAction(
+                                                        label = if (item.pinned) "取消置顶" else "置顶",
+                                                        icon = KlickIcons.Bolt,
+                                                        containerColor = colors.accents.yellow,
+                                                        contentColor = colors.contentColorFor(colors.accents.yellow),
+                                                        onClick = {
+                                                            val nextPinned = !item.pinned
+                                                            swipeItems = swipeItems
+                                                                .map { if (it.id == item.id) it.copy(pinned = nextPinned) else it }
+                                                                .sortedByDescending { it.pinned }
+                                                            onShowToast(
+                                                                if (nextPinned) "已置顶：${item.title}" else "已取消置顶：${item.title}",
+                                                                KlickToastTone.Default,
+                                                            )
+                                                        },
+                                                    ),
+                                                    KlickSwipeAction(
+                                                        label = if (item.starred) "取消收藏" else "收藏",
+                                                        icon = KlickIcons.Star,
+                                                        containerColor = colors.accents.mint,
+                                                        contentColor = colors.contentColorFor(colors.accents.mint),
+                                                        onClick = {
+                                                            val nextStarred = !item.starred
+                                                            swipeItems = swipeItems.map {
+                                                                if (it.id == item.id) it.copy(starred = nextStarred) else it
+                                                            }
+                                                            onShowToast(
+                                                                if (nextStarred) "已收藏：${item.title}" else "已取消收藏：${item.title}",
+                                                                KlickToastTone.Success,
+                                                            )
+                                                        },
+                                                    ),
+                                                )
+                                            }
+                                        }
+
+                                        val endActions = remember(item.id, colors) {
+                                            listOf(
+                                                KlickSwipeAction(
+                                                    label = "归档",
+                                                    icon = KlickIcons.Inbox,
+                                                    containerColor = colors.accents.blue,
+                                                    contentColor = colors.contentColorFor(colors.accents.blue),
+                                                    onClick = {
+                                                        val snapshot = swipeItems
+                                                        swipeItems = swipeItems.filterNot { it.id == item.id }
+                                                        onShowActionToast("已归档：${item.title}", KlickToastTone.Default, "撤销") {
+                                                            swipeItems = snapshot
+                                                        }
+                                                    },
+                                                ),
+                                                KlickSwipeAction(
+                                                    label = "删除",
+                                                    icon = KlickIcons.Delete,
+                                                    containerColor = colors.error,
+                                                    contentColor = colors.onError,
+                                                    onClick = {
+                                                        val snapshot = swipeItems
+                                                        swipeItems = swipeItems.filterNot { it.id == item.id }
+                                                        onShowActionToast("已删除：${item.title}", KlickToastTone.Error, "撤销") {
+                                                            swipeItems = snapshot
+                                                        }
+                                                    },
+                                                ),
+                                            )
+                                        }
+
+                                        KlickSwipeActionItem(
+                                            state = swipeState,
+                                            startActions = startActions,
+                                            endActions = endActions,
+                                        ) {
+                                            KlickListItem(
+                                                headline = item.title,
+                                                supportingText = item.subtitle,
+                                                selected = item.pinned,
+                                                accent = KlickAccent.Yellow,
+                                                trailing = {
+                                                    if (item.pinned) {
+                                                        KlickStatusBadge(text = "置顶", accent = KlickAccent.Yellow)
+                                                    }
+                                                    if (item.starred) {
+                                                        KlickStatusBadge(text = "收藏", accent = KlickAccent.Mint)
+                                                    }
+                                                },
+                                                onClick = {
+                                                    onShowToast("点击前景：${item.title}", KlickToastTone.Default)
+                                                },
+                                            )
+                                        }
+                                    }
+
+                                    item(key = "swipe_footer_reset") {
+                                        KlickListItem(
+                                            headline = "恢复全部演示项",
+                                            supportingText = "点击此项重置列表状态并收起所有侧滑操作",
+                                            leading = {
+                                                KlickIconBadge(
+                                                    icon = KlickIcons.History,
+                                                    accent = KlickAccent.Blue,
+                                                    size = 36.dp,
+                                                    iconSize = 20.dp,
+                                                )
+                                            },
+                                            onClick = {
+                                                scope.launch {
+                                                    rowStates.values.forEach { it.close() }
+                                                    swipeItems = buildSwipeDemoItems()
+                                                    onShowToast("已恢复全部演示项", KlickToastTone.Success)
+                                                }
+                                            },
+                                        )
                                     }
                                 }
                             }
