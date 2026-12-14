@@ -61,4 +61,19 @@
     <string name="klick_banner_error">Error</string>
     <string name="klick_year_picker_expanded">Year picker expanded</string>
     <string name="klick_year_picker_collapsed">Year picker collapsed</string>
+    <string name="klick_select_color">Select color</string>
+    <string name="klick_color_sv_panel">Color saturation and brightness panel</string>
+    <string name="klick_color_sv_state">Saturation %1$d%%, Brightness %2$d%%</string>
+    <string name="klick_color_hue">Hue</string>
+    <string name="klick_color_hue_degrees">%1$d°</string>
+    <string name="klick_color_alpha">Opacity</string>
+    <string name="klick_color_hex_label">Hex color</string>
+    <string name="klick_color_hex_invalid">Enter a valid 6-digit hex color</string>
+    <string name="klick_color_hex_alpha_invalid">Enter a valid 6 or 8-digit hex color</string>
+    <string name="klick_color_original">Old</string>
+    <string name="klick_color_current">New</string>
+    <string name="klick_color_preview_sample">Aa</string>
+    <string name="klick_color_reset_to_original">Reset to original color</string>
+    <string name="klick_color_presets">Color presets</string>
+    <string name="klick_color_preset_desc">Preset color %1$s</string>
 </resources>

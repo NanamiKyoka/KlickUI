@@ -61,4 +61,19 @@
     <string name="klick_banner_error">错误</string>
     <string name="klick_year_picker_expanded">年份选择已展开</string>
     <string name="klick_year_picker_collapsed">年份选择已收起</string>
+    <string name="klick_select_color">选择颜色</string>
+    <string name="klick_color_sv_panel">饱和度与明度拾色面板</string>
+    <string name="klick_color_sv_state">饱和度 %1$d%%，明度 %2$d%%</string>
+    <string name="klick_color_hue">色相</string>
+    <string name="klick_color_hue_degrees">%1$d°</string>
+    <string name="klick_color_alpha">透明度</string>
+    <string name="klick_color_hex_label">Hex 色值</string>
+    <string name="klick_color_hex_invalid">请输入有效的 6 位 Hex 色值</string>
+    <string name="klick_color_hex_alpha_invalid">请输入有效的 6 位或 8 位 Hex 色值</string>
+    <string name="klick_color_original">原色</string>
+    <string name="klick_color_current">当前</string>
+    <string name="klick_color_preview_sample">Aa</string>
+    <string name="klick_color_reset_to_original">恢复原色</string>
+    <string name="klick_color_presets">预设色板</string>
+    <string name="klick_color_preset_desc">预设颜色 %1$s</string>
 </resources>

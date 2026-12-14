@@ -1,6 +1,8 @@
 package com.nanami.klickui.sample.demos
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -18,12 +20,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.nanami.klickui.components.controls.KlickCheckbox
 import com.nanami.klickui.components.controls.KlickChip
+import com.nanami.klickui.components.controls.KlickColorPicker
+import com.nanami.klickui.components.controls.KlickColorPickerDialog
 import com.nanami.klickui.components.controls.KlickDate
 import com.nanami.klickui.components.controls.KlickDatePicker
 import com.nanami.klickui.components.controls.KlickDatePickerDialog
@@ -45,6 +50,7 @@ import com.nanami.klickui.components.controls.KlickTriStateCheckbox
 import com.nanami.klickui.components.controls.KlickTriStateFilterState
 import com.nanami.klickui.components.controls.KlickTriStateMark
 import com.nanami.klickui.components.controls.KlickUnitInputRow
+import com.nanami.klickui.components.controls.formatKlickHexColor
 import com.nanami.klickui.components.controls.nextTriState
 import com.nanami.klickui.components.display.KlickFileDropzone
 import com.nanami.klickui.components.display.KlickSelectedFile
@@ -99,6 +105,11 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     var pickedHour by remember { mutableIntStateOf(14) }
     var pickedMinute by remember { mutableIntStateOf(30) }
     var showTimeDialog by remember { mutableStateOf(false) }
+
+    var pickedColor by remember { mutableStateOf(Color(0xFF3A86FF)) }
+    val originalDemoColor = remember { Color(0xFFFFE14D) }
+    var showColorAlpha by remember { mutableStateOf(false) }
+    var showColorDialog by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(title = "KlickSwitch · Checkbox · TriState · Radio") {
@@ -380,6 +391,67 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                 onClick = { showTimeDialog = true },
             )
         }
+
+        DemoSection(title = "KlickColorPicker · 取色器与弹窗") {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        KlickSurface(
+                            modifier = Modifier.size(32.dp),
+                            shape = KlickTheme.shapes.small,
+                            backgroundColor = pickedColor,
+                            shadowEnabled = false,
+                        ) {
+                            Box(modifier = Modifier.background(pickedColor))
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            KlickText(
+                                text = "当前选中：${formatKlickHexColor(pickedColor, includeAlpha = showColorAlpha)}",
+                                style = KlickTextStyle.TitleMedium,
+                            )
+                            KlickText(
+                                text = if (showColorAlpha) "已开启透明度通道 (#AARRGGBB)" else "纯色模式 (#RRGGBB)",
+                                style = KlickTextStyle.LabelSmall,
+                                muted = true,
+                            )
+                        }
+                    }
+                    KlickSwitch(
+                        checked = showColorAlpha,
+                        onCheckedChange = { enabled ->
+                            showColorAlpha = enabled
+                            if (!enabled) {
+                                pickedColor = pickedColor.copy(alpha = 1f)
+                            }
+                        },
+                        checkedAccent = KlickAccent.Mint,
+                    )
+                }
+            }
+
+            KlickColorPicker(
+                color = pickedColor,
+                onColorChange = { pickedColor = it },
+                originalColor = originalDemoColor,
+                showAlpha = showColorAlpha,
+            )
+
+            KlickButton(
+                text = "打开取色弹窗",
+                variant = KlickButtonVariant.Primary,
+                onClick = { showColorDialog = true },
+            )
+        }
     }
 
     KlickDatePickerDialog(
@@ -420,6 +492,22 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
             val hh = h.toString().padStart(2, '0')
             val mm = m.toString().padStart(2, '0')
             onShowToast("弹窗确认时间：$hh:$mm", KlickToastTone.Success)
+        },
+    )
+
+    KlickColorPickerDialog(
+        visible = showColorDialog,
+        onDismissRequest = { showColorDialog = false },
+        initialColor = pickedColor,
+        originalColor = originalDemoColor,
+        showAlpha = showColorAlpha,
+        accent = KlickAccent.Primary,
+        onConfirm = { chosen ->
+            pickedColor = chosen
+            onShowToast(
+                "弹窗确认颜色：${formatKlickHexColor(chosen, includeAlpha = showColorAlpha)}",
+                KlickToastTone.Success,
+            )
         },
     )
 }
