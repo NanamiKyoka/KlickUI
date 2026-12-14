@@ -41,11 +41,16 @@ import com.nanami.klickui.components.overlays.KlickBottomDrawer
 import com.nanami.klickui.components.overlays.KlickDialogActions
 import com.nanami.klickui.components.overlays.KlickModalDialog
 import com.nanami.klickui.components.overlays.KlickPersistentSheet
+import com.nanami.klickui.components.overlays.KlickPopover
 import com.nanami.klickui.components.overlays.KlickPopupMenu
 import com.nanami.klickui.components.overlays.KlickPopupMenuEntry
 import com.nanami.klickui.components.overlays.KlickPopupMenuGroup
 import com.nanami.klickui.components.overlays.KlickTabbedDialog
 import com.nanami.klickui.components.overlays.KlickToastTone
+import com.nanami.klickui.components.overlays.KlickTooltipBox
+import com.nanami.klickui.components.overlays.KlickTooltipPlacement
+import com.nanami.klickui.components.overlays.KlickTooltipTone
+import com.nanami.klickui.components.overlays.rememberKlickTooltipState
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickTheme
@@ -85,6 +90,11 @@ fun OverlaysAndDialogsDemo(
 
     var dropdownSelected by remember { mutableStateOf("WebP 高效") }
     var menuExpanded by remember { mutableStateOf(false) }
+
+    val controlledTooltipState = rememberKlickTooltipState()
+    var showFilterPopover by remember { mutableStateOf(false) }
+    var popoverFormat by remember { mutableStateOf("WebP") }
+    var popoverKeepExif by remember { mutableStateOf(true) }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(title = "ModalDialog · AlertDialog · BottomDrawer") {
@@ -268,6 +278,133 @@ fun OverlaysAndDialogsDemo(
                                 ),
                             ),
                         )
+                    }
+                }
+            }
+        }
+
+        DemoSection(title = "KlickTooltipBox · KlickPopover") {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                    KlickText(
+                        text = "长按或悬停图标显示提示气泡，也支持受控显隐与富内容锚点弹层",
+                        style = KlickTextStyle.LabelSmall,
+                        muted = true,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                        verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                    ) {
+                        KlickTooltipBox(
+                            text = "长按/悬停触发 · 默认表面色气泡",
+                            placement = KlickTooltipPlacement.Auto,
+                            tone = KlickTooltipTone.Surface,
+                        ) {
+                            KlickIconButton(
+                                icon = KlickIcons.ContentCopy,
+                                contentDescription = "复制配置",
+                                onClick = { onShowToast("已复制配置", KlickToastTone.Success) },
+                            )
+                        }
+
+                        KlickTooltipBox(
+                            text = "高对比度反转气泡，靠近边界自动翻转避让",
+                            placement = KlickTooltipPlacement.Bottom,
+                            tone = KlickTooltipTone.Inverse,
+                        ) {
+                            KlickIconButton(
+                                icon = KlickIcons.Bookmark,
+                                contentDescription = "收藏预设",
+                                onClick = { onShowToast("已收藏预设", KlickToastTone.Default) },
+                            )
+                        }
+
+                        KlickTooltipBox(
+                            tooltip = {
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    KlickText(text = "受控提示气泡", style = KlickTextStyle.LabelMedium)
+                                    KlickText(
+                                        text = "支持自定义内容槽位、点击外部或按 Escape 关闭",
+                                        style = KlickTextStyle.LabelSmall,
+                                    )
+                                }
+                            },
+                            state = controlledTooltipState,
+                            placement = KlickTooltipPlacement.Top,
+                            tone = KlickTooltipTone.Inverse,
+                        ) {
+                            KlickButton(
+                                text = if (controlledTooltipState.isVisible) "关闭提示" else "受控提示",
+                                variant = KlickButtonVariant.Surface,
+                                onClick = {
+                                    if (controlledTooltipState.isVisible) {
+                                        controlledTooltipState.dismiss()
+                                    } else {
+                                        controlledTooltipState.show()
+                                    }
+                                },
+                            )
+                        }
+
+                        Box {
+                            KlickButton(
+                                text = "富内容弹层",
+                                variant = KlickButtonVariant.Accent,
+                                accent = KlickAccent.Yellow,
+                                onClick = { showFilterPopover = true },
+                            )
+                            KlickPopover(
+                                visible = showFilterPopover,
+                                onDismissRequest = { showFilterPopover = false },
+                                placement = KlickTooltipPlacement.Bottom,
+                                contentPadding = PaddingValues(spacing.gutterMd),
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
+                                    KlickText(text = "导出快捷筛选", style = KlickTextStyle.LabelLarge)
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterXs),
+                                        verticalArrangement = Arrangement.spacedBy(spacing.gutterXs),
+                                    ) {
+                                        listOf("PNG", "WebP", "AVIF").forEach { format ->
+                                            KlickChip(
+                                                label = format,
+                                                selected = popoverFormat == format,
+                                                selectedAccent = KlickAccent.Mint,
+                                                onClick = { popoverFormat = format },
+                                            )
+                                        }
+                                    }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        KlickText(text = "保留 EXIF", style = KlickTextStyle.LabelMedium)
+                                        KlickSwitch(
+                                            checked = popoverKeepExif,
+                                            onCheckedChange = { popoverKeepExif = it },
+                                            checkedAccent = KlickAccent.Mint,
+                                        )
+                                    }
+                                    KlickButton(
+                                        text = "应用设置",
+                                        variant = KlickButtonVariant.Primary,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        onClick = {
+                                            showFilterPopover = false
+                                            val exifState = if (popoverKeepExif) "保留" else "移除"
+                                            onShowToast(
+                                                "已应用：$popoverFormat · EXIF $exifState",
+                                                KlickToastTone.Success,
+                                            )
+                                        },
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

@@ -146,7 +146,7 @@ All components live under `com.nanami.klickui.components.<package>`:
 | `navigation` | `KlickScaffold`, `KlickTopBar`, `KlickSearchTopBar`, `KlickActionTopBar`, `KlickFloatingBottomBar`, `KlickNavigationRail`, `KlickTabRow`, `KlickSearchBar`, `KlickBottomActionMenu` |
 | `lists` | `KlickGroupedList`, `KlickListItem`, `KlickExpandableCard`, `KlickCollapsibleBox`, `KlickPullRefresh`, `KlickVerticalFastScroller` |
 | `display` | `KlickBadge`, `KlickBadgeBox`, `KlickBanner`, `KlickSkeletonBox`, `KlickSkeletonText`, `KlickSkeletonCircle`, `KlickSkeletonCard`, `KlickStatusBadge`, `KlickIconBadge`, `KlickKeyValueTable`, `KlickProgressBar`, `KlickLoadingIndicator`, `KlickEmptyState`, `KlickFileDropzone`, `KlickResultCard`, `KlickStatCard`, `KlickToolGridCard` |
-| `overlays` | `KlickModalDialog`, `KlickAlertDialog`, `KlickTabbedDialog`, `KlickBottomDrawer`, `KlickAdaptiveSheet`, `KlickPersistentSheet`, `KlickPopupMenu`, `KlickPopupMenuContent`, `KlickToastBanner`, `KlickToastHost` |
+| `overlays` | `KlickModalDialog`, `KlickAlertDialog`, `KlickTabbedDialog`, `KlickBottomDrawer`, `KlickAdaptiveSheet`, `KlickPersistentSheet`, `KlickPopupMenu`, `KlickPopupMenuContent`, `KlickTooltipBox`, `KlickPopover`, `KlickToastBanner`, `KlickToastHost` |
 | `preferences` | `KlickSettingRow`, `KlickEditTextPreferenceRow`, `KlickListPreferenceRow`, `KlickMultiSelectPreferenceRow`, `KlickThemePaletteRow` |
 
 `com.nanami.klickui.theme` provides `KlickTheme`, `KlickThemeSpec`, `KlickThemeRevealHost`, and `KlickMotion`; `com.nanami.klickui.icons` provides built-in vector `KlickIcons`.

@@ -76,4 +76,8 @@
     <string name="klick_color_reset_to_original">Reset to original color</string>
     <string name="klick_color_presets">Color presets</string>
     <string name="klick_color_preset_desc">Preset color %1$s</string>
+    <string name="klick_tooltip">Tooltip</string>
+    <string name="klick_show_tooltip">Show tooltip</string>
+    <string name="klick_dismiss_tooltip">Dismiss tooltip</string>
+    <string name="klick_popover">Popover</string>
 </resources>

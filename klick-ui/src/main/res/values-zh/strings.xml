@@ -76,4 +76,8 @@
     <string name="klick_color_reset_to_original">恢复原色</string>
     <string name="klick_color_presets">预设色板</string>
     <string name="klick_color_preset_desc">预设颜色 %1$s</string>
+    <string name="klick_tooltip">提示气泡</string>
+    <string name="klick_show_tooltip">显示提示</string>
+    <string name="klick_dismiss_tooltip">关闭提示</string>
+    <string name="klick_popover">弹出面板</string>
 </resources>
