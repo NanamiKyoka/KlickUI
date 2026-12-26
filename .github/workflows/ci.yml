@@ -21,6 +21,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Verify AI docs sync
+        run: python3 scripts/sync_ai_docs.py --check
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
