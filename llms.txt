@@ -44,7 +44,7 @@
 - Pass remembered/immutable `List`/`Set` values and stable `key` lambdas in `LazyColumn` and `KlickGroupedList`.
 - **Dialog auto-dismiss rules**:
   - Manual dismiss required (`visible = false` in `onConfirm`): `KlickModalDialog`, `KlickAlertDialog`, `KlickAdaptiveSheet`, `KlickTabbedDialog`.
-  - Auto-dismisses on confirm: `KlickDatePickerDialog`, `KlickDateRangePickerDialog`, `KlickTimePickerDialog`, `KlickColorPickerDialog`, `KlickEditTextPreferenceRow`, `KlickListPreferenceRow`, `KlickMultiSelectPreferenceRow`.
+  - Auto-dismisses on confirm: `KlickDatePickerDialog`, `KlickDateRangePickerDialog`, `KlickTimePickerDialog`, `KlickColorPickerDialog`, `KlickEditTextPreferenceRow`, `KlickListPreferenceRow`, `KlickMultiSelectPreferenceRow`, `KlickColorPreferenceRow`.
 - **Nested `LazyColumn` crash trap**: `KlickModalDialog` (`scrollableContent = true`), `KlickAdaptiveSheet` (`scrollableContent = true`), `KlickAlertDialog` (always), `KlickTabbedDialog` (each page), and `KlickPopover` (always) wrap content in `verticalScroll`. Never put an unbounded `LazyColumn` inside (pass `scrollableContent = false` where supported or bound with `heightIn(max = ...)`).
 - **Anchor contract**: `KlickPopupMenu` and `KlickPopover` must be siblings of their trigger inside a `Box`; `KlickTooltipBox` wraps its trigger directly.
 - **Double-insets trap**: `KlickScaffold` defaults `contentWindowInsets = WindowInsets.systemBars`; pass `WindowInsets(0)` when nested inside a parent that already consumed system-bar insets.
@@ -98,6 +98,7 @@ fun AppScreen() {
 | 纯 Kotlin 日期/时间模型（无 `java.time.*`） | `KlickCalendarModel` (`KlickDate`, `KlickYearMonth`, `KlickDateRange`, `KlickTime`, `KlickDayOfWeek`, `KlickDayPeriod`) | `docs/ai/controls.md` |
 | 单日/范围日历选择器、滚轮时间选择器与弹窗 | `KlickDatePicker`, `KlickDateRangePicker`, `KlickDatePickerDialog`, `KlickDateRangePickerDialog`, `KlickTimePicker`, `KlickTimePickerDialog` | `docs/ai/controls.md` |
 | 锚点红点/数字角标、行内状态标签、图标徽章 | `KlickBadge`, `KlickBadgeBox`, `KlickBadgeTone`, `KlickStatusBadge`, `KlickIconBadge` | `docs/ai/display.md` |
+| 头像（尺寸/形状/首字母哈希色/状态角标）与堆叠头像组 | `KlickAvatar`, `KlickAvatarGroup`, `KlickAvatarItem`, `KlickAvatarSize`, `KlickAvatarShape` | `docs/ai/display.md` |
 | 页面内联状态横幅与空状态占位卡 | `KlickBanner`, `KlickBannerTone`, `KlickEmptyState` | `docs/ai/display.md` |
 | 确定/分段/不确定进度条与圆形加载指示器 | `KlickProgressBar`, `KlickLoadingIndicator` | `docs/ai/display.md` |
 | 骨架屏占位（方框 / 多行文本 / 圆形 / 卡片） | `KlickSkeletonBox`, `KlickSkeletonText`, `KlickSkeletonCircle`, `KlickSkeletonCard` | `docs/ai/display.md` |
@@ -119,5 +120,5 @@ fun AppScreen() {
 | 长按/悬停提示气泡与富内容交互式锚点弹层 | `KlickTooltipBox`, `KlickTooltipState`, `rememberKlickTooltipState`, `KlickPopover`, `KlickTooltipPlacement`, `KlickTooltipTone` | `docs/ai/overlays.md` |
 | 悬浮反馈 Toast 队列宿主与无状态 Toast 横幅 | `KlickToastHost`, `KlickToastHostState`, `rememberKlickToastHostState`, `KlickToastQueuePolicy`, `KlickToastBanner`, `KlickToastTone` | `docs/ai/overlays.md` |
 | 通用设置行（图标徽章 + 自定义右侧控件） | `KlickSettingRow` | `docs/ai/preferences.md` |
-| 文本输入 / 单选列表 / 多选列表偏好设置行 | `KlickEditTextPreferenceRow`, `KlickListPreferenceRow`, `KlickMultiSelectPreferenceRow` | `docs/ai/preferences.md` |
+| 文本输入 / 单选列表 / 多选列表 / 滑块 / 取色偏好设置行 | `KlickEditTextPreferenceRow`, `KlickListPreferenceRow`, `KlickMultiSelectPreferenceRow`, `KlickSliderPreferenceRow`, `KlickColorPreferenceRow` | `docs/ai/preferences.md` |
 | 主题色板预设横向选择行 | `KlickThemePaletteRow`, `KlickThemePalettePreset`, `KlickThemePaletteDefaults` | `docs/ai/preferences.md` |

@@ -24,6 +24,11 @@ import com.nanami.klickui.components.controls.KlickButton
 import com.nanami.klickui.components.controls.KlickButtonVariant
 import com.nanami.klickui.components.controls.KlickIconButton
 import com.nanami.klickui.components.controls.KlickLabeledSlider
+import com.nanami.klickui.components.display.KlickAvatar
+import com.nanami.klickui.components.display.KlickAvatarGroup
+import com.nanami.klickui.components.display.KlickAvatarItem
+import com.nanami.klickui.components.display.KlickAvatarShape
+import com.nanami.klickui.components.display.KlickAvatarSize
 import com.nanami.klickui.components.display.KlickBadge
 import com.nanami.klickui.components.display.KlickBadgeBox
 import com.nanami.klickui.components.display.KlickBadgeTone
@@ -65,6 +70,19 @@ fun DataAndStatusDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     var warningBannerVisible by remember { mutableStateOf(true) }
     var skeletonAnimated by remember { mutableStateOf(true) }
     var skeletonShowMedia by remember { mutableStateOf(true) }
+    var avatarMaxVisible by remember { mutableIntStateOf(4) }
+    var avatarShape by remember { mutableStateOf(KlickAvatarShape.Circle) }
+    val avatarMembers = remember {
+        listOf(
+            KlickAvatarItem("1", "Nanami Kyoka"),
+            KlickAvatarItem("2", "七海"),
+            KlickAvatarItem("3", "Alice Chen"),
+            KlickAvatarItem("4", "Bob Lin"),
+            KlickAvatarItem("5", "Carol Wu"),
+            KlickAvatarItem("6", "David Park"),
+            KlickAvatarItem("7", null),
+        )
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(title = "KlickProgressBar · KlickLoadingIndicator") {
@@ -425,6 +443,99 @@ fun DataAndStatusDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                 lines = 3,
                 animated = skeletonAnimated,
             )
+        }
+
+        DemoSection(title = "KlickAvatar · KlickAvatarGroup 头像与堆叠头像组") {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+                        verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                    ) {
+                        KlickAvatar(
+                            name = "Nanami",
+                            size = KlickAvatarSize.ExtraSmall,
+                            avatarShape = avatarShape,
+                        )
+                        KlickAvatar(
+                            name = "Alice Chen",
+                            size = KlickAvatarSize.Small,
+                            avatarShape = avatarShape,
+                        )
+                        KlickAvatar(
+                            name = "七海",
+                            size = KlickAvatarSize.Medium,
+                            avatarShape = avatarShape,
+                            badge = { KlickBadge(tone = KlickBadgeTone.Success) },
+                            onClick = { onShowToast("点击头像：七海", KlickToastTone.Success) },
+                        )
+                        KlickAvatar(
+                            name = "Bob Lin",
+                            size = KlickAvatarSize.Large,
+                            avatarShape = avatarShape,
+                            shadowEnabled = true,
+                            onClick = { onShowToast("点击带硬阴影头像：Bob Lin", KlickToastTone.Default) },
+                        )
+                        KlickAvatar(
+                            size = KlickAvatarSize.ExtraLarge,
+                            avatarShape = avatarShape,
+                            accent = KlickAccent.Purple,
+                        )
+                    }
+
+                    KlickDivider(thickness = 1.dp, color = colors.divider)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        KlickAvatarGroup(
+                            avatars = avatarMembers,
+                            maxVisible = avatarMaxVisible,
+                            size = KlickAvatarSize.Medium,
+                            avatarShape = avatarShape,
+                            ringColor = colors.surface,
+                            onOverflowClick = {
+                                onShowToast("另有 ${avatarMembers.size - avatarMaxVisible} 位成员", KlickToastTone.Default)
+                            },
+                        )
+                        KlickText(
+                            text = "最多展示 $avatarMaxVisible 位",
+                            style = KlickTextStyle.LabelSmall,
+                            muted = true,
+                        )
+                    }
+
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                        verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                    ) {
+                        KlickButton(
+                            text = if (avatarShape == KlickAvatarShape.Circle) "切换圆角方形" else "切换圆形",
+                            variant = KlickButtonVariant.Surface,
+                            onClick = {
+                                avatarShape = if (avatarShape == KlickAvatarShape.Circle) {
+                                    KlickAvatarShape.RoundedSquare
+                                } else {
+                                    KlickAvatarShape.Circle
+                                }
+                            },
+                        )
+                        KlickButton(
+                            text = "上限：${avatarMaxVisible} → ${if (avatarMaxVisible >= 5) 3 else avatarMaxVisible + 1}",
+                            variant = KlickButtonVariant.Accent,
+                            accent = KlickAccent.Yellow,
+                            onClick = {
+                                avatarMaxVisible = if (avatarMaxVisible >= 5) 3 else avatarMaxVisible + 1
+                            },
+                        )
+                    }
+                }
+            }
         }
     }
 }

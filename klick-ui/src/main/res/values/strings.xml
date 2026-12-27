@@ -92,4 +92,7 @@
     <string name="klick_otp_pin_label">PIN code</string>
     <string name="klick_otp_progress">%1$d of %2$d characters entered</string>
     <string name="klick_otp_error_default">Invalid verification code</string>
+    <string name="klick_avatar_default_desc">Avatar</string>
+    <string name="klick_avatar_more_desc">%1$d more</string>
+    <string name="klick_color_swatch_desc">Current color %1$s</string>
 </resources>

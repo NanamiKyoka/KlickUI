@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -36,11 +37,14 @@ import com.nanami.klickui.components.foundation.KlickSurface
 import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
 import com.nanami.klickui.components.lists.KlickCollapsibleBox
+import com.nanami.klickui.components.lists.KlickGroupedList
 import com.nanami.klickui.components.overlays.KlickToastTone
+import com.nanami.klickui.components.preferences.KlickColorPreferenceRow
 import com.nanami.klickui.components.preferences.KlickEditTextPreferenceRow
 import com.nanami.klickui.components.preferences.KlickListPreferenceRow
 import com.nanami.klickui.components.preferences.KlickMultiSelectPreferenceRow
 import com.nanami.klickui.components.preferences.KlickSettingRow
+import com.nanami.klickui.components.preferences.KlickSliderPreferenceRow
 import com.nanami.klickui.components.preferences.KlickThemePaletteDefaults
 import com.nanami.klickui.components.preferences.KlickThemePaletteRow
 import com.nanami.klickui.icons.KlickIcons
@@ -53,6 +57,7 @@ import com.nanami.klickui.theme.KlickThemeSpec
 import com.nanami.klickui.theme.klickRevealOrigin
 import com.nanami.klickui.theme.rememberKlickRevealOriginAnchor
 import java.util.Locale
+import kotlin.math.roundToInt
 
 private val ExportFlagOptions = listOf(
     "保留 EXIF 参数",
@@ -86,6 +91,10 @@ fun ThemeAndSettingsScreen(
 
     var selectedFlags by remember { mutableStateOf(setOf("保留 EXIF 参数", "自动生成缩略图")) }
     var filePrefix by rememberSaveable { mutableStateOf("klick_export") }
+    var exportQuality by rememberSaveable { mutableFloatStateOf(0.85f) }
+    var cacheLimitMb by rememberSaveable { mutableFloatStateOf(256f) }
+    var customTintColor by remember { mutableStateOf(Color(0xFF3A86FF)) }
+    var watermarkTint by remember { mutableStateOf(Color(0x99FF6B6B)) }
     var tokensExpanded by rememberSaveable { mutableStateOf(false) }
 
     val semanticSwatches = listOf(
@@ -237,6 +246,62 @@ fun ThemeAndSettingsScreen(
                         onCheckedChange = { onToggleRtl() },
                         checkedAccent = KlickAccent.Mint,
                     )
+                }
+
+                KlickGroupedList(
+                    title = "滑块与取色偏好行（分组内嵌适配）",
+                    dividerStartPadding = 64.dp,
+                ) {
+                    item(key = "pref_export_quality") {
+                        KlickSliderPreferenceRow(
+                            title = "图片导出质量",
+                            subtitle = "行内直接拖动调节，复用 KlickLabeledSlider",
+                            icon = KlickIcons.Compress,
+                            value = exportQuality,
+                            onValueChange = { exportQuality = it },
+                            onValueChangeFinished = {
+                                onShowToast("导出质量：${(exportQuality * 100f).roundToInt()}%", KlickToastTone.Default)
+                            },
+                            accent = KlickAccent.Mint,
+                        )
+                    }
+                    item(key = "pref_cache_limit") {
+                        KlickSliderPreferenceRow(
+                            title = "缓存上限",
+                            icon = KlickIcons.Folder,
+                            value = cacheLimitMb,
+                            onValueChange = { cacheLimitMb = it },
+                            valueRange = 64f..512f,
+                            steps = 6,
+                            valueFormatter = { "${it.roundToInt()} MB" },
+                            accent = KlickAccent.Yellow,
+                        )
+                    }
+                    item(key = "pref_custom_brand") {
+                        KlickColorPreferenceRow(
+                            title = "自定义强调色",
+                            color = customTintColor,
+                            onColorSelected = { picked ->
+                                customTintColor = picked
+                                onShowToast("已选取颜色：${picked.toHexString()}", KlickToastTone.Success)
+                            },
+                            accent = KlickAccent.Blue,
+                        )
+                    }
+                    item(key = "pref_watermark_tint") {
+                        KlickColorPreferenceRow(
+                            title = "水印叠色（含透明度）",
+                            subtitle = "点击打开取色弹窗",
+                            icon = KlickIcons.Image,
+                            color = watermarkTint,
+                            showAlpha = true,
+                            onColorSelected = { picked ->
+                                watermarkTint = picked
+                                onShowToast("水印色更新：${picked.toHexString()}", KlickToastTone.Success)
+                            },
+                            accent = KlickAccent.Coral,
+                        )
+                    }
                 }
             }
         }

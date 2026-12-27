@@ -8,6 +8,7 @@
 | `KlickBadge` (+ `KlickBadgeBox`) | Corner notification dot / compact count or short tag anchored on an icon/button | `KlickBadgeTone` (`Error`, `Primary`, `Success`, `Warning`, `Info`, `Neutral`), animated | `showBorder = true`, no shadow | **No** (renders `"0"` — gate via `KlickBadgeBox(visible = count > 0)`) |
 | `KlickStatusBadge` | Inline status chip (`text`) or count pill (`count`) inside cards/rows | Text: `backgroundColor` > `accent` > `surface`; Count: `KlickAccent` (def `Coral`) | Always bordered, `shadowEnabled = false` | **No** (renders `"0"`) |
 | `KlickIconBadge` | Square/rounded icon-only badge container (`40.dp` default) | `backgroundColor` (def `accent.resolve`), `iconTint` | **`bordered = false`** by default, no shadow | N/A |
+| `KlickAvatar` (+ `KlickAvatarGroup`) | User/entity avatar (5 sizes, Circle/RoundedSquare, custom `content` → name initials → `KlickIcons.Person`, optional `badge`) and overlapping stacked group with `+N` overflow | `accent` (defaults to stable FNV-1a hash of `name`), `colors.contentColorFor(bg)` | Always bordered (`1.5.dp`), `shadowEnabled = false` default | N/A |
 
 ### Banners & Cards
 | Need | Use | Instead of | Key Difference |
@@ -117,9 +118,70 @@ fun ContentFallback(loading: Boolean, onCreate: () -> Unit) {
   - `KlickSkeletonText(lines = 1)` renders at `60%` width by default (`lastLineWidthFraction = 0.6f`); pass `lastLineWidthFraction = 1f` for a full-width single line.
 - **`KlickToolGridCard`**: `accent: KlickAccent` is **required** (no default) and card has no `minHeight` (size uniformly in rows/grids).
 - **`KlickLoadingIndicator`**: Has no built-in accessibility semantics (attach `Modifier.semantics` if standalone) and runs an infinite animation while composed — remove from composition when idle instead of hiding via `alpha(0f)`.
+- **`KlickAvatar` / `KlickAvatarGroup`**:
+  - Fallback order is `content` → `name` initials → `fallbackIcon` (`KlickIcons.Person`). When `accent = null`, `name` hashes deterministically (case-insensitive) across the 6 KlickUI palette accents and always resolves high-contrast foreground text via `colors.contentColorFor(bg)`.
+  - In `KlickAvatarGroup`, set `ringColor` to match the underlying card/canvas color (defaults to `KlickTheme.colors.surface`) for crisp hard cutout separation; `overlap` is clamped to `0.dp..(size * 0.6f)` and `maxVisible <= 0` safely renders only the `+N` overflow badge.
 
 <!-- AUTO-API:START -->
 ## Public API (`com.nanami.klickui.components.display`)
+
+### `KlickAvatar.kt`
+```kotlin
+enum class KlickAvatarSize(val size: Dp) {
+    ExtraSmall(24.dp),
+    Small(32.dp),
+    Medium(40.dp),
+    Large(52.dp),
+    ExtraLarge(64.dp),
+}
+
+enum class KlickAvatarShape { Circle, RoundedSquare }
+
+@Immutable
+data class KlickAvatarItem(
+    val id: String,
+    val name: String? = null,
+    val accent: KlickAccent? = null,
+    val fallbackIcon: ImageVector = KlickIcons.Person,
+    val contentDescription: String? = null,
+)
+
+@Composable
+fun KlickAvatar(
+    modifier: Modifier = Modifier,
+    name: String? = null,
+    size: KlickAvatarSize = KlickAvatarSize.Medium,
+    avatarShape: KlickAvatarShape = KlickAvatarShape.Circle,
+    accent: KlickAccent? = null,
+    backgroundColor: Color? = null,
+    contentColor: Color? = null,
+    borderColor: Color? = null,
+    fallbackIcon: ImageVector = KlickIcons.Person,
+    contentDescription: String? = null,
+    shadowEnabled: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    badge: (@Composable () -> Unit)? = null,
+    badgeAlignment: Alignment = Alignment.BottomEnd,
+    badgeOffset: DpOffset = DpOffset.Zero,
+    content: (@Composable BoxScope.() -> Unit)? = null,
+)
+
+@Composable
+fun KlickAvatarGroup(
+    avatars: List<KlickAvatarItem>,
+    modifier: Modifier = Modifier,
+    maxVisible: Int = 4,
+    size: KlickAvatarSize = KlickAvatarSize.Medium,
+    avatarShape: KlickAvatarShape = KlickAvatarShape.Circle,
+    overlap: Dp = 10.dp,
+    ringColor: Color = KlickTheme.colors.surface,
+    ringWidth: Dp = 2.dp,
+    overflowAccent: KlickAccent = KlickAccent.Primary,
+    onOverflowClick: (() -> Unit)? = null,
+    avatarContent: (@Composable BoxScope.(KlickAvatarItem) -> Unit)? = null,
+)
+```
 
 ### `KlickBadge.kt`
 ```kotlin

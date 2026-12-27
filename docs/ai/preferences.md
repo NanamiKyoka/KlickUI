@@ -8,9 +8,11 @@
 | Editable text setting with dialog + validation | `KlickEditTextPreferenceRow` | Opens `KlickAlertDialog` with `KlickTextField`, `validator`, `trimOnConfirm`, auto-dismisses on valid confirm |
 | Single-choice setting from `List<T>` | `KlickListPreferenceRow` | Opens `KlickAlertDialog` with `KlickRadioButton` list; clicking any option **immediately** invokes `onOptionSelected` and dismisses |
 | Multi-choice setting from `List<T>` / `Set<T>` | `KlickMultiSelectPreferenceRow` | Opens `KlickAlertDialog` with `KlickCheckbox` list + `minSelectedCount`; Confirm emits `Set<T>` and dismisses |
+| Inline numeric / percentage slider setting | `KlickSliderPreferenceRow` | Inline `36.dp` `KlickIconBadge` + `KlickLabeledSlider` + optional `subtitle`; directly draggable without a dialog |
+| Color setting with swatch preview + picker dialog | `KlickColorPreferenceRow` | Shows formatted Hex summary + bordered swatch (checkerboard for `showAlpha = true`); opens `KlickColorPickerDialog` and auto-dismisses on confirm |
 | Theme palette preset carousel row | `KlickThemePaletteRow` | Header + horizontal `LazyRow` of live `KlickThemeSpec` swatch cards (spec-bound or ID-bound overload) |
 
-**Standalone vs inside `KlickGroupedList`**: All 5 preference rows automatically detect `KlickGroupedList` (`LocalKlickGroupedRowContext`). Standalone rows render as shadowed `KlickSurface` cards; inside `KlickGroupedList` they automatically flatten (no inner border/shadow/corners) and reset context for nested children.
+**Standalone vs inside `KlickGroupedList`**: All 7 preference rows automatically detect `KlickGroupedList` (`LocalKlickGroupedRowContext`). Standalone rows render as shadowed `KlickSurface` cards; inside `KlickGroupedList` they automatically flatten (no inner border/shadow/corners) and reset context for nested children.
 
 **Built-in `KlickThemePaletteDefaults.presets` (7 presets)**: `"klick_yellow"` (电光黄 / `Default`), `"cobalt_blue"` (宝蓝), `"neon_mint"` (薄荷绿), `"coral_pop"` (珊瑚红), `"electric_violet"` (电光紫), `"soft_sage"` (鼠尾草 / `Soft`), `"ink_mono"` (极简墨 / `Monochrome`).
 
@@ -83,7 +85,8 @@ fun PreferencesSample(onSpecSelected: (KlickThemeSpec) -> Unit) {
 
 ## Do / Don't Pitfalls
 
-- **`subtitle` moves the summary**: On `KlickEditTextPreferenceRow`, `KlickListPreferenceRow`, `KlickMultiSelectPreferenceRow`, and `KlickThemePaletteRow`, omitting `subtitle` displays the current summary in the subtitle line; supplying a non-blank `subtitle` keeps your static subtitle and moves the current summary to the trailing slot (capped at `140.dp`).
+- **`subtitle` moves the summary**: On `KlickEditTextPreferenceRow`, `KlickListPreferenceRow`, `KlickMultiSelectPreferenceRow`, `KlickColorPreferenceRow`, and `KlickThemePaletteRow`, omitting `subtitle` displays the current summary in the subtitle line; supplying a non-blank `subtitle` keeps your static subtitle and moves the current summary to the trailing slot.
+- **`KlickColorPreferenceRow` alpha normalization**: When `showAlpha = false` (default), displayed color and confirmed color normalize alpha to `1f` (`#RRGGBB`); pass `showAlpha = true` to preserve alpha (`#AARRGGBB`) and render the checkerboard backdrop behind translucent swatches.
 - **`KlickMultiSelectPreferenceRow` default separator & empty summary**:
   - `summarySeparator` defaults to Chinese `"、"` — pass `summarySeparator = ", "` for English/locale-neutral UI.
   - When selection is empty, `summaryFormatter` is **not** called (`emptySummary` / default resource is used instead). Contrast with `KlickEditTextPreferenceRow`, which **always** calls `summaryFormatter(value)` even when `value` is empty.
@@ -97,6 +100,28 @@ fun PreferencesSample(onSpecSelected: (KlickThemeSpec) -> Unit) {
 
 <!-- AUTO-API:START -->
 ## Public API (`com.nanami.klickui.components.preferences`)
+
+### `KlickColorPreferenceRow.kt`
+```kotlin
+@Composable
+fun KlickColorPreferenceRow(
+    title: String,
+    color: Color,
+    onColorSelected: (Color) -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector = KlickIcons.Palette,
+    subtitle: String? = null,
+    showAlpha: Boolean = false,
+    presets: List<Color> = KlickColorPickerDefaults.DefaultPresets,
+    summaryFormatter: ((Color) -> String)? = null,
+    dialogTitle: String = title,
+    confirmText: String? = null,
+    dismissText: String? = null,
+    accent: KlickAccent = KlickAccent.Primary,
+    enabled: Boolean = true,
+    trailing: (@Composable () -> Unit)? = null,
+)
+```
 
 ### `KlickEditTextPreferenceRow.kt`
 ```kotlin
@@ -191,6 +216,25 @@ fun KlickSettingRow(
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     trailing: @Composable () -> Unit = {},
+)
+```
+
+### `KlickSliderPreferenceRow.kt`
+```kotlin
+@Composable
+fun KlickSliderPreferenceRow(
+    title: String,
+    icon: ImageVector,
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
+    valueFormatter: (Float) -> String = { "${(it * 100f).roundToInt()}%" },
+    accent: KlickAccent = KlickAccent.Primary,
+    enabled: Boolean = true,
+    onValueChangeFinished: (() -> Unit)? = null,
 )
 ```
 
