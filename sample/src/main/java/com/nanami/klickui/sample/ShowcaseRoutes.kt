@@ -78,7 +78,7 @@ object ShowcaseCatalog {
             subtitle = "Surface、Button、FAB 与排版",
             icon = Icons.Outlined.SmartButton,
             accent = KlickAccent.Yellow,
-            keywords = listOf("surface", "button", "iconbutton", "swap", "fab", "extendedfab", "typography", "text", "iconbadge", "icons", "klickicons", "基础", "按钮", "折叠", "排版", "徽章", "图标"),
+            keywords = listOf("surface", "button", "splitbutton", "split", "iconbutton", "swap", "fab", "extendedfab", "typography", "text", "iconbadge", "icons", "klickicons", "基础", "按钮", "分裂按钮", "下拉按钮", "折叠", "排版", "徽章", "图标"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.FormsAndControls,
@@ -94,7 +94,7 @@ object ShowcaseCatalog {
             subtitle = "顶栏、页签、角标与批量栏",
             icon = Icons.Outlined.ViewCarousel,
             accent = KlickAccent.Blue,
-            keywords = listOf("topbar", "tabrow", "scrollabletabrow", "navbadge", "bottombar", "navigationrail", "searchbar", "pullrefresh", "fastscroller", "bottomactionmenu", "scaffold", "navigationdrawer", "drawer", "reorder", "reorderable", "drag", "swipe", "groupedlist", "导航", "顶栏", "角标", "可滚动页签", "抽屉", "侧边抽屉", "拖拽", "排序", "侧滑", "刷新", "快滚", "批量", "分组列表"),
+            keywords = listOf("topbar", "tabrow", "scrollabletabrow", "navbadge", "bottombar", "navigationrail", "searchbar", "searchview", "floatingtoolbar", "dockedtoolbar", "toolbar", "pullrefresh", "fastscroller", "bottomactionmenu", "scaffold", "navigationdrawer", "drawer", "reorder", "reorderable", "drag", "swipe", "groupedlist", "导航", "顶栏", "角标", "可滚动页签", "抽屉", "侧边抽屉", "工具栏", "悬浮工具栏", "停靠工具栏", "展开搜索", "全屏搜索", "拖拽", "排序", "侧滑", "刷新", "快滚", "批量", "分组列表"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.OverlaysAndDialogs,

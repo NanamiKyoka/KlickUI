@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
@@ -40,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.nanami.klickui.components.controls.KlickButton
 import com.nanami.klickui.components.controls.KlickButtonVariant
@@ -74,8 +78,10 @@ import com.nanami.klickui.components.lists.rememberKlickSwipeActionState
 import com.nanami.klickui.components.navigation.KlickBottomActionItem
 import com.nanami.klickui.components.navigation.KlickBottomActionMenu
 import com.nanami.klickui.components.navigation.KlickBottomBarItem
+import com.nanami.klickui.components.navigation.KlickDockedToolbar
 import com.nanami.klickui.components.navigation.KlickDrawerSide
 import com.nanami.klickui.components.navigation.KlickFloatingBottomBar
+import com.nanami.klickui.components.navigation.KlickFloatingToolbar
 import com.nanami.klickui.components.navigation.KlickNavBadge
 import com.nanami.klickui.components.navigation.KlickNavRailItem
 import com.nanami.klickui.components.navigation.KlickNavigationDrawer
@@ -85,10 +91,17 @@ import com.nanami.klickui.components.navigation.KlickScaffold
 import com.nanami.klickui.components.navigation.KlickScrollableTabRow
 import com.nanami.klickui.components.navigation.KlickSearchBar
 import com.nanami.klickui.components.navigation.KlickSearchSuggestion
+import com.nanami.klickui.components.navigation.KlickSearchSuggestionItem
+import com.nanami.klickui.components.navigation.KlickSearchView
 import com.nanami.klickui.components.navigation.KlickTabRow
+import com.nanami.klickui.components.navigation.KlickToolbarAction
+import com.nanami.klickui.components.navigation.KlickToolbarOrientation
 import com.nanami.klickui.components.navigation.KlickTopBar
 import com.nanami.klickui.components.navigation.KlickTopBarMode
 import com.nanami.klickui.components.navigation.rememberKlickNavigationDrawerState
+import com.nanami.klickui.components.navigation.rememberKlickSearchViewState
+import com.nanami.klickui.components.navigation.rememberKlickToolbarNestedScrollConnection
+import com.nanami.klickui.components.navigation.rememberKlickToolbarScrollState
 import com.nanami.klickui.components.overlays.KlickToastTone
 import com.nanami.klickui.components.overlays.rememberKlickToastHostState
 import com.nanami.klickui.components.preferences.KlickListPreferenceRow
@@ -170,6 +183,7 @@ private fun buildDemoChapters(): List<ChapterRow> = (1..48).map { index ->
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NavigationAndListsDemo(
     darkTheme: Boolean,
@@ -194,10 +208,28 @@ fun NavigationAndListsDemo(
     var barQuery by remember { mutableStateOf("") }
     var showScaffoldPreview by remember { mutableStateOf(false) }
 
+    val searchViewState = rememberKlickSearchViewState()
+    var searchHistory by remember {
+        mutableStateOf(listOf("KlickFloatingToolbar", "KlickSplitButton", "KlickSearchView"))
+    }
+    var searchScope by remember { mutableStateOf("全部") }
+    val searchDirectory = remember {
+        listOf(
+            KlickSearchSuggestion("KlickFloatingToolbar", "导航", KlickIcons.Widgets),
+            KlickSearchSuggestion("KlickDockedToolbar", "导航", KlickIcons.Layers),
+            KlickSearchSuggestion("KlickSearchView", "导航", KlickIcons.Search),
+            KlickSearchSuggestion("KlickSearchBar", "导航", KlickIcons.Search),
+            KlickSearchSuggestion("KlickSplitButton", "控件", KlickIcons.Bolt),
+            KlickSearchSuggestion("KlickNavigationDrawer", "导航", KlickIcons.Menu),
+            KlickSearchSuggestion("KlickPopupMenu", "浮层", KlickIcons.MoreVert),
+            KlickSearchSuggestion("KlickAdaptiveSheet", "浮层", KlickIcons.Tune),
+        )
+    }
+
     val listState = rememberLazyListState()
     val isActionMode = topBarMode == KlickTopBarMode.Action
 
-    BackHandler(enabled = showScaffoldPreview || topBarMode != KlickTopBarMode.Title) {
+    BackHandler(enabled = !searchViewState.expanded && (showScaffoldPreview || topBarMode != KlickTopBarMode.Title)) {
         if (showScaffoldPreview) {
             showScaffoldPreview = false
         } else {
@@ -274,11 +306,63 @@ fun NavigationAndListsDemo(
         )
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(colors.canvas),
-    ) {
+    val filteredSearchResults = remember(searchDirectory, searchViewState.query, searchScope) {
+        val q = searchViewState.query.trim()
+        searchDirectory.filter { item ->
+            val scopeOk = searchScope == "全部" || item.tag == searchScope
+            val queryOk = q.isEmpty() ||
+                item.title.contains(q, ignoreCase = true) ||
+                (item.tag?.contains(q, ignoreCase = true) == true)
+            scopeOk && queryOk
+        }
+    }
+
+    KlickSearchView(
+        state = searchViewState,
+        placeholder = "搜索组件、导航或控件...",
+        onSearch = { submitted ->
+            val clean = submitted.trim()
+            if (clean.isNotEmpty()) {
+                searchHistory = (listOf(clean) + searchHistory.filterNot { it.equals(clean, ignoreCase = true) }).take(8)
+                onShowToast("已提交搜索：$clean", KlickToastTone.Success)
+            }
+        },
+        headerContent = {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+            ) {
+                listOf("全部", "导航", "控件", "浮层").forEach { scopeTag ->
+                    KlickChip(
+                        label = scopeTag,
+                        selected = searchScope == scopeTag,
+                        selectedAccent = KlickAccent.Yellow,
+                        onClick = { searchScope = scopeTag },
+                    )
+                }
+            }
+            if (searchViewState.query.isBlank() && searchHistory.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    KlickText(text = "最近搜索", style = KlickTextStyle.LabelSmall, muted = true)
+                    KlickButton(
+                        text = "清空历史",
+                        variant = KlickButtonVariant.Ghost,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                        onClick = { searchHistory = emptyList() },
+                    )
+                }
+            }
+        },
+        anchorContent = {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(colors.canvas),
+            ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1119,6 +1203,198 @@ fun NavigationAndListsDemo(
                                 }
                             }
                             item {
+                                var toolbarVertical by remember { mutableStateOf(false) }
+                                var toolbarVibrant by remember { mutableStateOf(false) }
+                                var toolbarBookmarked by remember { mutableStateOf(true) }
+                                var toolbarFilterOn by remember { mutableStateOf(true) }
+                                val toolbarScrollState = rememberKlickToolbarScrollState(initialExpanded = true)
+                                val toolbarNestedScroll = rememberKlickToolbarNestedScrollConnection(toolbarScrollState)
+                                val toolbarActions = remember(toolbarBookmarked, toolbarFilterOn) {
+                                    listOf(
+                                        KlickToolbarAction(
+                                            icon = KlickIcons.Edit,
+                                            contentDescription = "编辑",
+                                            onClick = { onShowToast("工具栏：编辑", KlickToastTone.Default) },
+                                        ),
+                                        KlickToolbarAction(
+                                            icon = KlickIcons.Bookmark,
+                                            contentDescription = "收藏",
+                                            selected = toolbarBookmarked,
+                                            onClick = { toolbarBookmarked = !toolbarBookmarked },
+                                        ),
+                                        KlickToolbarAction(
+                                            icon = KlickIcons.FilterList,
+                                            contentDescription = "筛选",
+                                            selected = toolbarFilterOn,
+                                            onClick = { toolbarFilterOn = !toolbarFilterOn },
+                                        ),
+                                        KlickToolbarAction(
+                                            icon = KlickIcons.Share,
+                                            contentDescription = "分享",
+                                            onClick = { onShowToast("工具栏：分享", KlickToastTone.Default) },
+                                        ),
+                                        KlickToolbarAction(
+                                            icon = KlickIcons.Download,
+                                            contentDescription = "导出副本",
+                                            supportingText = "折叠在溢出菜单中",
+                                            onClick = { onShowToast("溢出菜单：导出副本", KlickToastTone.Success) },
+                                        ),
+                                        KlickToolbarAction(
+                                            icon = KlickIcons.Delete,
+                                            contentDescription = "删除",
+                                            destructive = true,
+                                            onClick = { onShowToast("溢出菜单：删除", KlickToastTone.Error) },
+                                        ),
+                                    )
+                                }
+
+                                DemoSection(title = "KlickFloatingToolbar · KlickDockedToolbar 通用工具栏") {
+                                    KlickSurface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        contentPadding = PaddingValues(spacing.gutterLg),
+                                    ) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                                            FlowRow(
+                                                horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                                                verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                                            ) {
+                                                KlickChip(
+                                                    label = if (toolbarVertical) "纵向排布" else "横向排布",
+                                                    selected = toolbarVertical,
+                                                    selectedAccent = KlickAccent.Blue,
+                                                    onClick = { toolbarVertical = !toolbarVertical },
+                                                )
+                                                KlickChip(
+                                                    label = if (toolbarVibrant) "Vibrant 强调色" else "Surface 标准",
+                                                    selected = toolbarVibrant,
+                                                    selectedAccent = KlickAccent.Mint,
+                                                    onClick = { toolbarVibrant = !toolbarVibrant },
+                                                )
+                                                KlickChip(
+                                                    label = if (toolbarScrollState.expanded) "胶囊已展开" else "已折叠至 FAB",
+                                                    selected = !toolbarScrollState.expanded,
+                                                    selectedAccent = KlickAccent.Yellow,
+                                                    onClick = { toolbarScrollState.toggle() },
+                                                )
+                                            }
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(220.dp)
+                                                    .background(colors.canvas, KlickTheme.shapes.small)
+                                                    .nestedScroll(toolbarNestedScroll),
+                                            ) {
+                                                LazyColumn(
+                                                    modifier = Modifier.fillMaxSize(),
+                                                    contentPadding = PaddingValues(
+                                                        start = spacing.gutterMd,
+                                                        top = spacing.gutterSm,
+                                                        end = spacing.gutterMd,
+                                                        bottom = 84.dp,
+                                                    ),
+                                                    verticalArrangement = Arrangement.spacedBy(spacing.gutterXs),
+                                                ) {
+                                                    items(10) { idx ->
+                                                        KlickListItem(
+                                                            headline = "文档段落 #${idx + 1}",
+                                                            supportingText = "上下滑动列表触发悬浮工具栏随滚动折叠/展开",
+                                                            onClick = {},
+                                                        )
+                                                    }
+                                                }
+                                                KlickFloatingToolbar(
+                                                    actions = toolbarActions,
+                                                    expanded = toolbarScrollState.expanded,
+                                                    orientation = if (toolbarVertical) {
+                                                        KlickToolbarOrientation.Vertical
+                                                    } else {
+                                                        KlickToolbarOrientation.Horizontal
+                                                    },
+                                                    vibrant = toolbarVibrant,
+                                                    accent = KlickAccent.Mint,
+                                                    maxVisibleActions = if (toolbarVertical) 3 else 4,
+                                                    modifier = Modifier
+                                                        .align(
+                                                            if (toolbarVertical) Alignment.CenterEnd else Alignment.BottomCenter,
+                                                        )
+                                                        .padding(spacing.gutterSm),
+                                                    floatingActionButton = {
+                                                        KlickFloatingActionButton(
+                                                            icon = KlickIcons.Add,
+                                                            contentDescription = "新建",
+                                                            accent = KlickAccent.Yellow,
+                                                            size = 48.dp,
+                                                            onClick = {
+                                                                if (!toolbarScrollState.expanded) {
+                                                                    toolbarScrollState.expand()
+                                                                }
+                                                                onShowToast("点击工具栏附带 FAB", KlickToastTone.Success)
+                                                            },
+                                                        )
+                                                    },
+                                                )
+                                            }
+                                            KlickText(
+                                                text = "KlickDockedToolbar（全宽底部停靠 · 居中主动作 + 溢出菜单）",
+                                                style = KlickTextStyle.LabelSmall,
+                                                muted = true,
+                                            )
+                                            KlickDockedToolbar(
+                                                actions = toolbarActions,
+                                                maxVisibleActions = 4,
+                                                windowInsets = WindowInsets(0),
+                                                primaryAction = {
+                                                    KlickButton(
+                                                        text = "新建",
+                                                        leadingIcon = KlickIcons.Add,
+                                                        variant = KlickButtonVariant.Accent,
+                                                        accent = KlickAccent.Yellow,
+                                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                                        onClick = { onShowToast("点击停靠工具栏主操作", KlickToastTone.Success) },
+                                                    )
+                                                },
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            item {
+                                DemoSection(title = "KlickSearchView 全屏展开态搜索视图") {
+                                    KlickSurface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        contentPadding = PaddingValues(spacing.gutterLg),
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Column(
+                                                modifier = Modifier.weight(1f),
+                                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                            ) {
+                                                KlickText(
+                                                    text = "全屏独立浮层搜索（含历史与筛选槽位）",
+                                                    style = KlickTextStyle.TitleMedium,
+                                                )
+                                                KlickText(
+                                                    text = "展开时自动隔离底层焦点与 TalkBack 子树，支持 BackHandler 返回关闭与 LazyColumn 结果流",
+                                                    style = KlickTextStyle.LabelSmall,
+                                                    muted = true,
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.width(spacing.gutterSm))
+                                            KlickButton(
+                                                text = "展开搜索",
+                                                leadingIcon = KlickIcons.Search,
+                                                variant = KlickButtonVariant.Primary,
+                                                onClick = { searchViewState.expand() },
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            item {
                                 DemoSection(title = "KlickSearchBar 独立搜索栏与建议列表") {
                                     KlickSearchBar(
                                         query = barQuery,
@@ -1176,6 +1452,63 @@ fun NavigationAndListsDemo(
                     .navigationBarsPadding()
                     .padding(horizontal = spacing.pageMargin, vertical = spacing.gutterMd),
             )
+        }
+    }
+        },
+    ) {
+        if (searchViewState.query.isBlank() && searchHistory.isNotEmpty() && searchScope == "全部") {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = KlickTheme.elevation.shadowOffset + spacing.gutterLg),
+            ) {
+                itemsIndexed(searchHistory, key = { _, term -> "history:$term" }) { index, term ->
+                    KlickSearchSuggestionItem(
+                        suggestion = KlickSearchSuggestion(
+                            title = term,
+                            tag = "历史",
+                            icon = KlickIcons.History,
+                        ),
+                        onClick = { searchViewState.updateQuery(term) },
+                        onRemove = {
+                            searchHistory = searchHistory.filterNot { it == term }
+                        },
+                        showDivider = index < searchHistory.lastIndex,
+                    )
+                }
+            }
+        } else if (filteredSearchResults.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(spacing.pageMargin),
+                contentAlignment = Alignment.Center,
+            ) {
+                KlickEmptyState(
+                    title = "未找到匹配组件",
+                    subtitle = "尝试切换筛选分组或更换关键词",
+                    icon = KlickIcons.Search,
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = KlickTheme.elevation.shadowOffset + spacing.gutterLg),
+            ) {
+                itemsIndexed(filteredSearchResults, key = { _, item -> item.title }) { index, item ->
+                    KlickSearchSuggestionItem(
+                        suggestion = item,
+                        onClick = {
+                            searchViewState.updateQuery(item.title)
+                            searchHistory = (listOf(item.title) + searchHistory.filterNot {
+                                it.equals(item.title, ignoreCase = true)
+                            }).take(8)
+                            searchViewState.collapse()
+                            onShowToast("已选中搜索结果：${item.title}", KlickToastTone.Success)
+                        },
+                        showDivider = index < filteredSearchResults.lastIndex,
+                    )
+                }
+            }
         }
     }
 }

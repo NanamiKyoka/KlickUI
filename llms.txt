@@ -72,7 +72,7 @@ KlickTheme(spec = KlickThemeSpec.Default) {
 | 内置图标白名单（51 个） | `KlickIcons` | `docs/ai/icons.md` |
 | 硬投影容器/文本/图标/分割线/区块头 | `KlickSurface`, `KlickText`, `KlickIcon`, `KlickDivider`, `KlickSectionHeader` | `docs/ai/foundation.md` |
 | Bento 卡/双栏布局/阴影防裁切 | `KlickBentoCard`, `KlickTwoPanelBox`, `KlickShadowOverflow` | `docs/ai/foundation.md` |
-| 按钮/图标按钮/悬浮按钮 FAB | `KlickButton`, `KlickIconButton`, `KlickFloatingActionButton` | `docs/ai/controls.md` |
+| 按钮/分裂按钮/图标按钮/悬浮按钮 FAB | `KlickButton`, `KlickSplitButton`, `KlickIconButton`, `KlickFloatingActionButton` | `docs/ai/controls.md` |
 | 开关/复选框/三态筛选/单选框 | `KlickSwitch`, `KlickCheckbox`, `KlickRadioButton` | `docs/ai/controls.md` |
 | Chip 胶囊/单多选分段/下拉框 | `KlickChip`, `KlickSegmentedControl`, `KlickDropdown` | `docs/ai/controls.md` |
 | 水平/标题/区间/垂直滑块 | `KlickSlider`, `KlickLabeledSlider`, `KlickRangeSlider`, `KlickVerticalSlider` | `docs/ai/controls.md` |
@@ -85,7 +85,8 @@ KlickTheme(spec = KlickThemeSpec.Default) {
 | 折叠卡片/折叠区/下拉刷新/快速滚动 | `KlickExpandableCard`, `KlickCollapsibleBox`, `KlickPullRefresh`, `KlickVerticalFastScroller` | `docs/ai/lists.md` |
 | 页面骨架/双侧抽屉/三态顶栏 | `KlickScaffold`, `KlickNavigationDrawer`, `KlickTopBar` | `docs/ai/navigation.md` |
 | 底栏/侧边栏/导航角标 | `KlickFloatingBottomBar`, `KlickNavigationRail`, `KlickNavBadge` | `docs/ai/navigation.md` |
-| 页签栏/搜索栏/底部批量栏 | `KlickTabRow`, `KlickScrollableTabRow`, `KlickSearchBar`, `KlickBottomActionMenu` | `docs/ai/navigation.md` |
+| 页签栏/搜索栏/全屏搜索视图 | `KlickTabRow`, `KlickScrollableTabRow`, `KlickSearchBar`, `KlickSearchView` | `docs/ai/navigation.md` |
+| 悬浮工具栏/停靠工具栏/底部批量栏 | `KlickFloatingToolbar`, `KlickDockedToolbar`, `KlickBottomActionMenu` | `docs/ai/navigation.md` |
 | 模态弹窗/警示确认弹窗 | `KlickModalDialog`, `KlickAlertDialog` | `docs/ai/overlays.md` |
 | 底部抽屉/自适应弹层/多页签/常驻面板 | `KlickBottomDrawer`, `KlickAdaptiveSheet`, `KlickTabbedDialog`, `KlickPersistentSheet` | `docs/ai/overlays.md` |
 | 锚点菜单/提示气泡/弹层/Toast | `KlickPopupMenu`, `KlickTooltipBox`, `KlickPopover`, `KlickToastHost`, `KlickToastBanner` | `docs/ai/overlays.md` |

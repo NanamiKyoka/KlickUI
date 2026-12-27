@@ -22,12 +22,14 @@ import com.nanami.klickui.components.controls.KlickButton
 import com.nanami.klickui.components.controls.KlickButtonVariant
 import com.nanami.klickui.components.controls.KlickFloatingActionButton
 import com.nanami.klickui.components.controls.KlickIconButton
+import com.nanami.klickui.components.controls.KlickSplitButton
 import com.nanami.klickui.components.controls.KlickSwapButton
 import com.nanami.klickui.components.display.KlickIconBadge
 import com.nanami.klickui.components.foundation.KlickIcon
 import com.nanami.klickui.components.foundation.KlickSurface
 import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
+import com.nanami.klickui.components.overlays.KlickPopupMenuEntry
 import com.nanami.klickui.components.overlays.KlickToastTone
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
@@ -41,6 +43,11 @@ fun BasicsAndButtonsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     val shapes = KlickTheme.shapes
     var isLoading by remember { mutableStateOf(false) }
     var fabExpanded by remember { mutableStateOf(true) }
+    var splitMode by remember { mutableStateOf("立即发布") }
+    var splitLoading by remember { mutableStateOf(false) }
+    var splitPrimaryEnabled by remember { mutableStateOf(true) }
+    var splitMenuEnabled by remember { mutableStateOf(true) }
+    var customMenuOpen by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(title = "KlickSurface 基础材质与形状") {
@@ -150,6 +157,144 @@ fun BasicsAndButtonsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                         onClick = { isLoading = !isLoading },
                     )
                     KlickButton(text = "禁用态", enabled = false, onClick = {})
+                }
+            }
+        }
+
+        DemoSection(title = "KlickSplitButton 分裂式下拉主按钮") {
+            val publishMenu = remember(splitMode) {
+                listOf(
+                    KlickPopupMenuEntry.SectionHeader("发布方式"),
+                    KlickPopupMenuEntry.Item(
+                        label = "立即发布",
+                        icon = KlickIcons.Bolt,
+                        selected = splitMode == "立即发布",
+                        onClick = {
+                            splitMode = "立即发布"
+                            onShowToast("默认动作已切换为：立即发布", KlickToastTone.Success)
+                        },
+                    ),
+                    KlickPopupMenuEntry.Item(
+                        label = "保存为草稿",
+                        icon = KlickIcons.Edit,
+                        selected = splitMode == "保存为草稿",
+                        onClick = {
+                            splitMode = "保存为草稿"
+                            onShowToast("默认动作已切换为：保存为草稿", KlickToastTone.Default)
+                        },
+                    ),
+                    KlickPopupMenuEntry.Item(
+                        label = "定时发布",
+                        icon = KlickIcons.Timer,
+                        selected = splitMode == "定时发布",
+                        trailingText = "09:00",
+                        onClick = {
+                            splitMode = "定时发布"
+                            onShowToast("默认动作已切换为：定时发布", KlickToastTone.Default)
+                        },
+                    ),
+                    KlickPopupMenuEntry.Divider,
+                    KlickPopupMenuEntry.Item(
+                        label = "丢弃草稿",
+                        icon = KlickIcons.Delete,
+                        destructive = true,
+                        onClick = { onShowToast("触发菜单项：丢弃草稿", KlickToastTone.Error) },
+                    ),
+                )
+            }
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                        verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                    ) {
+                        KlickSplitButton(
+                            text = splitMode,
+                            leadingIcon = KlickIcons.Bolt,
+                            variant = KlickButtonVariant.Primary,
+                            onPrimaryClick = { onShowToast("执行主操作：$splitMode", KlickToastTone.Success) },
+                            menuEntries = publishMenu,
+                        )
+                        KlickSplitButton(
+                            text = "导出资源",
+                            leadingIcon = KlickIcons.Download,
+                            variant = KlickButtonVariant.Accent,
+                            accent = KlickAccent.Mint,
+                            onPrimaryClick = { onShowToast("执行默认导出 (PNG)", KlickToastTone.Success) },
+                            menuEntries = listOf(
+                                KlickPopupMenuEntry.Item("导出 PNG", { onShowToast("导出 PNG", KlickToastTone.Default) }, KlickIcons.Image),
+                                KlickPopupMenuEntry.Item("导出压缩包", { onShowToast("导出压缩包", KlickToastTone.Default) }, KlickIcons.Compress),
+                            ),
+                        )
+                        KlickSplitButton(
+                            text = "自定义菜单",
+                            variant = KlickButtonVariant.Surface,
+                            menuExpanded = customMenuOpen,
+                            onPrimaryClick = { onShowToast("点击自定义分裂按钮主区", KlickToastTone.Default) },
+                            onMenuClick = {
+                                customMenuOpen = !customMenuOpen
+                                onShowToast(
+                                    if (customMenuOpen) "展开自定义菜单回调" else "收起自定义菜单回调",
+                                    KlickToastTone.Default,
+                                )
+                            },
+                        )
+                        KlickSplitButton(
+                            text = "清理缓存",
+                            variant = KlickButtonVariant.Destructive,
+                            onPrimaryClick = { onShowToast("清理全部缓存", KlickToastTone.Error) },
+                            menuEntries = listOf(
+                                KlickPopupMenuEntry.Item("仅清理图片缓存", { onShowToast("清理图片缓存", KlickToastTone.Warning) }),
+                                KlickPopupMenuEntry.Item("重置索引", { onShowToast("重置索引", KlickToastTone.Error) }, destructive = true),
+                            ),
+                        )
+                        KlickSplitButton(
+                            text = "Ghost",
+                            variant = KlickButtonVariant.Ghost,
+                            onPrimaryClick = { onShowToast("点击 Ghost 主操作", KlickToastTone.Default) },
+                            menuEntries = listOf(
+                                KlickPopupMenuEntry.Item("复制链接", { onShowToast("已复制链接", KlickToastTone.Default) }, KlickIcons.ContentCopy),
+                                KlickPopupMenuEntry.Item("分享", { onShowToast("分享内容", KlickToastTone.Default) }, KlickIcons.Share),
+                            ),
+                        )
+                    }
+                    KlickSplitButton(
+                        text = if (splitLoading) "正在提交..." else "全宽受控态（可独立禁用左右两半）",
+                        variant = KlickButtonVariant.Accent,
+                        accent = KlickAccent.Yellow,
+                        loading = splitLoading,
+                        primaryEnabled = splitPrimaryEnabled,
+                        menuEnabled = splitMenuEnabled,
+                        modifier = Modifier.fillMaxWidth(),
+                        onPrimaryClick = { onShowToast("点击全宽分裂主按钮", KlickToastTone.Success) },
+                        menuEntries = publishMenu,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                        verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                    ) {
+                        KlickButton(
+                            text = if (splitLoading) "停止加载" else "切换加载态",
+                            variant = KlickButtonVariant.Surface,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            onClick = { splitLoading = !splitLoading },
+                        )
+                        KlickButton(
+                            text = if (splitPrimaryEnabled) "禁用左半区" else "启用左半区",
+                            variant = KlickButtonVariant.Surface,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            onClick = { splitPrimaryEnabled = !splitPrimaryEnabled },
+                        )
+                        KlickButton(
+                            text = if (splitMenuEnabled) "禁用右半区" else "启用右半区",
+                            variant = KlickButtonVariant.Surface,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            onClick = { splitMenuEnabled = !splitMenuEnabled },
+                        )
+                    }
                 }
             }
         }

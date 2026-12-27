@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -29,11 +30,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -290,12 +293,23 @@ internal fun KlickSearchInputSurface(
             }
             if (query.isNotEmpty() && enabled) {
                 Spacer(modifier = Modifier.width(spacing.gutterSm))
+                val clearInteraction = remember { MutableInteractionSource() }
+                val isClearFocused by clearInteraction.collectIsFocusedAsState()
                 Box(
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .then(
+                            if (isClearFocused) {
+                                Modifier.border(2.dp, colors.outlineFocus, CircleShape)
+                            } else {
+                                Modifier
+                            },
+                        )
                         .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
+                            interactionSource = clearInteraction,
                             indication = null,
+                            role = Role.Button,
                             onClick = {
                                 onClear?.invoke() ?: onQueryChange("")
                             },

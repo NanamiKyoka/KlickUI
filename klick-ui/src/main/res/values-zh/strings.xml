@@ -28,6 +28,12 @@
     <string name="klick_collapse">收起</string>
     <string name="klick_empty_state_title">暂无内容</string>
     <string name="klick_more">更多</string>
+    <string name="klick_more_actions">更多操作</string>
+    <string name="klick_more_options">更多选项</string>
+    <string name="klick_split_menu_expanded">选项菜单已展开</string>
+    <string name="klick_split_menu_collapsed">选项菜单已收起</string>
+    <string name="klick_search_view_pane">搜索</string>
+    <string name="klick_remove_history">移除搜索历史</string>
     <string name="klick_refreshing">正在刷新</string>
     <string name="klick_pull_to_refresh">下拉刷新</string>
     <string name="klick_none_selected">未选择</string>

@@ -28,6 +28,12 @@
     <string name="klick_collapse">Collapse</string>
     <string name="klick_empty_state_title">Nothing here yet</string>
     <string name="klick_more">More</string>
+    <string name="klick_more_actions">More actions</string>
+    <string name="klick_more_options">More options</string>
+    <string name="klick_split_menu_expanded">Options menu expanded</string>
+    <string name="klick_split_menu_collapsed">Options menu collapsed</string>
+    <string name="klick_search_view_pane">Search</string>
+    <string name="klick_remove_history">Remove search history</string>
     <string name="klick_refreshing">Refreshing</string>
     <string name="klick_pull_to_refresh">Pull to refresh</string>
     <string name="klick_none_selected">None selected</string>

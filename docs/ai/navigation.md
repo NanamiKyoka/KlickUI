@@ -5,8 +5,10 @@
 | Need | Use | Instead of | Key Difference |
 | :--- | :--- | :--- | :--- |
 | Top bar with dynamic Title / Search / Multi-select switching | Multi-mode `KlickTopBar(mode = ...)` | Stacking 3 bars manually | Animates transitions between `KlickTopBarMode.{Title,Search,Action}` inside `KlickShadowSafeAnimatedContent` |
-| Inline search input + suggestions list in page body | `KlickSearchBar` | `KlickSearchTopBar` | `KlickSearchBar` sits in body and supports inline `suggestions`; `KlickSearchTopBar` replaces the top bar with a leading back/close button and `autoFocus = true` |
-| Primary app navigation (phone vs tablet/wide) | `KlickFloatingBottomBar` / `KlickNavigationRail` | `KlickBottomActionMenu` | Bottom bar & rail switch top-level tabs (`selectedIndex`) and support typed `badge: KlickNavBadge` (`None` / `Dot` / `Count`); `KlickBottomActionMenu` is a contextual multi-select batch action dock with automatic overflow `KlickPopupMenu` |
+| Inline search input + suggestions list in page body | `KlickSearchBar` | `KlickSearchTopBar` / `KlickSearchView` | `KlickSearchBar` sits in body and supports inline `suggestions`; `KlickSearchTopBar` replaces the top bar with `autoFocus = true`; `KlickSearchView` opens a full-screen search overlay with `BackHandler`, IME focus, header filter slot, and underlying focus/TalkBack isolation |
+| Full-screen / overlay search with history, filters & scrollable results | `KlickSearchView` + `KlickSearchSuggestionItem` | `KlickSearchBar` | Full-screen overlay with `rememberKlickSearchViewState`, `BackHandler`/`Escape`, IME keyboard control, `headerContent` filter/history slot, `anchorContent` focus/TalkBack isolation, and non-scrolling `content` slot (`LazyColumn` safe) |
+| Primary app navigation (phone vs tablet/wide) | `KlickFloatingBottomBar` / `KlickNavigationRail` | `KlickBottomActionMenu` / `KlickFloatingToolbar` | Bottom bar & rail switch top-level tabs (`selectedIndex`) and support typed `badge: KlickNavBadge` (`None` / `Dot` / `Count`); `KlickBottomActionMenu` is a contextual multi-select batch action dock; `KlickFloatingToolbar` / `KlickDockedToolbar` orchestrate page-level frequent actions |
+| Page-level frequent actions (floating capsule vs full-width bottom dock) | `KlickFloatingToolbar` / `KlickDockedToolbar` | `KlickBottomActionMenu` | `KlickFloatingToolbar` is a horizontal/vertical capsule with optional attached FAB and scroll-collapse (`rememberKlickToolbarScrollState`); `KlickDockedToolbar` is a full-width bottom dock with leading/center/trailing slots, overflow `KlickPopupMenu`, and `WindowInsets.navigationBars`; `KlickBottomActionMenu` is exclusively for multi-select batch actions |
 | Modal side navigation / filter panel (Start & End) | `KlickNavigationDrawer` + `KlickNavigationDrawerItem` | `KlickBottomDrawer` (`overlays`) | Slides horizontally from Start and/or End edge with edge-swipe, BackHandler, focus trap, and `rememberSaveable` state; wrap `KlickScaffold` inside `KlickNavigationDrawer` |
 | Fixed vs scrollable flat underline tabs | `KlickTabRow` / `KlickScrollableTabRow` | `KlickSegmentedControl` (`controls`) | `KlickTabRow` divides width equally (`List<String>`); `KlickScrollableTabRow` scrolls horizontally with auto-centering, optional `badgeCounts`, and generic custom `tabContent`; both use a flat 4.dp bottom indicator |
 
@@ -106,6 +108,78 @@ fun MultiModeChrome(selectedCount: Int, onClearSelection: () -> Unit, onDelete: 
 }
 ```
 
+### 3. `KlickFloatingToolbar` (Scroll-Collapse + Attached FAB) & `KlickDockedToolbar`
+```kotlin
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.nanami.klickui.components.controls.*
+import com.nanami.klickui.components.navigation.*
+import com.nanami.klickui.icons.KlickIcons
+import com.nanami.klickui.theme.KlickAccent
+
+@Composable
+fun ToolbarSample(onAdd: () -> Unit, onShare: () -> Unit) {
+    val scrollState = rememberKlickToolbarScrollState()
+    val nestedScroll = rememberKlickToolbarNestedScrollConnection(scrollState)
+    val actions = listOf(
+        KlickToolbarAction(KlickIcons.Edit, "Edit", onClick = {}),
+        KlickToolbarAction(KlickIcons.Bookmark, "Bookmark", selected = true, onClick = {}),
+        KlickToolbarAction(KlickIcons.Share, "Share", onClick = onShare),
+    )
+    Box(modifier = Modifier.fillMaxSize().nestedScroll(nestedScroll)) {
+        LazyColumn(modifier = Modifier.fillMaxSize()) { items(20) { /* rows */ } }
+        KlickFloatingToolbar(
+            actions = actions,
+            expanded = scrollState.expanded,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            floatingActionButton = {
+                KlickFloatingActionButton(icon = KlickIcons.Add, contentDescription = "Add", accent = KlickAccent.Yellow, onClick = onAdd)
+            },
+        )
+    }
+}
+```
+
+### 4. `KlickSearchView` (Full-screen Overlay with `anchorContent` Isolation & `LazyColumn`)
+```kotlin
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import com.nanami.klickui.components.controls.KlickButton
+import com.nanami.klickui.components.navigation.*
+import com.nanami.klickui.icons.KlickIcons
+
+@Composable
+fun SearchViewSample(items: List<KlickSearchSuggestion>, onPick: (KlickSearchSuggestion) -> Unit) {
+    val state = rememberKlickSearchViewState()
+    val filtered = remember(items, state.query) {
+        val q = state.query.trim()
+        if (q.isEmpty()) items else items.filter { it.title.contains(q, ignoreCase = true) }
+    }
+    KlickSearchView(
+        state = state,
+        placeholder = "Search...",
+        anchorContent = { KlickButton(text = "Search", leadingIcon = KlickIcons.Search, onClick = state::expand) },
+    ) {
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
+            itemsIndexed(filtered, key = { _, item -> item.title }) { idx, item ->
+                KlickSearchSuggestionItem(
+                    suggestion = item,
+                    onClick = { onPick(item); state.collapse() },
+                    showDivider = idx < filtered.lastIndex,
+                )
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## Do / Don't Pitfalls
@@ -121,6 +195,9 @@ fun MultiModeChrome(selectedCount: Int, onClearSelection: () -> Unit, onDelete: 
 - **`KlickSearchTopBar` / multi-mode `KlickTopBar` `autoFocus`**: Both default `autoFocus` / `searchAutoFocus = true` (immediately pops IME keyboard upon entering Search mode). Pass `false` when entering Search programmatically without wanting the keyboard.
 - **`KlickBottomActionMenu` overflow**: Items beyond `maxVisibleActions` (or available width `/ 64.dp`) automatically move into an anchored `KlickPopupMenu`; `KlickBottomActionItem.supportingText` is shown **only** when the item is in the overflow popup.
 - **`KlickNavigationDrawer` missing-side & insets contract**: Opening/toggling or edge-dragging a side whose `startDrawerContent` / `endDrawerContent` is `null` safely no-ops. Wrap `KlickScaffold` inside `KlickNavigationDrawer` so the drawer covers system bars and top/bottom chrome; pass `drawerWindowInsets = WindowInsets(0)` when embedded inside a container that already consumed system-bar insets.
+- **`KlickFloatingToolbar` scroll-collapse & FAB coexistence**: Connect `rememberKlickToolbarScrollState()` + `rememberKlickToolbarNestedScrollConnection(...)` via `Modifier.nestedScroll(...)` on the scrolling container. When `floatingActionButton != null`, `expanded = false` collapses only the action capsule inside `KlickShadowSafeAnimatedVisibility` while keeping the attached FAB visible; set `visible = false` to hide both. In `KlickToolbarOrientation.Vertical`, action labels are omitted automatically so the vertical capsule stays compact.
+- **`KlickDockedToolbar` insets & overflow**: Defaults `windowInsets = WindowInsets.navigationBars` for standalone full-width bottom docking. Pass `windowInsets = WindowInsets(0)` when embedded inside a container or preview that already consumed navigation-bar insets; actions exceeding `maxVisibleActions` (or available width) automatically overflow into an anchored `KlickPopupMenu`.
+- **`KlickSearchView` focus isolation & `LazyColumn` safety**: Pass the underlying page in `anchorContent` so expanding automatically isolates background focus (`focusProperties { canFocus = false }`) and TalkBack (`clearAndSetSemantics { hideFromAccessibility() }`). The results `content` slot is a plain `Box` (never wrapped in `verticalScroll`), so placing `LazyColumn` directly inside is crash-free; pass `windowInsets = WindowInsets(0)` in nested previews and `autoFocus = false` when entering search without wanting IME keyboard.
 
 <!-- AUTO-API:START -->
 ## Public API (`com.nanami.klickui.components.navigation`)
@@ -151,6 +228,40 @@ fun KlickBottomActionMenu(
 )
 ```
 
+### `KlickDockedToolbar.kt`
+```kotlin
+@Composable
+fun KlickDockedToolbar(
+    actions: List<KlickToolbarAction>,
+    modifier: Modifier = Modifier,
+    visible: Boolean = true,
+    primaryAction: (@Composable () -> Unit)? = null,
+    maxVisibleActions: Int = 4,
+    accent: KlickAccent = KlickAccent.Primary,
+    containerColor: Color = KlickTheme.colors.surfaceElevated,
+    borderColor: Color = KlickTheme.colors.outlineStrong,
+    windowInsets: WindowInsets = WindowInsets.navigationBars,
+    overflowLabel: String? = null,
+    overflowIcon: ImageVector = KlickIcons.MoreVert,
+)
+
+@Composable
+fun KlickDockedToolbar(
+    modifier: Modifier = Modifier,
+    visible: Boolean = true,
+    leadingActions: (@Composable RowScope.() -> Unit)? = null,
+    centerAction: (@Composable BoxScope.() -> Unit)? = null,
+    trailingActions: (@Composable RowScope.() -> Unit)? = null,
+    overflowActions: List<KlickToolbarAction> = emptyList(),
+    accent: KlickAccent = KlickAccent.Primary,
+    containerColor: Color = KlickTheme.colors.surfaceElevated,
+    borderColor: Color = KlickTheme.colors.outlineStrong,
+    windowInsets: WindowInsets = WindowInsets.navigationBars,
+    overflowLabel: String? = null,
+    overflowIcon: ImageVector = KlickIcons.MoreVert,
+)
+```
+
 ### `KlickFloatingBottomBar.kt`
 ```kotlin
 @Immutable
@@ -169,6 +280,94 @@ fun KlickFloatingBottomBar(
     modifier: Modifier = Modifier,
     visible: Boolean = true,
     activeIndicatorColor: Color? = null,
+)
+```
+
+### `KlickFloatingToolbar.kt`
+```kotlin
+enum class KlickToolbarOrientation { Horizontal, Vertical }
+
+@Immutable
+data class KlickToolbarAction(
+    val icon: ImageVector,
+    val contentDescription: String,
+    val onClick: () -> Unit,
+    val label: String? = null,
+    val enabled: Boolean = true,
+    val selected: Boolean = false,
+    val highlighted: Boolean = false,
+    val destructive: Boolean = false,
+    val supportingText: String? = null,
+)
+
+@Stable
+class KlickToolbarScrollState(
+    initialExpanded: Boolean = true,
+) {
+    var expanded: Boolean // private set
+    fun expand()
+    fun collapse()
+    fun updateExpanded(expanded: Boolean)
+    fun toggle()
+
+    companion object {
+        val Saver: Saver<KlickToolbarScrollState, Boolean>
+    }
+}
+
+@Composable
+fun rememberKlickToolbarScrollState(
+    initialExpanded: Boolean = true,
+): KlickToolbarScrollState
+
+@Composable
+fun rememberKlickToolbarNestedScrollConnection(
+    state: KlickToolbarScrollState,
+    collapseThreshold: Dp = 24.dp,
+    expandThreshold: Dp = 16.dp,
+): NestedScrollConnection
+
+@Composable
+fun KlickToolbarActionButton(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    label: String? = null,
+    enabled: Boolean = true,
+    selected: Boolean = false,
+    highlighted: Boolean = false,
+    destructive: Boolean = false,
+    accent: KlickAccent = KlickAccent.Primary,
+    onVibrantSurface: Boolean = false,
+    interactionSource: MutableInteractionSource? = null,
+)
+
+@Composable
+fun KlickFloatingToolbar(
+    actions: List<KlickToolbarAction>,
+    modifier: Modifier = Modifier,
+    expanded: Boolean = true,
+    visible: Boolean = true,
+    orientation: KlickToolbarOrientation = KlickToolbarOrientation.Horizontal,
+    accent: KlickAccent = KlickAccent.Primary,
+    vibrant: Boolean = false,
+    maxVisibleActions: Int = 5,
+    overflowLabel: String? = null,
+    overflowIcon: ImageVector = KlickIcons.MoreVert,
+    floatingActionButton: (@Composable () -> Unit)? = null,
+)
+
+@Composable
+fun KlickFloatingToolbar(
+    modifier: Modifier = Modifier,
+    expanded: Boolean = true,
+    visible: Boolean = true,
+    orientation: KlickToolbarOrientation = KlickToolbarOrientation.Horizontal,
+    accent: KlickAccent = KlickAccent.Primary,
+    vibrant: Boolean = false,
+    floatingActionButton: (@Composable () -> Unit)? = null,
+    content: @Composable () -> Unit,
 )
 ```
 
@@ -363,6 +562,90 @@ fun KlickSearchBar(
     onClear: (() -> Unit)? = null,
     enabled: Boolean = true,
     interactionSource: MutableInteractionSource? = null,
+)
+```
+
+### `KlickSearchView.kt`
+```kotlin
+@Stable
+class KlickSearchViewState(
+    initialExpanded: Boolean = false,
+    initialQuery: String = "",
+) {
+    var expanded: Boolean // private set
+    var query: String // private set
+    fun expand()
+    fun collapse()
+    fun updateExpanded(expanded: Boolean)
+    fun updateQuery(query: String)
+    fun clearQuery()
+
+    companion object {
+        val Saver: Saver<KlickSearchViewState, Any>
+    }
+}
+
+@Composable
+fun rememberKlickSearchViewState(
+    initialExpanded: Boolean = false,
+    initialQuery: String = "",
+): KlickSearchViewState
+
+@Composable
+fun KlickSearchView(
+    state: KlickSearchViewState,
+    modifier: Modifier = Modifier,
+    onSearch: (String) -> Unit = {},
+    placeholder: String? = null,
+    onClear: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    autoFocus: Boolean = true,
+    closeOnBackPress: Boolean = true,
+    closeOnSearch: Boolean = false,
+    closeDescription: String? = null,
+    paneTitle: String? = null,
+    containerColor: Color = KlickTheme.colors.canvas,
+    headerContainerColor: Color = KlickTheme.colors.surfaceElevated,
+    windowInsets: WindowInsets = WindowInsets.systemBars,
+    trailingActions: (@Composable RowScope.() -> Unit)? = null,
+    headerContent: (@Composable ColumnScope.() -> Unit)? = null,
+    anchorContent: (@Composable () -> Unit)? = null,
+    content: @Composable BoxScope.() -> Unit,
+)
+
+@Composable
+fun KlickSearchView(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    onSearch: (String) -> Unit = {},
+    placeholder: String? = null,
+    onClear: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    autoFocus: Boolean = true,
+    closeOnBackPress: Boolean = true,
+    closeOnSearch: Boolean = false,
+    closeDescription: String? = null,
+    paneTitle: String? = null,
+    containerColor: Color = KlickTheme.colors.canvas,
+    headerContainerColor: Color = KlickTheme.colors.surfaceElevated,
+    windowInsets: WindowInsets = WindowInsets.systemBars,
+    trailingActions: (@Composable RowScope.() -> Unit)? = null,
+    headerContent: (@Composable ColumnScope.() -> Unit)? = null,
+    anchorContent: (@Composable () -> Unit)? = null,
+    content: @Composable BoxScope.() -> Unit,
+)
+
+@Composable
+fun KlickSearchSuggestionItem(
+    suggestion: KlickSearchSuggestion,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onRemove: (() -> Unit)? = null,
+    removeDescription: String? = null,
+    showDivider: Boolean = true,
 )
 ```
 

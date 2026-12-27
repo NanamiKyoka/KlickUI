@@ -5,6 +5,7 @@
 | Need | Use | Instead of | Key Difference |
 | :--- | :--- | :--- | :--- |
 | Primary / Secondary / Danger / Text action | `KlickButton` | `KlickSurface` + `KlickText` | 5 variants (`Primary`, `Accent`, `Surface`, `Destructive`, `Ghost`), `loading` spinner (auto-disables click), leading/trailing icons |
+| Primary action paired with secondary dropdown options | `KlickSplitButton` | `KlickButton` + `KlickIconButton` | Neo-Brutalist split shell with vertical seam divider, independent mechanical press & disable state per half, and built-in sibling `Box` anchoring for `KlickPopupMenu` (or custom `onMenuClick` overload) |
 | Equal-width single-choice vs multi-choice segmented bar | `KlickSegmentedControl` / `KlickMultiSegmentedControl` | `KlickTabRow` (`navigation`) | `KlickSegmentedControl` is a shadowed sliding single-choice capsule (`T`); `KlickMultiSegmentedControl` supports multi-choice (`Set<T>`, independent highlights + optional checkmark, `Role.Checkbox`); `KlickTabRow` is a flat underline bar for page tabs |
 | Multi-option / compact form selector | `KlickDropdown` | `KlickPopupMenu` (`overlays`) | Built-in trigger field + label + selection state (`compact = true` for inline unit pickers); `KlickPopupMenu` is for action menus |
 | Binary toggle vs tri-state vs filter | `KlickSwitch` / `KlickCheckbox` / `KlickTriStateCheckbox` | Mixing state types | `KlickTriStateCheckbox` takes `ToggleableState` (use `KlickTriStateFilterState.toToggleableState()` + `KlickTriStateMark.Cross` for Include/Exclude filters) |
@@ -154,11 +155,37 @@ fun WheelSample() {
 }
 ```
 
+### 7. `KlickSplitButton` (Primary Action + Anchored `KlickPopupMenu`)
+```kotlin
+import androidx.compose.runtime.*
+import com.nanami.klickui.components.controls.*
+import com.nanami.klickui.components.overlays.KlickPopupMenuEntry
+import com.nanami.klickui.icons.KlickIcons
+import com.nanami.klickui.theme.KlickAccent
+
+@Composable
+fun SplitButtonSample(onPublishNow: () -> Unit, onSaveDraft: () -> Unit) {
+    KlickSplitButton(
+        text = "Publish",
+        leadingIcon = KlickIcons.Bolt,
+        variant = KlickButtonVariant.Accent,
+        accent = KlickAccent.Yellow,
+        onPrimaryClick = onPublishNow,
+        menuEntries = listOf(
+            KlickPopupMenuEntry.Item("Save as draft", onSaveDraft, KlickIcons.Edit),
+            KlickPopupMenuEntry.Divider,
+            KlickPopupMenuEntry.Item("Discard", {}, KlickIcons.Delete, destructive = true),
+        ),
+    )
+}
+```
+
 ---
 
 ## Do / Don't Pitfalls
 
 - **`KlickButton.accent`**: Ignored unless `variant = KlickButtonVariant.Accent`. Setting `loading = true` automatically disables clicks and replaces `leadingIcon` with a spinner (and hides `trailingIcon`).
+- **`KlickSplitButton` menu anchoring & independent halves**: The `menuEntries: List<KlickPopupMenuEntry>` overload manages expansion state internally and anchors `KlickPopupMenu` as a sibling inside its own `Box` (auto-disables the menu half when `menuEntries` is empty); use the `onMenuClick` + `menuExpanded` overload for custom sheets/popovers. `primaryEnabled` and `menuEnabled` disable each half independently, while `enabled = false` or `loading = true` disables both halves.
 - **Slider color & formatter traps**:
   - `KlickSlider`, `KlickVerticalSlider` & `KlickRangeSlider` take `activeTrackColor: Color`, whereas `KlickLabeledSlider` takes `accent: KlickAccent`.
   - `KlickSlider` calls `value.coerceIn(valueRange.start, valueRange.endInclusive)` directly — passing an inverted `valueRange` throws `IllegalArgumentException`. `KlickVerticalSlider` maps bottom-to-top (`0f` at bottom, `1f` at top), normalizes range bounds, and consumes vertical pointer movement to avoid parent vertical scroll conflicts.
@@ -721,6 +748,59 @@ fun KlickSlider(
     enabled: Boolean = true,
     activeTrackColor: Color = KlickTheme.colors.primary,
     onValueChangeFinished: (() -> Unit)? = null,
+)
+```
+
+### `KlickSplitButton.kt`
+```kotlin
+@Composable
+fun KlickSplitButton(
+    text: String,
+    onPrimaryClick: () -> Unit,
+    menuEntries: List<KlickPopupMenuEntry>,
+    modifier: Modifier = Modifier,
+    variant: KlickButtonVariant = KlickButtonVariant.Primary,
+    accent: KlickAccent = KlickAccent.Primary,
+    enabled: Boolean = true,
+    primaryEnabled: Boolean = true,
+    menuEnabled: Boolean = true,
+    loading: Boolean = false,
+    leadingIcon: ImageVector? = null,
+    menuIcon: ImageVector = KlickIcons.KeyboardArrowDown,
+    menuContentDescription: String? = null,
+    shape: CornerBasedShape = KlickTheme.shapes.medium,
+    borderWidth: Dp? = null,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+    menuHorizontalAlignment: Alignment.Horizontal = Alignment.End,
+    menuOffset: DpOffset = DpOffset.Zero,
+    menuMinWidth: Dp = 180.dp,
+    menuMaxWidth: Dp = 280.dp,
+    menuMaxHeight: Dp = 320.dp,
+    primaryInteractionSource: MutableInteractionSource? = null,
+    menuInteractionSource: MutableInteractionSource? = null,
+)
+
+@Composable
+fun KlickSplitButton(
+    text: String,
+    onPrimaryClick: () -> Unit,
+    onMenuClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    menuExpanded: Boolean = false,
+    variant: KlickButtonVariant = KlickButtonVariant.Primary,
+    accent: KlickAccent = KlickAccent.Primary,
+    enabled: Boolean = true,
+    primaryEnabled: Boolean = true,
+    menuEnabled: Boolean = true,
+    loading: Boolean = false,
+    leadingIcon: ImageVector? = null,
+    menuIcon: ImageVector = KlickIcons.KeyboardArrowDown,
+    menuContentDescription: String? = null,
+    shape: CornerBasedShape = KlickTheme.shapes.medium,
+    borderWidth: Dp? = null,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+    primaryInteractionSource: MutableInteractionSource? = null,
+    menuInteractionSource: MutableInteractionSource? = null,
 )
 ```
 
