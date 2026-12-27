@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -32,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -46,10 +44,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.nanami.klickui.components.foundation.KlickIcon
+import com.nanami.klickui.components.display.KlickBadgeTone
 import com.nanami.klickui.components.foundation.KlickSurface
 import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
@@ -64,6 +63,7 @@ data class KlickBottomBarItem(
     val label: String,
     val icon: ImageVector,
     val contentDescription: String = label,
+    val badge: KlickNavBadge = KlickNavBadge.None,
 )
 
 private data class TabSlotBounds(
@@ -217,6 +217,8 @@ private fun KlickFloatingBottomBarSlot(
         label = "klickNavItemColor",
     )
 
+    val badgeStateDescription = resolveKlickNavBadgeStateDescription(item.badge)
+
     Row(
         modifier = modifier
             .onGloballyPositioned { coordinates ->
@@ -234,7 +236,6 @@ private fun KlickFloatingBottomBarSlot(
                 scaleX = itemScale
                 scaleY = itemScale
             }
-            .clip(CircleShape)
             .then(
                 if (visible && isFocused) {
                     Modifier.border(width = 2.dp, color = colors.outlineFocus, shape = CircleShape)
@@ -242,6 +243,11 @@ private fun KlickFloatingBottomBarSlot(
                     Modifier
                 },
             )
+            .semantics {
+                if (badgeStateDescription != null) {
+                    stateDescription = badgeStateDescription
+                }
+            }
             .selectable(
                 selected = isSelected,
                 enabled = visible,
@@ -253,11 +259,12 @@ private fun KlickFloatingBottomBarSlot(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        KlickIcon(
-            imageVector = item.icon,
+        KlickNavBadgedIcon(
+            icon = item.icon,
             contentDescription = item.contentDescription,
             tint = itemContentColor,
-            modifier = Modifier.size(20.dp),
+            badge = item.badge,
+            reserveHorizontalOverflow = true,
         )
         Spacer(modifier = Modifier.width(spacing.gutterXs))
         KlickText(
@@ -299,8 +306,12 @@ private fun KlickFloatingBottomBarPreviewContent(darkTheme: Boolean) {
             KlickFloatingBottomBar(
                 items = listOf(
                     KlickBottomBarItem("首页", KlickIcons.Widgets),
-                    KlickBottomBarItem("卡片", KlickIcons.GridView),
-                    KlickBottomBarItem("收藏", KlickIcons.Bookmark),
+                    KlickBottomBarItem("消息", KlickIcons.Inbox, badge = KlickNavBadge.Count(8)),
+                    KlickBottomBarItem(
+                        "收藏",
+                        KlickIcons.Bookmark,
+                        badge = KlickNavBadge.Dot(tone = KlickBadgeTone.Primary),
+                    ),
                     KlickBottomBarItem("我的", KlickIcons.Person),
                 ),
                 selectedIndex = 0,

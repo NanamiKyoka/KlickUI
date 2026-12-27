@@ -45,7 +45,7 @@ import com.nanami.klickui.theme.KlickMotion
 import com.nanami.klickui.theme.KlickTheme
 import kotlinx.coroutines.launch
 
-private data class TabIndicatorBounds(
+internal data class TabIndicatorBounds(
     val x: Float,
     val width: Float,
 )

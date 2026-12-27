@@ -62,19 +62,19 @@ internal fun resolveKlickScaffoldMetrics(
     val safeGutterLg = gutterLg.coerceAtLeast(0.dp)
 
     val contentTopPadding = if (safeTopBar > 0.dp) safeTopBar else safeTopInset
-    val contentBottomPadding = when {
-        safeBottomBar > 0.dp -> safeBottomBar + safeGutterLg
-        safeFab > 0.dp -> safeBottomInset + safeGutterLg + safeFab + safeGutterLg
-        else -> safeBottomInset
-    }
     val fabBottomOffset = if (safeBottomBar > 0.dp) {
         safeBottomBar + safeGutterMd
     } else {
         safeBottomInset + safeGutterLg
     }
-    val toastBottomOffset = when {
+    val contentBottomPadding = when {
+        safeFab > 0.dp -> fabBottomOffset + safeFab + safeGutterLg
         safeBottomBar > 0.dp -> safeBottomBar + safeGutterLg
-        safeFab > 0.dp -> safeBottomInset + safeGutterLg + safeFab + safeGutterMd
+        else -> safeBottomInset
+    }
+    val toastBottomOffset = when {
+        safeFab > 0.dp -> fabBottomOffset + safeFab + safeGutterMd
+        safeBottomBar > 0.dp -> safeBottomBar + safeGutterLg
         else -> safeBottomInset + safeGutterLg
     }
 
@@ -85,6 +85,11 @@ internal fun resolveKlickScaffoldMetrics(
         toastBottomOffset = toastBottomOffset,
     )
 }
+
+internal fun resolveKlickScaffoldBarHorizontalMargin(
+    applyHorizontalMargin: Boolean,
+    pageMargin: Dp,
+): Dp = if (applyHorizontalMargin) pageMargin.coerceAtLeast(0.dp) else 0.dp
 
 internal fun resolveKlickScaffoldFabX(
     layoutWidth: Int,
@@ -125,9 +130,19 @@ fun KlickScaffold(
     floatingActionButton: (@Composable () -> Unit)? = null,
     toastHostState: KlickToastHostState? = null,
     toastHost: @Composable (KlickToastHostState) -> Unit = { KlickToastHost(hostState = it) },
+    applyTopBarHorizontalMargin: Boolean = true,
+    applyBottomBarHorizontalMargin: Boolean = true,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val spacing = KlickTheme.spacing
+    val topBarHorizontalMargin = resolveKlickScaffoldBarHorizontalMargin(
+        applyHorizontalMargin = applyTopBarHorizontalMargin,
+        pageMargin = spacing.pageMargin,
+    )
+    val bottomBarHorizontalMargin = resolveKlickScaffoldBarHorizontalMargin(
+        applyHorizontalMargin = applyBottomBarHorizontalMargin,
+        pageMargin = spacing.pageMargin,
+    )
 
     SubcomposeLayout(
         modifier = modifier
@@ -147,7 +162,7 @@ fun KlickScaffold(
                         .windowInsetsPadding(
                             contentWindowInsets.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                         )
-                        .padding(horizontal = spacing.pageMargin, vertical = spacing.gutterSm),
+                        .padding(horizontal = topBarHorizontalMargin, vertical = spacing.gutterSm),
                 ) {
                     topBar()
                 }
@@ -165,8 +180,8 @@ fun KlickScaffold(
                             contentWindowInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
                         )
                         .padding(
-                            start = spacing.pageMargin,
-                            end = spacing.pageMargin,
+                            start = bottomBarHorizontalMargin,
+                            end = bottomBarHorizontalMargin,
                             bottom = spacing.gutterLg,
                         ),
                     contentAlignment = Alignment.BottomCenter,

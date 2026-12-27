@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -30,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -42,10 +40,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.nanami.klickui.components.foundation.KlickIcon
+import com.nanami.klickui.components.display.KlickBadgeTone
 import com.nanami.klickui.components.foundation.KlickSurface
 import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
@@ -60,6 +60,7 @@ data class KlickNavRailItem(
     val label: String,
     val icon: ImageVector,
     val contentDescription: String = label,
+    val badge: KlickNavBadge = KlickNavBadge.None,
 )
 
 private data class RailSlotBounds(
@@ -208,6 +209,8 @@ private fun KlickNavRailItemSlot(
         label = "klickRailItemColor",
     )
 
+    val badgeStateDescription = resolveKlickNavBadgeStateDescription(item.badge)
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -226,7 +229,6 @@ private fun KlickNavRailItemSlot(
                 scaleX = itemScale
                 scaleY = itemScale
             }
-            .clip(pillShape)
             .then(
                 if (isFocused) {
                     Modifier.border(width = 2.dp, color = colors.outlineFocus, shape = pillShape)
@@ -234,6 +236,11 @@ private fun KlickNavRailItemSlot(
                     Modifier
                 },
             )
+            .semantics {
+                if (badgeStateDescription != null) {
+                    stateDescription = badgeStateDescription
+                }
+            }
             .selectable(
                 selected = isSelected,
                 role = Role.Tab,
@@ -245,11 +252,12 @@ private fun KlickNavRailItemSlot(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        KlickIcon(
-            imageVector = item.icon,
+        KlickNavBadgedIcon(
+            icon = item.icon,
             contentDescription = item.contentDescription,
             tint = itemContentColor,
-            modifier = Modifier.size(20.dp),
+            badge = item.badge,
+            reserveHorizontalOverflow = false,
         )
         if (showLabels) {
             Spacer(modifier = Modifier.height(spacing.gutterXs))
@@ -292,8 +300,12 @@ private fun KlickNavigationRailPreviewContent(darkTheme: Boolean) {
             KlickNavigationRail(
                 items = listOf(
                     KlickNavRailItem("目录", KlickIcons.Widgets),
-                    KlickNavRailItem("令牌", KlickIcons.Layers),
-                    KlickNavRailItem("搜索", KlickIcons.Search),
+                    KlickNavRailItem("消息", KlickIcons.Inbox, badge = KlickNavBadge.Count(128)),
+                    KlickNavRailItem(
+                        "搜索",
+                        KlickIcons.Search,
+                        badge = KlickNavBadge.Dot(tone = KlickBadgeTone.Success),
+                    ),
                     KlickNavRailItem("设置", KlickIcons.Tune),
                 ),
                 selectedIndex = 1,

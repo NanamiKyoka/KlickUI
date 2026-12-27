@@ -10,6 +10,7 @@ import com.nanami.klickui.components.controls.KlickButtonVariant
 import com.nanami.klickui.components.controls.resolveKlickButtonStyleSpec
 import com.nanami.klickui.components.lists.resolveKlickExpandArrowRotation
 import com.nanami.klickui.components.lists.resolveKlickExpandableBadgeText
+import com.nanami.klickui.components.navigation.resolveKlickScaffoldBarHorizontalMargin
 import com.nanami.klickui.components.navigation.resolveKlickScaffoldFabX
 import com.nanami.klickui.components.navigation.resolveKlickScaffoldMetrics
 import com.nanami.klickui.components.overlays.KlickPopupMenuEntry
@@ -198,7 +199,7 @@ class KlickLayoutAndMenuTest {
 
     @Test
     fun scaffoldMetricsAndFabPositionHandleBarsFabAndInsets() {
-        val withBottomBar = resolveKlickScaffoldMetrics(
+        val withBottomBarAndFab = resolveKlickScaffoldMetrics(
             topBarHeight = 72.dp,
             bottomBarHeight = 96.dp,
             fabHeight = 56.dp,
@@ -207,10 +208,28 @@ class KlickLayoutAndMenuTest {
             gutterMd = 12.dp,
             gutterLg = 16.dp,
         )
-        assertEquals(72.dp, withBottomBar.contentTopPadding)
-        assertEquals(112.dp, withBottomBar.contentBottomPadding)
-        assertEquals(108.dp, withBottomBar.fabBottomOffset)
-        assertEquals(112.dp, withBottomBar.toastBottomOffset)
+        assertEquals(72.dp, withBottomBarAndFab.contentTopPadding)
+        assertEquals(180.dp, withBottomBarAndFab.contentBottomPadding)
+        assertEquals(108.dp, withBottomBarAndFab.fabBottomOffset)
+        assertEquals(176.dp, withBottomBarAndFab.toastBottomOffset)
+
+        val bottomBarOnly = resolveKlickScaffoldMetrics(
+            topBarHeight = 72.dp,
+            bottomBarHeight = 96.dp,
+            fabHeight = 0.dp,
+            topInset = 24.dp,
+            bottomInset = 16.dp,
+            gutterMd = 12.dp,
+            gutterLg = 16.dp,
+        )
+        assertEquals(72.dp, bottomBarOnly.contentTopPadding)
+        assertEquals(112.dp, bottomBarOnly.contentBottomPadding)
+        assertEquals(108.dp, bottomBarOnly.fabBottomOffset)
+        assertEquals(112.dp, bottomBarOnly.toastBottomOffset)
+
+        assertEquals(16.dp, resolveKlickScaffoldBarHorizontalMargin(true, 16.dp))
+        assertEquals(0.dp, resolveKlickScaffoldBarHorizontalMargin(false, 16.dp))
+        assertEquals(0.dp, resolveKlickScaffoldBarHorizontalMargin(true, (-4).dp))
 
         val fabOnly = resolveKlickScaffoldMetrics(
             topBarHeight = 0.dp,
