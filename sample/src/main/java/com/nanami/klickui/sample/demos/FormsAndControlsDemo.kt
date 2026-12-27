@@ -26,6 +26,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.nanami.klickui.components.controls.KlickAutoCompleteDropdown
 import com.nanami.klickui.components.controls.KlickCheckbox
 import com.nanami.klickui.components.controls.KlickChip
 import com.nanami.klickui.components.controls.KlickColorPicker
@@ -33,6 +34,7 @@ import com.nanami.klickui.components.controls.KlickColorPickerDialog
 import com.nanami.klickui.components.controls.KlickDate
 import com.nanami.klickui.components.controls.KlickDatePicker
 import com.nanami.klickui.components.controls.KlickDatePickerDialog
+import com.nanami.klickui.components.controls.KlickDatePickerDisplayMode
 import com.nanami.klickui.components.controls.KlickDateRangePicker
 import com.nanami.klickui.components.controls.KlickDateRangePickerDialog
 import com.nanami.klickui.components.controls.KlickButton
@@ -49,6 +51,7 @@ import com.nanami.klickui.components.controls.KlickSwitch
 import com.nanami.klickui.components.controls.KlickTextField
 import com.nanami.klickui.components.controls.KlickTimePicker
 import com.nanami.klickui.components.controls.KlickTimePickerDialog
+import com.nanami.klickui.components.controls.KlickTimePickerDisplayMode
 import com.nanami.klickui.components.controls.KlickTriStateCheckbox
 import com.nanami.klickui.components.controls.KlickTriStateFilterState
 import com.nanami.klickui.components.controls.KlickTriStateMark
@@ -112,12 +115,16 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     var rangeEnd by remember { mutableStateOf<KlickDate?>(null) }
     var showDateDialog by remember { mutableStateOf(false) }
     var showDateRangeDialog by remember { mutableStateOf(false) }
+    var dateDialogInitialMode by remember { mutableStateOf(KlickDatePickerDisplayMode.Picker) }
 
     var is24Hour by remember { mutableStateOf(true) }
     var minuteStep by remember { mutableIntStateOf(5) }
     var pickedHour by remember { mutableIntStateOf(14) }
     var pickedMinute by remember { mutableIntStateOf(30) }
     var showTimeDialog by remember { mutableStateOf(false) }
+    var timeDialogInitialMode by remember { mutableStateOf(KlickTimePickerDisplayMode.Picker) }
+
+    var autoCompletePreset by remember { mutableStateOf<String?>("WebP 高效") }
 
     var pickedColor by remember { mutableStateOf(Color(0xFF3A86FF)) }
     val originalDemoColor = remember { Color(0xFFFFE14D) }
@@ -486,7 +493,47 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
             )
         }
 
-        DemoSection(title = "KlickDatePicker · 日期与范围选择器") {
+        DemoSection(title = "KlickAutoCompleteDropdown · 可搜索自动补全下拉") {
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
+                    KlickAutoCompleteDropdown(
+                        options = listOf(
+                            "PNG 无损",
+                            "WebP 高效",
+                            "JPEG 标准",
+                            "AVIF 极限压缩",
+                            "HEIF 移动端",
+                            "TIFF 印刷归档",
+                        ),
+                        selectedOption = autoCompletePreset,
+                        onOptionSelected = {
+                            autoCompletePreset = it
+                            onShowToast("已选择格式：$it", KlickToastTone.Success)
+                        },
+                        optionSupportingText = { preset ->
+                            when {
+                                preset.startsWith("PNG") -> "适合透明背景与线稿"
+                                preset.startsWith("WebP") -> "体积与画质均衡"
+                                preset.startsWith("AVIF") -> "更高压缩比"
+                                else -> "通用静态图像编码"
+                            }
+                        },
+                        label = "输出编码格式（支持关键字过滤与键盘选择）",
+                        accent = KlickAccent.Mint,
+                    )
+                    KlickText(
+                        text = "当前选中：${autoCompletePreset ?: "未选择"}",
+                        style = KlickTextStyle.LabelSmall,
+                        muted = true,
+                    )
+                }
+            }
+        }
+
+        DemoSection(title = "KlickDatePicker · 日期与范围选择器（支持键盘输入切换）") {
             KlickSegmentedControl(
                 options = listOf("单日选择", "范围选择"),
                 selectedOption = dateMode,
@@ -534,7 +581,18 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                 KlickButton(
                     text = "打开单日弹窗",
                     variant = KlickButtonVariant.Primary,
-                    onClick = { showDateDialog = true },
+                    onClick = {
+                        dateDialogInitialMode = KlickDatePickerDisplayMode.Picker
+                        showDateDialog = true
+                    },
+                )
+                KlickButton(
+                    text = "键盘输入弹窗",
+                    variant = KlickButtonVariant.Surface,
+                    onClick = {
+                        dateDialogInitialMode = KlickDatePickerDisplayMode.Input
+                        showDateDialog = true
+                    },
                 )
                 KlickButton(
                     text = "打开范围弹窗",
@@ -545,7 +603,7 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
             }
         }
 
-        DemoSection(title = "KlickTimePicker · 滚轮时间选择器") {
+        DemoSection(title = "KlickTimePicker · 滚轮与键盘双模时间选择器") {
             KlickSegmentedControl(
                 options = listOf("24 小时制", "12 小时制"),
                 selectedOption = if (is24Hour) "24 小时制" else "12 小时制",
@@ -579,11 +637,27 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                 accent = KlickAccent.Blue,
             )
 
-            KlickButton(
-                text = "打开时间选择弹窗",
-                variant = KlickButtonVariant.Primary,
-                onClick = { showTimeDialog = true },
-            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+            ) {
+                KlickButton(
+                    text = "打开时间选择弹窗",
+                    variant = KlickButtonVariant.Primary,
+                    onClick = {
+                        timeDialogInitialMode = KlickTimePickerDisplayMode.Picker
+                        showTimeDialog = true
+                    },
+                )
+                KlickButton(
+                    text = "键盘时间弹窗",
+                    variant = KlickButtonVariant.Surface,
+                    onClick = {
+                        timeDialogInitialMode = KlickTimePickerDisplayMode.Input
+                        showTimeDialog = true
+                    },
+                )
+            }
         }
 
         DemoSection(title = "KlickColorPicker · 取色器与弹窗") {
@@ -652,6 +726,7 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
         visible = showDateDialog,
         onDismissRequest = { showDateDialog = false },
         initialSelectedDate = selectedDate,
+        initialDisplayMode = dateDialogInitialMode,
         accent = KlickAccent.Yellow,
         onConfirm = { chosen ->
             selectedDate = chosen
@@ -677,6 +752,7 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
         onDismissRequest = { showTimeDialog = false },
         initialHour = pickedHour,
         initialMinute = pickedMinute,
+        initialDisplayMode = timeDialogInitialMode,
         is24Hour = is24Hour,
         minuteStep = minuteStep,
         accent = KlickAccent.Blue,

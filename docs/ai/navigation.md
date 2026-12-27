@@ -5,11 +5,13 @@
 | Need | Use | Instead of | Key Difference |
 | :--- | :--- | :--- | :--- |
 | Top bar with dynamic Title / Search / Multi-select switching | Multi-mode `KlickTopBar(mode = ...)` | Stacking 3 bars manually | Animates transitions between `KlickTopBarMode.{Title,Search,Action}` inside `KlickShadowSafeAnimatedContent` |
+| Collapsible Medium / Large headline top bar linked to scrolling | `KlickMediumTopBar` / `KlickLargeTopBar` (or `KlickTopBar(size = ...)`) + `KlickTopBarScrollBehavior` | Manual `scrolled: Boolean` + static bar | Smoothly collapses height, title font size, and title position with mechanical snap via `rememberKlickPinnedTopBarScrollBehavior` / `EnterAlways` / `ExitUntilCollapsed` |
 | Inline search input + suggestions list in page body | `KlickSearchBar` | `KlickSearchTopBar` / `KlickSearchView` | `KlickSearchBar` sits in body and supports inline `suggestions`; `KlickSearchTopBar` replaces the top bar with `autoFocus = true`; `KlickSearchView` opens a full-screen search overlay with `BackHandler`, IME focus, header filter slot, and underlying focus/TalkBack isolation |
 | Full-screen / overlay search with history, filters & scrollable results | `KlickSearchView` + `KlickSearchSuggestionItem` | `KlickSearchBar` | Full-screen overlay with `rememberKlickSearchViewState`, `BackHandler`/`Escape`, IME keyboard control, `headerContent` filter/history slot, `anchorContent` focus/TalkBack isolation, and non-scrolling `content` slot (`LazyColumn` safe) |
-| Primary app navigation (phone vs tablet/wide) | `KlickFloatingBottomBar` / `KlickNavigationRail` | `KlickBottomActionMenu` / `KlickFloatingToolbar` | Bottom bar & rail switch top-level tabs (`selectedIndex`) and support typed `badge: KlickNavBadge` (`None` / `Dot` / `Count`); `KlickBottomActionMenu` is a contextual multi-select batch action dock; `KlickFloatingToolbar` / `KlickDockedToolbar` orchestrate page-level frequent actions |
+| Primary app navigation (phone vs tablet/wide, compact or expandable) | `KlickFloatingBottomBar` / `KlickNavigationRail` | `KlickBottomActionMenu` / `KlickFloatingToolbar` | Bottom bar & rail switch top-level tabs (`selectedIndex`) and support typed `badge: KlickNavBadge` (`None` / `Dot` / `Count`); `KlickNavigationRail` supports mechanical compact ⇄ expanded width via `expanded` + `onExpandedChange`; `KlickBottomActionMenu` is a contextual multi-select batch action dock; `KlickFloatingToolbar` / `KlickDockedToolbar` orchestrate page-level frequent actions |
 | Page-level frequent actions (floating capsule vs full-width bottom dock) | `KlickFloatingToolbar` / `KlickDockedToolbar` | `KlickBottomActionMenu` | `KlickFloatingToolbar` is a horizontal/vertical capsule with optional attached FAB and scroll-collapse (`rememberKlickToolbarScrollState`); `KlickDockedToolbar` is a full-width bottom dock with leading/center/trailing slots, overflow `KlickPopupMenu`, and `WindowInsets.navigationBars`; `KlickBottomActionMenu` is exclusively for multi-select batch actions |
-| Modal side navigation / filter panel (Start & End) | `KlickNavigationDrawer` + `KlickNavigationDrawerItem` | `KlickBottomDrawer` (`overlays`) | Slides horizontally from Start and/or End edge with edge-swipe, BackHandler, focus trap, and `rememberSaveable` state; wrap `KlickScaffold` inside `KlickNavigationDrawer` |
+| Modal side navigation / filter panel (Start & End) | `KlickNavigationDrawer` + `KlickNavigationDrawerItem` | `KlickPermanentNavigationDrawer` / `KlickBottomDrawer` | Slides horizontally over content with scrim, edge-swipe, BackHandler, focus trap, and `rememberSaveable` state; wrap `KlickScaffold` inside `KlickNavigationDrawer` |
+| Wide-screen non-modal permanent side navigation or inspector panel | `KlickPermanentNavigationDrawer` + `KlickNavigationDrawerItem` | `KlickNavigationDrawer` | Docks side-by-side (`Start` or `End`) without scrim or focus trap so main content stays interactive; supports mechanical `visible` toggle and responsive width clamping (`minContentWidth`) |
 | Fixed vs scrollable flat underline tabs | `KlickTabRow` / `KlickScrollableTabRow` | `KlickSegmentedControl` (`controls`) | `KlickTabRow` divides width equally (`List<String>`); `KlickScrollableTabRow` scrolls horizontally with auto-centering, optional `badgeCounts`, and generic custom `tabContent`; both use a flat 4.dp bottom indicator |
 
 ---
@@ -180,6 +182,46 @@ fun SearchViewSample(items: List<KlickSearchSuggestion>, onPick: (KlickSearchSug
 }
 ```
 
+### 5. Collapsible `KlickLargeTopBar` (`KlickTopBarScrollBehavior`) & `KlickPermanentNavigationDrawer`
+```kotlin
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.nanami.klickui.components.lists.KlickListItem
+import com.nanami.klickui.components.navigation.*
+import com.nanami.klickui.icons.KlickIcons
+
+@Composable
+fun CollapsingWideScreenSample() {
+    val scrollBehavior = rememberKlickExitUntilCollapsedTopBarScrollBehavior()
+    var selected by remember { mutableIntStateOf(0) }
+
+    KlickPermanentNavigationDrawer(
+        drawerContent = {
+            KlickNavigationDrawerItem("Overview", selected == 0, { selected = 0 }, icon = KlickIcons.Home)
+            KlickNavigationDrawerItem("Files", selected == 1, { selected = 1 }, icon = KlickIcons.Folder)
+        },
+    ) {
+        KlickScaffold(
+            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+            topBar = {
+                KlickLargeTopBar(
+                    title = "Workspace",
+                    subtitle = "Scroll to collapse",
+                    scrollBehavior = scrollBehavior,
+                )
+            },
+        ) { innerPadding ->
+            LazyColumn(contentPadding = innerPadding) {
+                items(20) { idx -> KlickListItem(headline = "Row #$idx", onClick = {}) }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## Do / Don't Pitfalls
@@ -190,6 +232,9 @@ fun SearchViewSample(items: List<KlickSearchSuggestion>, onPick: (KlickSearchSug
 - **`KlickNavBadge` visibility & stability**: Use `KlickNavBadge.{None, Dot, Count}` on `KlickBottomBarItem.badge` / `KlickNavRailItem.badge` (never place `@Composable` lambdas inside nav item data classes). `KlickNavBadge.Count` automatically hides when `count <= 0`, and icons reserve corner overflow clearance to avoid badge clipping.
 - **`KlickScrollableTabRow` scroll & badges**: Uses `Row + horizontalScroll` (not `LazyRow`) so the flat 4.dp indicator slides with zero-recomposition `drawBehind` and auto-centers the selected tab in both LTR and RTL. In the `tabs: List<String>` overload, `badgeCounts` hides `null` and `<= 0` entries; use the `items: List<T>` + `tabContent` overload for icons or custom layouts.
 - **`KlickTopBar` `subtitle`, `scrolled` & `titleContent`**: Both single-mode and multi-mode `KlickTopBar` support `subtitle: String?`, `scrolled: Boolean` (animates container surface and bottom divider via `KlickMotion` without changing bar height), and a dedicated `titleContent: @Composable () -> Unit` overload (kept separate from `title: String` to avoid ambiguity).
+- **`KlickTopBar` collapsible Medium / Large & `KlickTopBarScrollBehavior`**: Attach `Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)` to the parent container (e.g. `KlickScaffold` or `Column` wrapping top bar + `LazyColumn`) and pass `scrollBehavior` to `KlickMediumTopBar`, `KlickLargeTopBar`, or `KlickTopBar(size = ...)`. `rememberKlickPinnedTopBarScrollBehavior` keeps bar height fixed while tracking `state.isScrolled`; `EnterAlways` collapses on upward scroll and re-expands immediately on downward scroll; `ExitUntilCollapsed` waits until the list reaches the top before expanding. Snapping uses mechanical `KlickMotion.tabSwitchSpec()` with zero overshoot.
+- **`KlickNavigationRail` expandable mode & badges**: Pass `expanded` + `onExpandedChange` to enable the built-in mechanical toggle button (`expandedWidth` floors at `160.dp`). Compact mode renders `KlickNavBadgedIcon` with corner clearance; expanded mode transitions to a horizontal row with trailing `KlickBadge` so badges never clip or overlap labels while preserving `stateDescription` accessibility semantics.
+- **`KlickPermanentNavigationDrawer` responsive clamping & insets**: Docks beside main content without scrim or focus trap (`side = KlickDrawerSide.Start` or `End`, toggleable via `visible`). Width automatically clamps to both `maxDrawerWidthFraction` and `containerWidth - minContentWidth` so main content stays usable; pass `drawerWindowInsets = WindowInsets(0)` when embedded inside a container that already consumed system bars.
 - **`KlickFloatingBottomBar(visible = false)` keeps layout height**: Hiding slides the bar off-screen via `graphicsLayer` while remaining `64.dp` tall in layout. Inside `KlickScaffold(bottomBar = ...)`, conditionally omit the composable (or account for `64.dp`) if you want `innerPadding` / FAB / Toast to collapse down.
 - **`KlickSearchBar` suggestions require BOTH flags**: Suggestions render **only** when `showSuggestions = true && suggestions.isNotEmpty()`. Suggestions expand **inline** inside the `Column` (pushing sibling content down, not a floating `Popup`), and clicking a suggestion invokes `onSuggestionClick` without mutating `query` or closing suggestions.
 - **`KlickSearchTopBar` / multi-mode `KlickTopBar` `autoFocus`**: Both default `autoFocus` / `searchAutoFocus = true` (immediately pops IME keyboard upon entering Search mode). Pass `false` when entering Search programmatically without wanting the keyboard.
@@ -486,6 +531,32 @@ fun KlickNavigationRail(
     activeIndicatorColor: Color? = null,
     header: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
+    expanded: Boolean = false,
+    onExpandedChange: ((Boolean) -> Unit)? = null,
+    expandedWidth: Dp = 220.dp,
+    expandButtonDescription: String? = null,
+    collapseButtonDescription: String? = null,
+)
+```
+
+### `KlickPermanentNavigationDrawer.kt`
+```kotlin
+@Composable
+fun KlickPermanentNavigationDrawer(
+    drawerContent: @Composable ColumnScope.() -> Unit,
+    modifier: Modifier = Modifier,
+    side: KlickDrawerSide = KlickDrawerSide.Start,
+    visible: Boolean = true,
+    drawerWidth: Dp = 280.dp,
+    maxDrawerWidthFraction: Float = 0.45f,
+    minContentWidth: Dp = 240.dp,
+    drawerContainerColor: Color = KlickTheme.colors.surfaceElevated,
+    drawerBorderColor: Color = KlickTheme.colors.outline,
+    shadowEnabled: Boolean = false,
+    drawerWindowInsets: WindowInsets = WindowInsets.systemBars,
+    drawerContentPadding: PaddingValues = PaddingValues(KlickTheme.spacing.gutterLg),
+    drawerPaneTitle: String? = null,
+    content: @Composable () -> Unit,
 )
 ```
 
@@ -666,6 +737,62 @@ fun KlickTabRow(
 ```kotlin
 enum class KlickTopBarMode { Title, Search, Action }
 
+enum class KlickTopBarSize { Small, Medium, Large }
+
+@Stable
+class KlickTopBarState(
+    initialHeightOffsetLimit: Float = 0f,
+    initialHeightOffset: Float = 0f,
+    initialContentOffset: Float = 0f,
+) {
+    var heightOffsetLimit: Float
+    var heightOffset: Float
+    var contentOffset: Float
+    val collapsedFraction: Float
+    val overlappedFraction: Float
+    val isScrolled: Boolean
+
+    companion object {
+        val Saver: Saver<KlickTopBarState, *>
+    }
+}
+
+@Composable
+fun rememberKlickTopBarState(
+    initialHeightOffsetLimit: Float = 0f,
+    initialHeightOffset: Float = 0f,
+    initialContentOffset: Float = 0f,
+): KlickTopBarState
+
+@Stable
+interface KlickTopBarScrollBehavior {
+    val state: KlickTopBarState
+    val isPinned: Boolean
+    val snapAnimationSpec: AnimationSpec<Float>? val flingAnimationSpec: DecayAnimationSpec<Float>? val nestedScrollConnection: NestedScrollConnection
+}
+
+@Composable
+fun rememberKlickPinnedTopBarScrollBehavior(
+    state: KlickTopBarState = rememberKlickTopBarState(),
+    canScroll: () -> Boolean = { true },
+): KlickTopBarScrollBehavior
+
+@Composable
+fun rememberKlickEnterAlwaysTopBarScrollBehavior(
+    state: KlickTopBarState = rememberKlickTopBarState(),
+    canScroll: () -> Boolean = { true },
+    snapAnimationSpec: AnimationSpec<Float>? = KlickMotion.tabSwitchSpec(),
+    flingAnimationSpec: DecayAnimationSpec<Float>? = rememberSplineBasedDecay(),
+): KlickTopBarScrollBehavior
+
+@Composable
+fun rememberKlickExitUntilCollapsedTopBarScrollBehavior(
+    state: KlickTopBarState = rememberKlickTopBarState(),
+    canScroll: () -> Boolean = { true },
+    snapAnimationSpec: AnimationSpec<Float>? = KlickMotion.tabSwitchSpec(),
+    flingAnimationSpec: DecayAnimationSpec<Float>? = rememberSplineBasedDecay(),
+): KlickTopBarScrollBehavior
+
 @Composable
 fun KlickTopBar(
     title: String,
@@ -674,6 +801,46 @@ fun KlickTopBar(
     navigationDescription: String? = null,
     subtitle: String? = null,
     scrolled: Boolean = false,
+    actions: @Composable RowScope.() -> Unit = {},
+)
+
+@Composable
+fun KlickTopBar(
+    title: String,
+    size: KlickTopBarSize,
+    modifier: Modifier = Modifier,
+    onNavigateBack: (() -> Unit)? = null,
+    navigationDescription: String? = null,
+    navigationIcon: (@Composable () -> Unit)? = null,
+    subtitle: String? = null,
+    scrolled: Boolean = false,
+    scrollBehavior: KlickTopBarScrollBehavior? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+)
+
+@Composable
+fun KlickMediumTopBar(
+    title: String,
+    modifier: Modifier = Modifier,
+    onNavigateBack: (() -> Unit)? = null,
+    navigationDescription: String? = null,
+    navigationIcon: (@Composable () -> Unit)? = null,
+    subtitle: String? = null,
+    scrolled: Boolean = false,
+    scrollBehavior: KlickTopBarScrollBehavior? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+)
+
+@Composable
+fun KlickLargeTopBar(
+    title: String,
+    modifier: Modifier = Modifier,
+    onNavigateBack: (() -> Unit)? = null,
+    navigationDescription: String? = null,
+    navigationIcon: (@Composable () -> Unit)? = null,
+    subtitle: String? = null,
+    scrolled: Boolean = false,
+    scrollBehavior: KlickTopBarScrollBehavior? = null,
     actions: @Composable RowScope.() -> Unit = {},
 )
 

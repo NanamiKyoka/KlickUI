@@ -327,3 +327,177 @@ internal fun buildKlickCalendarMonthGrid(
         )
     }
 }
+
+internal enum class KlickDateParseError {
+    Empty,
+    InvalidFormat,
+    InvalidYear,
+    InvalidMonth,
+    InvalidDay,
+    OutOfRange,
+}
+
+@Immutable
+internal data class KlickDateParseResult(
+    val date: KlickDate? = null,
+    val error: KlickDateParseError? = null,
+) {
+    val isValid: Boolean get() = date != null && error == null
+}
+
+@Immutable
+internal data class KlickDateRangeParseResult(
+    val start: KlickDate? = null,
+    val end: KlickDate? = null,
+    val startError: KlickDateParseError? = null,
+    val endError: KlickDateParseError? = null,
+    val orderError: Boolean = false,
+) {
+    val isValid: Boolean
+        get() = start != null && end != null && startError == null && endError == null && !orderError
+}
+
+internal fun sanitizeKlickDateTextInput(raw: String): String =
+    raw.filter { it in '0'..'9' || it == '-' || it == '/' || it == '.' }.take(10)
+
+internal fun parseKlickDateInput(
+    rawInput: String,
+    minDate: KlickDate? = null,
+    maxDate: KlickDate? = null,
+): KlickDateParseResult {
+    val trimmed = rawInput.trim()
+    if (trimmed.isEmpty()) {
+        return KlickDateParseResult(error = KlickDateParseError.Empty)
+    }
+
+    val yearStr: String
+    val monthStr: String
+    val dayStr: String
+
+    if (trimmed.length == 8 && trimmed.all { it in '0'..'9' }) {
+        yearStr = trimmed.substring(0, 4)
+        monthStr = trimmed.substring(4, 6)
+        dayStr = trimmed.substring(6, 8)
+    } else {
+        val parts = trimmed.split('-', '/', '.')
+        if (parts.size != 3 ||
+            parts.any { it.isEmpty() || !it.all { ch -> ch in '0'..'9' } } ||
+            parts[0].length != 4 ||
+            parts[1].length !in 1..2 ||
+            parts[2].length !in 1..2
+        ) {
+            return KlickDateParseResult(error = KlickDateParseError.InvalidFormat)
+        }
+        yearStr = parts[0]
+        monthStr = parts[1]
+        dayStr = parts[2]
+    }
+
+    val year = yearStr.toIntOrNull() ?: return KlickDateParseResult(error = KlickDateParseError.InvalidYear)
+    val month = monthStr.toIntOrNull() ?: return KlickDateParseResult(error = KlickDateParseError.InvalidMonth)
+    val day = dayStr.toIntOrNull() ?: return KlickDateParseResult(error = KlickDateParseError.InvalidDay)
+
+    if (year !in 1..9999) {
+        return KlickDateParseResult(error = KlickDateParseError.InvalidYear)
+    }
+    if (month !in 1..12) {
+        return KlickDateParseResult(error = KlickDateParseError.InvalidMonth)
+    }
+    val maxDay = klickDaysInMonth(year, month)
+    if (day !in 1..maxDay) {
+        return KlickDateParseResult(error = KlickDateParseError.InvalidDay)
+    }
+
+    val candidate = KlickDate(year = year, month = month, dayOfMonth = day)
+    if (!isKlickDateEnabled(date = candidate, minDate = minDate, maxDate = maxDate)) {
+        return KlickDateParseResult(error = KlickDateParseError.OutOfRange)
+    }
+    return KlickDateParseResult(date = candidate, error = null)
+}
+
+internal fun parseKlickDateRangeInput(
+    startRaw: String,
+    endRaw: String,
+    minDate: KlickDate? = null,
+    maxDate: KlickDate? = null,
+): KlickDateRangeParseResult {
+    val startRes = parseKlickDateInput(startRaw, minDate, maxDate)
+    val endRes = parseKlickDateInput(endRaw, minDate, maxDate)
+    val orderError = startRes.date != null && endRes.date != null && endRes.date < startRes.date
+    return KlickDateRangeParseResult(
+        start = startRes.date,
+        end = endRes.date,
+        startError = startRes.error,
+        endError = endRes.error,
+        orderError = orderError,
+    )
+}
+
+internal enum class KlickTimeParseError {
+    Empty,
+    InvalidHour,
+    InvalidMinute,
+    StepMismatch,
+}
+
+@Immutable
+internal data class KlickTimeParseResult(
+    val time: KlickTime? = null,
+    val error: KlickTimeParseError? = null,
+) {
+    val isValid: Boolean get() = time != null && error == null
+}
+
+internal fun sanitizeKlickTimeFieldInput(raw: String): String =
+    raw.filter { it in '0'..'9' }.take(2)
+
+internal fun parseKlickTimeFields(
+    hourText: String,
+    minuteText: String,
+    is24Hour: Boolean,
+    period: KlickDayPeriod = KlickDayPeriod.Am,
+    minuteStep: Int = 1,
+): KlickTimeParseResult {
+    val hTrimmed = hourText.trim()
+    val mTrimmed = minuteText.trim()
+    if (hTrimmed.isEmpty() || mTrimmed.isEmpty()) {
+        return KlickTimeParseResult(error = KlickTimeParseError.Empty)
+    }
+    if (!hTrimmed.all { it in '0'..'9' }) {
+        return KlickTimeParseResult(error = KlickTimeParseError.InvalidHour)
+    }
+    if (!mTrimmed.all { it in '0'..'9' }) {
+        return KlickTimeParseResult(error = KlickTimeParseError.InvalidMinute)
+    }
+
+    val parsedHour = hTrimmed.toIntOrNull()
+        ?: return KlickTimeParseResult(error = KlickTimeParseError.InvalidHour)
+    val parsedMinute = mTrimmed.toIntOrNull()
+        ?: return KlickTimeParseResult(error = KlickTimeParseError.InvalidMinute)
+
+    val validHourRange = if (is24Hour) 0..23 else 1..12
+    if (parsedHour !in validHourRange) {
+        return KlickTimeParseResult(error = KlickTimeParseError.InvalidHour)
+    }
+    if (parsedMinute !in 0..59) {
+        return KlickTimeParseResult(error = KlickTimeParseError.InvalidMinute)
+    }
+
+    val safeStep = minuteStep.coerceIn(1, 30)
+    if (safeStep > 1 && parsedMinute % safeStep != 0) {
+        return KlickTimeParseResult(error = KlickTimeParseError.StepMismatch)
+    }
+
+    val hour24 = if (is24Hour) {
+        parsedHour
+    } else {
+        when (period) {
+            KlickDayPeriod.Am -> if (parsedHour == 12) 0 else parsedHour
+            KlickDayPeriod.Pm -> if (parsedHour == 12) 12 else parsedHour + 12
+        }
+    }
+    return KlickTimeParseResult(
+        time = KlickTime(hour = hour24, minute = parsedMinute),
+        error = null,
+    )
+}

@@ -9,12 +9,12 @@
 | Grouped actions and mixed toggle buttons with overflow | `KlickButtonGroup` | `KlickSegmentedControl` / `KlickMultiSegmentedControl` | Natural-width mixed `Action` + `Toggle` buttons in `Standard` (spaced + checked pill morph) or `Connected` (shared border, vertical dividers, outer-only corners) mode with width-aware `KlickPopupMenu` overflow; segmented controls are equal-width state switchers |
 | Speed-dial FAB expanding a vertical stack of labeled actions | `KlickFabMenu` | `KlickFloatingActionButton` + `KlickPopupMenu` | Full-container overlay with dimmed scrim, mechanical staggered item reveal, rotating/swapping primary FAB (`closeIcon` or 45° rotation), `BackHandler` + Escape dismissal, and expanded/collapsed accessibility announcements |
 | Equal-width single-choice vs multi-choice segmented bar | `KlickSegmentedControl` / `KlickMultiSegmentedControl` | `KlickTabRow` (`navigation`) | `KlickSegmentedControl` is a shadowed sliding single-choice capsule (`T`); `KlickMultiSegmentedControl` supports multi-choice (`Set<T>`, independent highlights + optional checkmark, `Role.Checkbox`); `KlickTabRow` is a flat underline bar for page tabs |
-| Multi-option / compact form selector | `KlickDropdown` | `KlickPopupMenu` (`overlays`) | Built-in trigger field + label + selection state (`compact = true` for inline unit pickers); `KlickPopupMenu` is for action menus |
+| Multi-option / compact form selector vs searchable autocomplete | `KlickDropdown` / `KlickAutoCompleteDropdown` | `KlickPopupMenu` (`overlays`) | `KlickDropdown` provides a trigger field + selection state (`compact = true` for inline unit pickers); `KlickAutoCompleteDropdown` adds live query filtering, empty placeholder, and keyboard Up/Down/Enter/Escape selection; `KlickPopupMenu` is for action menus |
 | Binary toggle vs tri-state vs filter | `KlickSwitch` / `KlickCheckbox` / `KlickTriStateCheckbox` | Mixing state types | `KlickTriStateCheckbox` takes `ToggleableState` (use `KlickTriStateFilterState.toToggleableState()` + `KlickTriStateMark.Cross` for Include/Exclude filters) |
 | Horizontal, vertical, labeled, or range slider | `KlickSlider` / `KlickVerticalSlider` / `KlickLabeledSlider` / `KlickRangeSlider` | Same color param | **`KlickSlider`, `KlickVerticalSlider` & `KlickRangeSlider` take `activeTrackColor: Color`**, while **`KlickLabeledSlider` takes `accent: KlickAccent`** |
 | Number stepper vs numeric + unit | `KlickStepperInput` vs `KlickUnitInputRow` | `KlickTextField` | `KlickStepperInput` manages `Int` with `-`/`+` buttons; `KlickUnitInputRow` pairs `String` decimal input with embedded compact `KlickDropdown` |
 | OTP / PIN segmented code input | `KlickOtpInput` | `KlickTextField` | 1–12 cells, paste/backspace handling, `masked` PIN dots, `onComplete` callback |
-| Date / Time / Color inline vs dialog | `KlickDatePicker` / `KlickTimePicker` / `KlickColorPicker` vs `*Dialog` | `java.time.*` / `KlickModalDialog` | Inline panels vs ready-made dialogs that **auto-dismiss on confirm**; all date/time types use `KlickCalendarModel` (pure Kotlin, no `java.time.*`) |
+| Date / Time / Color inline vs dialog | `KlickDatePicker` / `KlickTimePicker` / `KlickColorPicker` vs `*Dialog` | `java.time.*` / `KlickModalDialog` | Inline panels vs ready-made dialogs that **auto-dismiss on confirm**; `KlickDatePicker` & `KlickTimePicker` support `Picker` ⇄ `Input` keyboard toggle with pure-Kotlin `KlickCalendarModel` validation (no `java.time.*`) |
 
 ---
 
@@ -134,6 +134,12 @@ fun FilterControlsSample() {
         onOptionSelected = { format = it },
         label = "Export format",
     )
+    KlickAutoCompleteDropdown(
+        options = listOf("PNG", "WebP", "JPEG", "AVIF"),
+        selectedOption = format,
+        onOptionSelected = { format = it },
+        label = "Searchable format",
+    )
 }
 ```
 
@@ -248,12 +254,13 @@ fun FabMenuSample(content: @Composable () -> Unit, onUpload: () -> Unit, onScan:
 - **`KlickChip` trailing icon (InputChip vs FilterChip)**: When `onTrailingIconClick != null`, `trailingIcon` renders as an independent `Role.Button` hit target so removing/closing a chip does not trigger the chip's `onClick`. When `onTrailingIconClick == null`, `trailingIcon` is decorative only.
 - **`KlickFloatingActionButton` extended collapse**: `expanded: Boolean = true` applies only to the `text + icon` overload and transitions mechanically between pill and `52.dp` icon-only circle without clipping the outer hard shadow (and preserves `text` as the icon's `contentDescription` when collapsed). For full show/hide, wrap the FAB in `KlickShadowSafeAnimatedVisibility`.
 - **`KlickMultiSegmentedControl`**: Filters `selectedOptions` against `options`, renders vertical Neo-Brutalist dividers between segments with `Role.Checkbox` semantics, and shows a check icon on selected segments by default (`showCheckIcon = true`).
-- **`KlickDropdown` controlled state**: Pass **both** `expanded` and `onExpandedChange`, or **neither** (uncontrolled). Passing only one freezes open/close state.
+- **`KlickDropdown` & `KlickAutoCompleteDropdown` controlled state**: Pass **both** `expanded` and `onExpandedChange`, or **neither** (uncontrolled). Passing only one freezes open/close state. In `KlickAutoCompleteDropdown`, the popup uses `PopupProperties(focusable = false)` so typing keeps IME focus while hardware keyboard `DirectionDown`/`DirectionUp`/`Enter`/`Escape` navigate and select options; uncontrolled `query` shows all options on initial open until the user edits text and restores the selected label on dismiss, and empty filter matches render a localized placeholder row instead of hiding the popup.
 - **`KlickOtpInput`**:
   - `length` is clamped to `1..12`; `onComplete` only fires on user input transitioning into a different full-length value (never on initial composition or programmatic `value` changes).
   - Passing a non-null `characterFilter` overrides `inputMode` AND switches the keyboard away from numeric even if `inputMode = KlickOtpInputMode.DigitsOnly`.
 - **Date / Time models & pickers**:
   - `KlickDate(y, m, d)`, `KlickYearMonth(y, m)`, and `KlickTime(h, m)` throw `IllegalArgumentException` on out-of-range fields; `KlickTimePicker` takes raw `hour: Int, minute: Int` and always emits 24-hour `0..23` even when `is24Hour = false`.
+  - Both `KlickDatePicker` (incl. `KlickDateRangePicker` & dialogs) and `KlickTimePicker` (incl. dialog) provide a built-in `Picker` ⇄ `Input` view toggle (`showModeToggle = true`, `displayMode` / `initialDisplayMode`). Keyboard input parses and validates all fields in pure Kotlin before constructing `KlickDate` / `KlickTime`, shows instant inline error feedback for invalid formats, leap-day/month bounds, `minDate..maxDate` violations, or `minuteStep` mismatches, and automatically disables dialog confirmation until the typed input is valid.
   - All 4 picker dialogs (`KlickDatePickerDialog`, `KlickDateRangePickerDialog`, `KlickTimePickerDialog`, `KlickColorPickerDialog`) **auto-dismiss** by calling `onDismissRequest()` right after `onConfirm(...)`, and reset their draft whenever `initial*` / `minDate` / `maxDate` / `today` / `showAlpha` changes while `visible = true`.
 - **`KlickColorPicker` Hex & Alpha**:
   - 8-digit hex follows Android **`#AARRGGBB`** (alpha first, NOT `#RRGGBBAA`) and is accepted only when `allowAlpha = true` / `showAlpha = true`. When `showAlpha = false`, alpha is clamped to `1f` everywhere.
@@ -583,6 +590,8 @@ fun KlickColorPickerDialog(
 
 ### `KlickDatePicker.kt`
 ```kotlin
+enum class KlickDatePickerDisplayMode { Picker, Input }
+
 @Composable
 fun KlickDatePicker(
     selectedDate: KlickDate?,
@@ -595,6 +604,9 @@ fun KlickDatePicker(
     accent: KlickAccent = KlickAccent.Primary,
     today: KlickDate = KlickDate.today(),
     shadowEnabled: Boolean = true,
+    displayMode: KlickDatePickerDisplayMode? = null,
+    onDisplayModeChange: ((KlickDatePickerDisplayMode) -> Unit)? = null,
+    showModeToggle: Boolean = true,
 )
 
 @Composable
@@ -611,6 +623,9 @@ fun KlickDateRangePicker(
     accent: KlickAccent = KlickAccent.Primary,
     today: KlickDate = KlickDate.today(),
     shadowEnabled: Boolean = true,
+    displayMode: KlickDatePickerDisplayMode? = null,
+    onDisplayModeChange: ((KlickDatePickerDisplayMode) -> Unit)? = null,
+    showModeToggle: Boolean = true,
 )
 
 @Composable
@@ -630,6 +645,8 @@ fun KlickDatePickerDialog(
     dismissText: String? = null,
     showTodayButton: Boolean = true,
     dismissOnClickOutside: Boolean = true,
+    initialDisplayMode: KlickDatePickerDisplayMode = KlickDatePickerDisplayMode.Picker,
+    showModeToggle: Boolean = true,
 )
 
 @Composable
@@ -650,6 +667,8 @@ fun KlickDateRangePickerDialog(
     confirmText: String? = null,
     dismissText: String? = null,
     dismissOnClickOutside: Boolean = true,
+    initialDisplayMode: KlickDatePickerDisplayMode = KlickDatePickerDisplayMode.Picker,
+    showModeToggle: Boolean = true,
 )
 ```
 
@@ -669,6 +688,28 @@ fun <T> KlickDropdown(
     enabled: Boolean = true,
     expanded: Boolean? = null,
     onExpandedChange: ((Boolean) -> Unit)? = null,
+)
+
+@Composable
+fun <T> KlickAutoCompleteDropdown(
+    options: List<T>,
+    selectedOption: T?,
+    onOptionSelected: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    query: String? = null,
+    onQueryChange: ((String) -> Unit)? = null,
+    optionLabel: (T) -> String = { it.toString() },
+    optionSupportingText: ((T) -> String?)? = null,
+    filterPredicate: (option: T, query: String) -> Boolean = { option, q -> matchesKlickDropdownQuery(optionLabel(option), q) },
+    label: String? = null,
+    placeholder: String? = null,
+    emptyText: String? = null,
+    accent: KlickAccent = KlickAccent.Primary,
+    enabled: Boolean = true,
+    clearable: Boolean = true,
+    expanded: Boolean? = null,
+    onExpandedChange: ((Boolean) -> Unit)? = null,
+    maxPopupHeight: Dp = 280.dp,
 )
 ```
 
@@ -1014,6 +1055,8 @@ fun KlickTextField(
 
 ### `KlickTimePicker.kt`
 ```kotlin
+enum class KlickTimePickerDisplayMode { Picker, Input }
+
 @Composable
 fun KlickTimePicker(
     hour: Int,
@@ -1026,6 +1069,9 @@ fun KlickTimePicker(
     visibleItemCount: Int = 5,
     enabled: Boolean = true,
     shadowEnabled: Boolean = true,
+    displayMode: KlickTimePickerDisplayMode? = null,
+    onDisplayModeChange: ((KlickTimePickerDisplayMode) -> Unit)? = null,
+    showModeToggle: Boolean = true,
 )
 
 @Composable
@@ -1043,6 +1089,8 @@ fun KlickTimePickerDialog(
     confirmText: String? = null,
     dismissText: String? = null,
     dismissOnClickOutside: Boolean = true,
+    initialDisplayMode: KlickTimePickerDisplayMode = KlickTimePickerDisplayMode.Picker,
+    showModeToggle: Boolean = true,
 )
 ```
 

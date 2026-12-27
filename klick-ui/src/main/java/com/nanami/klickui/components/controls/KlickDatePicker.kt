@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,6 +50,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -66,6 +69,23 @@ import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickMotion
 import com.nanami.klickui.theme.KlickTheme
+
+enum class KlickDatePickerDisplayMode {
+    Picker,
+    Input,
+}
+
+@Composable
+private fun resolveKlickDateParseErrorText(error: KlickDateParseError?): String? = when (error) {
+    null -> null
+    KlickDateParseError.Empty,
+    KlickDateParseError.InvalidFormat,
+    -> stringResource(R.string.klick_date_error_format)
+    KlickDateParseError.InvalidYear -> stringResource(R.string.klick_date_error_year)
+    KlickDateParseError.InvalidMonth -> stringResource(R.string.klick_date_error_month)
+    KlickDateParseError.InvalidDay -> stringResource(R.string.klick_date_error_day)
+    KlickDateParseError.OutOfRange -> stringResource(R.string.klick_date_error_out_of_range)
+}
 
 internal fun resolveKlickDateCellStateDescription(
     isToday: Boolean,
@@ -104,18 +124,32 @@ fun KlickDatePicker(
     accent: KlickAccent = KlickAccent.Primary,
     today: KlickDate = KlickDate.today(),
     shadowEnabled: Boolean = true,
+    displayMode: KlickDatePickerDisplayMode? = null,
+    onDisplayModeChange: ((KlickDatePickerDisplayMode) -> Unit)? = null,
+    showModeToggle: Boolean = true,
 ) {
     var displayedMonth by remember(initialYearMonth) {
         mutableStateOf(clampKlickYearMonth(initialYearMonth, minDate, maxDate))
     }
+    var internalMode by remember { mutableStateOf(KlickDatePickerDisplayMode.Picker) }
+    val activeMode = displayMode ?: internalMode
+    fun setMode(next: KlickDatePickerDisplayMode) {
+        if (onDisplayModeChange != null) {
+            onDisplayModeChange(next)
+        } else {
+            internalMode = next
+        }
+    }
 
-    KlickCalendarPanel(
+    KlickDatePickerContainer(
         displayedMonth = displayedMonth,
         onDisplayedMonthChange = { displayedMonth = it },
         selectedDate = selectedDate,
-        rangeStart = null,
-        rangeEnd = null,
-        onDateClick = onDateSelected,
+        onDateSelected = onDateSelected,
+        displayMode = activeMode,
+        onDisplayModeChange = ::setMode,
+        showModeToggle = showModeToggle,
+        onInputValidityChange = null,
         modifier = modifier,
         minDate = minDate,
         maxDate = maxDate,
@@ -124,6 +158,192 @@ fun KlickDatePicker(
         today = today,
         shadowEnabled = shadowEnabled,
     )
+}
+
+@Composable
+private fun KlickDatePickerContainer(
+    displayedMonth: KlickYearMonth,
+    onDisplayedMonthChange: (KlickYearMonth) -> Unit,
+    selectedDate: KlickDate?,
+    onDateSelected: (KlickDate) -> Unit,
+    displayMode: KlickDatePickerDisplayMode,
+    onDisplayModeChange: (KlickDatePickerDisplayMode) -> Unit,
+    showModeToggle: Boolean,
+    onInputValidityChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    minDate: KlickDate? = null,
+    maxDate: KlickDate? = null,
+    firstDayOfWeek: KlickDayOfWeek = KlickDayOfWeek.Monday,
+    accent: KlickAccent = KlickAccent.Primary,
+    today: KlickDate = KlickDate.today(),
+    shadowEnabled: Boolean = true,
+) {
+    val colors = KlickTheme.colors
+    val spacing = KlickTheme.spacing
+
+    var inputText by remember { mutableStateOf(selectedDate?.formatIso().orEmpty()) }
+    var hasEditedInput by remember { mutableStateOf(false) }
+
+    LaunchedEffect(displayMode) {
+        if (displayMode == KlickDatePickerDisplayMode.Input) {
+            inputText = selectedDate?.formatIso().orEmpty()
+            hasEditedInput = false
+        } else {
+            onInputValidityChange?.invoke(true)
+        }
+    }
+
+    LaunchedEffect(selectedDate) {
+        val currentParsed = parseKlickDateInput(inputText, minDate, maxDate)
+        if (selectedDate != null && currentParsed.date != selectedDate) {
+            inputText = selectedDate.formatIso()
+            hasEditedInput = false
+        }
+    }
+
+    val parsed = remember(inputText, minDate, maxDate) {
+        parseKlickDateInput(inputText, minDate, maxDate)
+    }
+
+    LaunchedEffect(displayMode, parsed.isValid) {
+        if (displayMode == KlickDatePickerDisplayMode.Input) {
+            onInputValidityChange?.invoke(parsed.isValid)
+        } else {
+            onInputValidityChange?.invoke(true)
+        }
+    }
+
+    KlickSurface(
+        modifier = modifier.fillMaxWidth(),
+        shape = KlickTheme.shapes.medium,
+        backgroundColor = colors.surface,
+        borderColor = colors.outline,
+        shadowEnabled = shadowEnabled,
+        contentPadding = PaddingValues(spacing.gutterMd),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+        ) {
+            if (showModeToggle) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    val headerText = when {
+                        displayMode == KlickDatePickerDisplayMode.Input -> stringResource(R.string.klick_date_input_label)
+                        selectedDate != null -> selectedDate.formatIso()
+                        else -> stringResource(R.string.klick_select_date)
+                    }
+                    KlickText(
+                        text = headerText,
+                        style = KlickTextStyle.TitleMedium,
+                        color = if (selectedDate != null || displayMode == KlickDatePickerDisplayMode.Input) {
+                            colors.onSurface
+                        } else {
+                            colors.onSurfaceMuted
+                        },
+                        fontFamily = if (displayMode == KlickDatePickerDisplayMode.Picker && selectedDate != null) {
+                            FontFamily.Monospace
+                        } else {
+                            null
+                        },
+                        fontFeatureSettings = "tnum",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(modifier = Modifier.width(spacing.gutterSm))
+                    KlickIconButton(
+                        icon = if (displayMode == KlickDatePickerDisplayMode.Input) {
+                            KlickIcons.GridView
+                        } else {
+                            KlickIcons.Edit
+                        },
+                        contentDescription = stringResource(
+                            if (displayMode == KlickDatePickerDisplayMode.Input) {
+                                R.string.klick_date_switch_to_picker
+                            } else {
+                                R.string.klick_date_switch_to_input
+                            },
+                        ),
+                        size = 34.dp,
+                        iconSize = 18.dp,
+                        onClick = {
+                            onDisplayModeChange(
+                                if (displayMode == KlickDatePickerDisplayMode.Input) {
+                                    KlickDatePickerDisplayMode.Picker
+                                } else {
+                                    KlickDatePickerDisplayMode.Input
+                                },
+                            )
+                        },
+                    )
+                }
+            }
+
+            KlickShadowSafeAnimatedContent(
+                targetState = displayMode,
+                transitionSpec = {
+                    fadeIn(animationSpec = KlickMotion.stateSwitchSpec()) togetherWith
+                        fadeOut(animationSpec = KlickMotion.stateSwitchSpec())
+                },
+                label = "klickDatePickerDisplayMode",
+            ) { mode ->
+                if (mode == KlickDatePickerDisplayMode.Input) {
+                    val showError = (hasEditedInput || inputText.isNotEmpty()) && !parsed.isValid
+                    val errorText = if (showError) resolveKlickDateParseErrorText(parsed.error) else null
+                    val rangeHint = remember(minDate, maxDate) {
+                        when {
+                            minDate != null && maxDate != null -> "${minDate.formatIso()} ~ ${maxDate.formatIso()}"
+                            minDate != null -> ">= ${minDate.formatIso()}"
+                            maxDate != null -> "<= ${maxDate.formatIso()}"
+                            else -> null
+                        }
+                    }
+                    KlickTextField(
+                        value = inputText,
+                        onValueChange = { raw ->
+                            val sanitized = sanitizeKlickDateTextInput(raw)
+                            inputText = sanitized
+                            hasEditedInput = true
+                            val result = parseKlickDateInput(sanitized, minDate, maxDate)
+                            val validDate = result.date
+                            if (validDate != null) {
+                                onDisplayedMonthChange(
+                                    clampKlickYearMonth(validDate.yearMonth, minDate, maxDate),
+                                )
+                                onDateSelected(validDate)
+                            }
+                        },
+                        placeholder = stringResource(R.string.klick_date_input_placeholder),
+                        supportingText = errorText ?: rangeHint,
+                        isError = showError,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Ascii,
+                            imeAction = ImeAction.Done,
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    KlickCalendarPanelBody(
+                        displayedMonth = displayedMonth,
+                        onDisplayedMonthChange = onDisplayedMonthChange,
+                        selectedDate = selectedDate,
+                        rangeStart = null,
+                        rangeEnd = null,
+                        onDateClick = onDateSelected,
+                        minDate = minDate,
+                        maxDate = maxDate,
+                        firstDayOfWeek = firstDayOfWeek,
+                        accent = accent,
+                        today = today,
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -140,34 +360,273 @@ fun KlickDateRangePicker(
     accent: KlickAccent = KlickAccent.Primary,
     today: KlickDate = KlickDate.today(),
     shadowEnabled: Boolean = true,
+    displayMode: KlickDatePickerDisplayMode? = null,
+    onDisplayModeChange: ((KlickDatePickerDisplayMode) -> Unit)? = null,
+    showModeToggle: Boolean = true,
 ) {
     var displayedMonth by remember(initialYearMonth) {
         mutableStateOf(clampKlickYearMonth(initialYearMonth, minDate, maxDate))
     }
+    var internalMode by remember { mutableStateOf(KlickDatePickerDisplayMode.Picker) }
+    val activeMode = displayMode ?: internalMode
+    fun setMode(next: KlickDatePickerDisplayMode) {
+        if (onDisplayModeChange != null) {
+            onDisplayModeChange(next)
+        } else {
+            internalMode = next
+        }
+    }
 
-    KlickCalendarPanel(
+    KlickDateRangePickerContainer(
         displayedMonth = displayedMonth,
         onDisplayedMonthChange = { displayedMonth = it },
-        selectedDate = null,
-        rangeStart = startDate,
-        rangeEnd = endDate,
-        onDateClick = { clicked ->
-            val updated = resolveKlickDateRangeSelection(
-                currentStart = startDate,
-                currentEnd = endDate,
-                clickedDate = clicked,
-                swapIfBeforeStart = swapIfBeforeStart,
-            )
-            onRangeSelected(updated.start, updated.end)
-        },
+        startDate = startDate,
+        endDate = endDate,
+        onRangeSelected = onRangeSelected,
+        displayMode = activeMode,
+        onDisplayModeChange = ::setMode,
+        showModeToggle = showModeToggle,
+        onInputValidityChange = null,
         modifier = modifier,
         minDate = minDate,
         maxDate = maxDate,
         firstDayOfWeek = firstDayOfWeek,
+        swapIfBeforeStart = swapIfBeforeStart,
         accent = accent,
         today = today,
         shadowEnabled = shadowEnabled,
     )
+}
+
+@Composable
+private fun KlickDateRangePickerContainer(
+    displayedMonth: KlickYearMonth,
+    onDisplayedMonthChange: (KlickYearMonth) -> Unit,
+    startDate: KlickDate?,
+    endDate: KlickDate?,
+    onRangeSelected: (start: KlickDate?, end: KlickDate?) -> Unit,
+    displayMode: KlickDatePickerDisplayMode,
+    onDisplayModeChange: (KlickDatePickerDisplayMode) -> Unit,
+    showModeToggle: Boolean,
+    onInputValidityChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    minDate: KlickDate? = null,
+    maxDate: KlickDate? = null,
+    firstDayOfWeek: KlickDayOfWeek = KlickDayOfWeek.Monday,
+    swapIfBeforeStart: Boolean = false,
+    accent: KlickAccent = KlickAccent.Primary,
+    today: KlickDate = KlickDate.today(),
+    shadowEnabled: Boolean = true,
+) {
+    val colors = KlickTheme.colors
+    val spacing = KlickTheme.spacing
+
+    var startText by remember { mutableStateOf(startDate?.formatIso().orEmpty()) }
+    var endText by remember { mutableStateOf(endDate?.formatIso().orEmpty()) }
+    var editedStart by remember { mutableStateOf(false) }
+    var editedEnd by remember { mutableStateOf(false) }
+
+    LaunchedEffect(displayMode) {
+        if (displayMode == KlickDatePickerDisplayMode.Input) {
+            startText = startDate?.formatIso().orEmpty()
+            endText = endDate?.formatIso().orEmpty()
+            editedStart = false
+            editedEnd = false
+        } else {
+            onInputValidityChange?.invoke(true)
+        }
+    }
+
+    LaunchedEffect(startDate, endDate) {
+        if (startDate == null && endDate == null) {
+            startText = ""
+            endText = ""
+            editedStart = false
+            editedEnd = false
+        }
+    }
+
+    val rangeParsed = remember(startText, endText, minDate, maxDate) {
+        parseKlickDateRangeInput(startText, endText, minDate, maxDate)
+    }
+
+    LaunchedEffect(displayMode, rangeParsed.isValid) {
+        if (displayMode == KlickDatePickerDisplayMode.Input) {
+            onInputValidityChange?.invoke(rangeParsed.isValid)
+        } else {
+            onInputValidityChange?.invoke(true)
+        }
+    }
+
+    KlickSurface(
+        modifier = modifier.fillMaxWidth(),
+        shape = KlickTheme.shapes.medium,
+        backgroundColor = colors.surface,
+        borderColor = colors.outline,
+        shadowEnabled = shadowEnabled,
+        contentPadding = PaddingValues(spacing.gutterMd),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+        ) {
+            if (showModeToggle) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    val summaryText = when {
+                        displayMode == KlickDatePickerDisplayMode.Input -> stringResource(R.string.klick_select_date_range)
+                        startDate != null && endDate != null -> "${startDate.formatIso()} ~ ${endDate.formatIso()}"
+                        startDate != null -> "${startDate.formatIso()} ~ ..."
+                        else -> stringResource(R.string.klick_select_date_range)
+                    }
+                    KlickText(
+                        text = summaryText,
+                        style = KlickTextStyle.TitleMedium,
+                        color = if (startDate != null || displayMode == KlickDatePickerDisplayMode.Input) {
+                            colors.onSurface
+                        } else {
+                            colors.onSurfaceMuted
+                        },
+                        fontFamily = if (displayMode == KlickDatePickerDisplayMode.Picker && startDate != null) {
+                            FontFamily.Monospace
+                        } else {
+                            null
+                        },
+                        fontFeatureSettings = "tnum",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(modifier = Modifier.width(spacing.gutterSm))
+                    KlickIconButton(
+                        icon = if (displayMode == KlickDatePickerDisplayMode.Input) {
+                            KlickIcons.GridView
+                        } else {
+                            KlickIcons.Edit
+                        },
+                        contentDescription = stringResource(
+                            if (displayMode == KlickDatePickerDisplayMode.Input) {
+                                R.string.klick_date_switch_to_picker
+                            } else {
+                                R.string.klick_date_switch_to_input
+                            },
+                        ),
+                        size = 34.dp,
+                        iconSize = 18.dp,
+                        onClick = {
+                            onDisplayModeChange(
+                                if (displayMode == KlickDatePickerDisplayMode.Input) {
+                                    KlickDatePickerDisplayMode.Picker
+                                } else {
+                                    KlickDatePickerDisplayMode.Input
+                                },
+                            )
+                        },
+                    )
+                }
+            }
+
+            KlickShadowSafeAnimatedContent(
+                targetState = displayMode,
+                transitionSpec = {
+                    fadeIn(animationSpec = KlickMotion.stateSwitchSpec()) togetherWith
+                        fadeOut(animationSpec = KlickMotion.stateSwitchSpec())
+                },
+                label = "klickDateRangeDisplayMode",
+            ) { mode ->
+                if (mode == KlickDatePickerDisplayMode.Input) {
+                    val showStartError = (editedStart || startText.isNotEmpty()) && rangeParsed.startError != null
+                    val showEndError = (editedEnd || endText.isNotEmpty()) &&
+                        (rangeParsed.endError != null || rangeParsed.orderError)
+                    val startErrorText = if (showStartError) {
+                        resolveKlickDateParseErrorText(rangeParsed.startError)
+                    } else {
+                        null
+                    }
+                    val endErrorText = when {
+                        !showEndError -> null
+                        rangeParsed.endError != null -> resolveKlickDateParseErrorText(rangeParsed.endError)
+                        rangeParsed.orderError -> stringResource(R.string.klick_date_error_range_order)
+                        else -> null
+                    }
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                    ) {
+                        KlickTextField(
+                            value = startText,
+                            onValueChange = { raw ->
+                                val sanitized = sanitizeKlickDateTextInput(raw)
+                                startText = sanitized
+                                editedStart = true
+                                val res = parseKlickDateRangeInput(sanitized, endText, minDate, maxDate)
+                                if (res.isValid) {
+                                    val s = res.start!!
+                                    onDisplayedMonthChange(clampKlickYearMonth(s.yearMonth, minDate, maxDate))
+                                    onRangeSelected(s, res.end)
+                                }
+                            },
+                            label = stringResource(R.string.klick_date_input_start_label),
+                            placeholder = stringResource(R.string.klick_date_input_placeholder),
+                            supportingText = startErrorText,
+                            isError = showStartError,
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Ascii,
+                                imeAction = ImeAction.Next,
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        KlickTextField(
+                            value = endText,
+                            onValueChange = { raw ->
+                                val sanitized = sanitizeKlickDateTextInput(raw)
+                                endText = sanitized
+                                editedEnd = true
+                                val res = parseKlickDateRangeInput(startText, sanitized, minDate, maxDate)
+                                if (res.isValid) {
+                                    onRangeSelected(res.start, res.end)
+                                }
+                            },
+                            label = stringResource(R.string.klick_date_input_end_label),
+                            placeholder = stringResource(R.string.klick_date_input_placeholder),
+                            supportingText = endErrorText,
+                            isError = showEndError,
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Ascii,
+                                imeAction = ImeAction.Done,
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                } else {
+                    KlickCalendarPanelBody(
+                        displayedMonth = displayedMonth,
+                        onDisplayedMonthChange = onDisplayedMonthChange,
+                        selectedDate = null,
+                        rangeStart = startDate,
+                        rangeEnd = endDate,
+                        onDateClick = { clicked ->
+                            val updated = resolveKlickDateRangeSelection(
+                                currentStart = startDate,
+                                currentEnd = endDate,
+                                clickedDate = clicked,
+                                swapIfBeforeStart = swapIfBeforeStart,
+                            )
+                            onRangeSelected(updated.start, updated.end)
+                        },
+                        minDate = minDate,
+                        maxDate = maxDate,
+                        firstDayOfWeek = firstDayOfWeek,
+                        accent = accent,
+                        today = today,
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -187,8 +646,12 @@ fun KlickDatePickerDialog(
     dismissText: String? = null,
     showTodayButton: Boolean = true,
     dismissOnClickOutside: Boolean = true,
+    initialDisplayMode: KlickDatePickerDisplayMode = KlickDatePickerDisplayMode.Picker,
+    showModeToggle: Boolean = true,
 ) {
     var draftDate by remember { mutableStateOf(initialSelectedDate) }
+    var displayMode by remember { mutableStateOf(initialDisplayMode) }
+    var isInputValid by remember { mutableStateOf(true) }
     var displayedMonth by remember {
         mutableStateOf(
             clampKlickYearMonth(
@@ -199,9 +662,12 @@ fun KlickDatePickerDialog(
         )
     }
 
-    LaunchedEffect(visible, initialSelectedDate, today, minDate, maxDate) {
+    LaunchedEffect(visible, initialSelectedDate, today, minDate, maxDate, initialDisplayMode) {
         if (visible) {
             draftDate = initialSelectedDate
+            displayMode = initialDisplayMode
+            isInputValid = initialDisplayMode == KlickDatePickerDisplayMode.Picker ||
+                (initialSelectedDate != null && isKlickDateEnabled(initialSelectedDate, minDate, maxDate))
             displayedMonth = clampKlickYearMonth(
                 initialSelectedDate?.yearMonth ?: today.yearMonth,
                 minDate,
@@ -215,7 +681,8 @@ fun KlickDatePickerDialog(
     val resolvedDismiss = dismissText ?: stringResource(R.string.klick_cancel)
     val todayLabel = stringResource(R.string.klick_today)
     val todayEnabled = isKlickDateEnabled(today, minDate, maxDate)
-    val confirmEnabled = draftDate?.let { isKlickDateEnabled(it, minDate, maxDate) } == true
+    val confirmEnabled = (displayMode == KlickDatePickerDisplayMode.Picker || isInputValid) &&
+        draftDate?.let { isKlickDateEnabled(it, minDate, maxDate) } == true
 
     KlickModalDialog(
         visible = visible,
@@ -235,6 +702,7 @@ fun KlickDatePickerDialog(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     onClick = {
                         draftDate = today
+                        isInputValid = true
                         displayedMonth = clampKlickYearMonth(today.yearMonth, minDate, maxDate)
                     },
                 )
@@ -260,13 +728,15 @@ fun KlickDatePickerDialog(
             )
         },
     ) {
-        KlickCalendarPanel(
+        KlickDatePickerContainer(
             displayedMonth = displayedMonth,
             onDisplayedMonthChange = { displayedMonth = it },
             selectedDate = draftDate,
-            rangeStart = null,
-            rangeEnd = null,
-            onDateClick = { draftDate = it },
+            onDateSelected = { draftDate = it },
+            displayMode = displayMode,
+            onDisplayModeChange = { displayMode = it },
+            showModeToggle = showModeToggle,
+            onInputValidityChange = { isInputValid = it },
             minDate = minDate,
             maxDate = maxDate,
             firstDayOfWeek = firstDayOfWeek,
@@ -295,9 +765,13 @@ fun KlickDateRangePickerDialog(
     confirmText: String? = null,
     dismissText: String? = null,
     dismissOnClickOutside: Boolean = true,
+    initialDisplayMode: KlickDatePickerDisplayMode = KlickDatePickerDisplayMode.Picker,
+    showModeToggle: Boolean = true,
 ) {
     var draftStart by remember { mutableStateOf(initialStartDate) }
     var draftEnd by remember { mutableStateOf(initialEndDate) }
+    var displayMode by remember { mutableStateOf(initialDisplayMode) }
+    var isInputValid by remember { mutableStateOf(true) }
     var displayedMonth by remember {
         mutableStateOf(
             clampKlickYearMonth(
@@ -308,11 +782,14 @@ fun KlickDateRangePickerDialog(
         )
     }
 
-    LaunchedEffect(visible, initialStartDate, initialEndDate, today, minDate, maxDate) {
+    LaunchedEffect(visible, initialStartDate, initialEndDate, today, minDate, maxDate, initialDisplayMode) {
         if (visible) {
             val normalized = normalizeKlickDateRange(initialStartDate, initialEndDate)
             draftStart = normalized.start
             draftEnd = normalized.end
+            displayMode = initialDisplayMode
+            isInputValid = initialDisplayMode == KlickDatePickerDisplayMode.Picker ||
+                (normalized.start != null && normalized.end != null)
             displayedMonth = clampKlickYearMonth(
                 normalized.start?.yearMonth ?: today.yearMonth,
                 minDate,
@@ -330,7 +807,9 @@ fun KlickDateRangePickerDialog(
         draftStart != null -> "${draftStart?.formatIso()} ~ ..."
         else -> null
     }
-    val canConfirm = draftStart != null && draftEnd != null
+    val canConfirm = (displayMode == KlickDatePickerDisplayMode.Picker || isInputValid) &&
+        draftStart != null &&
+        draftEnd != null
 
     KlickModalDialog(
         visible = visible,
@@ -374,25 +853,23 @@ fun KlickDateRangePickerDialog(
             )
         },
     ) {
-        KlickCalendarPanel(
+        KlickDateRangePickerContainer(
             displayedMonth = displayedMonth,
             onDisplayedMonthChange = { displayedMonth = it },
-            selectedDate = null,
-            rangeStart = draftStart,
-            rangeEnd = draftEnd,
-            onDateClick = { clicked ->
-                val updated = resolveKlickDateRangeSelection(
-                    currentStart = draftStart,
-                    currentEnd = draftEnd,
-                    clickedDate = clicked,
-                    swapIfBeforeStart = swapIfBeforeStart,
-                )
-                draftStart = updated.start
-                draftEnd = updated.end
+            startDate = draftStart,
+            endDate = draftEnd,
+            onRangeSelected = { s, e ->
+                draftStart = s
+                draftEnd = e
             },
+            displayMode = displayMode,
+            onDisplayModeChange = { displayMode = it },
+            showModeToggle = showModeToggle,
+            onInputValidityChange = { isInputValid = it },
             minDate = minDate,
             maxDate = maxDate,
             firstDayOfWeek = firstDayOfWeek,
+            swapIfBeforeStart = swapIfBeforeStart,
             accent = accent,
             today = today,
             shadowEnabled = false,
@@ -401,20 +878,18 @@ fun KlickDateRangePickerDialog(
 }
 
 @Composable
-private fun KlickCalendarPanel(
+private fun KlickCalendarPanelBody(
     displayedMonth: KlickYearMonth,
     onDisplayedMonthChange: (KlickYearMonth) -> Unit,
     selectedDate: KlickDate?,
     rangeStart: KlickDate?,
     rangeEnd: KlickDate?,
     onDateClick: (KlickDate) -> Unit,
-    modifier: Modifier = Modifier,
     minDate: KlickDate? = null,
     maxDate: KlickDate? = null,
     firstDayOfWeek: KlickDayOfWeek = KlickDayOfWeek.Monday,
     accent: KlickAccent = KlickAccent.Primary,
     today: KlickDate = KlickDate.today(),
-    shadowEnabled: Boolean = true,
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
@@ -467,18 +942,10 @@ private fun KlickCalendarPanel(
         normalizedRange.end != null &&
         normalizedRange.start != normalizedRange.end
 
-    KlickSurface(
-        modifier = modifier.fillMaxWidth(),
-        shape = KlickTheme.shapes.medium,
-        backgroundColor = colors.surface,
-        borderColor = colors.outline,
-        shadowEnabled = shadowEnabled,
-        contentPadding = PaddingValues(spacing.gutterMd),
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
-        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -684,7 +1151,6 @@ private fun KlickCalendarPanel(
                     }
                 }
             }
-        }
     }
 }
 

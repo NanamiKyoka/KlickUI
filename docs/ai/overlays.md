@@ -16,7 +16,7 @@
 ### Anchored Popups & Feedback
 | Need | Use | Placement Contract | Trigger / Control |
 | :--- | :--- | :--- | :--- |
-| Action menu anchored to button | `KlickPopupMenu` | **Sibling** inside a `Box` wrapping the trigger | Controlled `expanded` + `onDismissRequest` (`entries` or `groups` overload) |
+| Action menu anchored to button (with optional cascading submenus) | `KlickPopupMenu` | **Sibling** inside a `Box` wrapping the trigger | Controlled `expanded` + `onDismissRequest` (`entries` with `Item`/`Submenu`/`SectionHeader`/`Divider`, or `groups` overload) |
 | Long-press / hover text or rich tooltip | `KlickTooltipBox` | **Wraps** trigger directly (`KlickTooltipBox(...) { Trigger() }`) | `rememberKlickTooltipState()` + auto long-press/hover (`enableUserInput = true`) |
 | Rich interactive anchored card (chips/switches) | `KlickPopover` | **Sibling** inside a `Box` wrapping the trigger | Controlled `visible` + `onDismissRequest` |
 | App/screen queued floating toast | `KlickToastHost` + `rememberKlickToastHostState()` | Mounted in `KlickScaffold(toastHostState = ...)` or root `Box` | `scope.launch { hostState.showToast(...) }` (`Replace` or `Queue`) |
@@ -83,9 +83,19 @@ fun AnchoredOverlaysSample(onEdit: () -> Unit, onDelete: () -> Unit) {
         KlickPopupMenu(
             expanded = menuOpen,
             onDismissRequest = { menuOpen = false },
-            groups = listOf(
-                KlickPopupMenuGroup("Actions", listOf(KlickPopupMenuEntry.Item("Edit", onEdit, KlickIcons.Edit))),
-                KlickPopupMenuGroup(items = listOf(KlickPopupMenuEntry.Item("Delete", onDelete, KlickIcons.Delete, destructive = true))),
+            entries = listOf(
+                KlickPopupMenuEntry.SectionHeader("Actions"),
+                KlickPopupMenuEntry.Item("Edit", onEdit, KlickIcons.Edit),
+                KlickPopupMenuEntry.Submenu(
+                    label = "Export",
+                    icon = KlickIcons.Share,
+                    entries = listOf(
+                        KlickPopupMenuEntry.Item("PNG", onClick = {}, selected = true),
+                        KlickPopupMenuEntry.Item("WebP", onClick = {}, selected = false),
+                    ),
+                ),
+                KlickPopupMenuEntry.Divider,
+                KlickPopupMenuEntry.Item("Delete", onDelete, KlickIcons.Delete, destructive = true),
             ),
         )
     }
@@ -204,6 +214,10 @@ fun FullScreenFormSample(visible: Boolean, onDismiss: () -> Unit, onSaved: (Stri
   - `highlighted = true` is **visual emphasis only** (fills the entire row with accent or error color for a prominent action; does not set selection semantics).
   - `selected: Boolean?` expresses **checkable option state**: `null` = regular action item; `false` = selectable unselected option (`SemanticsProperties.Selected = false`, reserves trailing icon space for column alignment); `true` = selected option (`SemanticsProperties.Selected = true`, renders a trailing checkmark).
   - `trailingText: String?` displays lightweight trailing metadata (e.g. shortcuts like `"Ctrl+E"` or playback speed `"1.5x"`) while keeping `Item` `@Immutable`.
+- **`KlickPopupMenuEntry.Submenu` cascading behavior, positioning & keyboard navigation**:
+  - Pass `KlickPopupMenuEntry.Submenu(label, entries, ...)` inside the `entries` overload for multi-level cascading menus (capped at 4 nested levels; empty `entries` disables the row).
+  - Child submenus open on the `End` edge (`Right` in LTR, `Left` in RTL), automatically flip to the opposite side or upward when colliding with viewport bounds, and clamp cleanly on narrow screens while preserving hard-shadow padding.
+  - Supports keyboard navigation across levels (`Up`/`Down`/`Home`/`End` skip headers, dividers, and disabled items; `Right` in LTR / `Left` in RTL opens a focused submenu; opposite arrow or `Escape` closes the current submenu level and restores focus to the parent trigger; `Escape` at root dismisses the menu; clicking a leaf `Item(dismissOnClick = true)` dismisses the entire menu tree) with `stateDescription` and `paneTitle` accessibility announcements.
 - **`KlickTooltipBox` focusable hover**: `focusable = true` (default) allows outside-click/back-press dismissal on Android, but a hover-opened tooltip steals focus and swallows the next outside click; pass `focusable = false` if hover tooltips must not block clicking adjacent controls.
 - **`KlickToastHostState.showToast` coroutine & policy**: `showToast` is a `suspend fun` — always call it from `scope.launch { ... }`. Duration defaults to `1800L` ms (`4000L` ms when action is present) and clamps custom durations to `500L..10_000L`. Avoid mixing `KlickToastQueuePolicy.Replace` while `Queue` toasts are queued (prefer one policy consistently per host).
 - **`KlickPersistentSheet` insets**: `content` is composed even while collapsed, and `peekContent` stays visible in both collapsed and expanded states. If passing `windowInsets = WindowInsets.navigationBars`, ensure `peekHeight` exceeds insets + header height.
@@ -380,6 +394,16 @@ sealed interface KlickPopupMenuEntry {
         val destructive: Boolean = false,
         val dismissOnClick: Boolean = true,
         val selected: Boolean? = null,
+        val trailingText: String? = null,
+    ) : KlickPopupMenuEntry
+
+    @Immutable
+    data class Submenu(
+        val label: String,
+        val entries: List<KlickPopupMenuEntry>,
+        val icon: ImageVector? = null,
+        val supportingText: String? = null,
+        val enabled: Boolean = true,
         val trailingText: String? = null,
     ) : KlickPopupMenuEntry
 

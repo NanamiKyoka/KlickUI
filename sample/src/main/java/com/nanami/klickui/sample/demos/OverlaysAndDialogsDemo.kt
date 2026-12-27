@@ -110,7 +110,9 @@ fun OverlaysAndDialogsDemo(
 
     var dropdownSelected by remember { mutableStateOf("WebP 高效") }
     var menuExpanded by remember { mutableStateOf(false) }
+    var cascadeMenuExpanded by remember { mutableStateOf(false) }
     var playbackSpeed by remember { mutableStateOf("1.0x") }
+    var exportFormat by remember { mutableStateOf("PNG") }
 
     val controlledTooltipState = rememberKlickTooltipState()
     var showFilterPopover by remember { mutableStateOf(false) }
@@ -331,6 +333,80 @@ fun OverlaysAndDialogsDemo(
                                             onClick = { onShowToast("删除", KlickToastTone.Error) },
                                         ),
                                     ),
+                                ),
+                            ),
+                        )
+                    }
+                    Box {
+                        KlickButton(
+                            text = "级联菜单",
+                            variant = KlickButtonVariant.Surface,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            onClick = { cascadeMenuExpanded = true },
+                        )
+                        KlickPopupMenu(
+                            expanded = cascadeMenuExpanded,
+                            onDismissRequest = { cascadeMenuExpanded = false },
+                            entries = listOf(
+                                KlickPopupMenuEntry.SectionHeader("工作区动作"),
+                                KlickPopupMenuEntry.Item(
+                                    label = "复制路径",
+                                    icon = KlickIcons.ContentCopy,
+                                    trailingText = "Ctrl+C",
+                                    onClick = { onShowToast("已复制路径", KlickToastTone.Default) },
+                                ),
+                                KlickPopupMenuEntry.Submenu(
+                                    label = "导出格式",
+                                    icon = KlickIcons.Share,
+                                    trailingText = exportFormat,
+                                    entries = listOf(
+                                        KlickPopupMenuEntry.Item(
+                                            label = "PNG 无损",
+                                            selected = exportFormat == "PNG",
+                                            onClick = {
+                                                exportFormat = "PNG"
+                                                onShowToast("导出格式：PNG", KlickToastTone.Success)
+                                            },
+                                        ),
+                                        KlickPopupMenuEntry.Item(
+                                            label = "WebP 高效",
+                                            selected = exportFormat == "WebP",
+                                            onClick = {
+                                                exportFormat = "WebP"
+                                                onShowToast("导出格式：WebP", KlickToastTone.Success)
+                                            },
+                                        ),
+                                        KlickPopupMenuEntry.Divider,
+                                        KlickPopupMenuEntry.Submenu(
+                                            label = "高级编码",
+                                            icon = KlickIcons.Tune,
+                                            entries = listOf(
+                                                KlickPopupMenuEntry.Item(
+                                                    label = "AVIF 10-bit",
+                                                    selected = exportFormat == "AVIF",
+                                                    onClick = {
+                                                        exportFormat = "AVIF"
+                                                        onShowToast("导出格式：AVIF 10-bit", KlickToastTone.Success)
+                                                    },
+                                                ),
+                                                KlickPopupMenuEntry.Item(
+                                                    label = "JPEG XL",
+                                                    selected = exportFormat == "JXL",
+                                                    onClick = {
+                                                        exportFormat = "JXL"
+                                                        onShowToast("导出格式：JPEG XL", KlickToastTone.Success)
+                                                    },
+                                                ),
+                                            ),
+                                        ),
+                                    ),
+                                ),
+                                KlickPopupMenuEntry.Divider,
+                                KlickPopupMenuEntry.Item(
+                                    label = "清空缓存",
+                                    icon = KlickIcons.Delete,
+                                    destructive = true,
+                                    onClick = { onShowToast("已清空缓存", KlickToastTone.Error) },
                                 ),
                             ),
                         )

@@ -3,6 +3,8 @@ package com.nanami.klickui.components.navigation
 import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -11,10 +13,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -39,13 +43,21 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.nanami.klickui.R
+import com.nanami.klickui.components.controls.KlickIconButton
+import com.nanami.klickui.components.display.KlickBadge
 import com.nanami.klickui.components.display.KlickBadgeTone
+import com.nanami.klickui.components.foundation.KlickIcon
 import com.nanami.klickui.components.foundation.KlickSurface
 import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
@@ -68,6 +80,29 @@ private data class RailSlotBounds(
     val height: Float,
 )
 
+internal fun resolveKlickNavRailTargetWidth(
+    expanded: Boolean,
+    showLabels: Boolean,
+    expandedWidth: Dp,
+): Dp = when {
+    expanded -> expandedWidth.coerceAtLeast(160.dp)
+    showLabels -> 88.dp
+    else -> 68.dp
+}
+
+internal fun resolveKlickNavRailToggleIconRotation(
+    expanded: Boolean,
+    isRtl: Boolean,
+): Float = when {
+    !isRtl && !expanded -> 0f
+    !isRtl && expanded -> 180f
+    isRtl && !expanded -> 180f
+    else -> 0f
+}
+
+internal fun resolveKlickNavRailExpandedLabelAlpha(expansionProgress: Float): Float =
+    ((expansionProgress - 0.25f) / 0.75f).coerceIn(0f, 1f)
+
 @Composable
 fun KlickNavigationRail(
     items: List<KlickNavRailItem>,
@@ -78,19 +113,45 @@ fun KlickNavigationRail(
     activeIndicatorColor: Color? = null,
     header: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
+    expanded: Boolean = false,
+    onExpandedChange: ((Boolean) -> Unit)? = null,
+    expandedWidth: Dp = 220.dp,
+    expandButtonDescription: String? = null,
+    collapseButtonDescription: String? = null,
 ) {
     if (items.isEmpty()) return
 
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val resolvedSelected = selectedIndex.coerceIn(0, items.lastIndex)
     val resolvedPillColor = activeIndicatorColor ?: colors.primary
     val resolvedActiveContent = colors.contentColorFor(resolvedPillColor)
-    val railWidth = if (showLabels) 88.dp else 68.dp
+    val targetRailWidth = resolveKlickNavRailTargetWidth(
+        expanded = expanded,
+        showLabels = showLabels,
+        expandedWidth = expandedWidth,
+    )
+    val railWidth by animateDpAsState(
+        targetValue = targetRailWidth,
+        animationSpec = KlickMotion.navDockSlideSpec(),
+        label = "klickRailWidth",
+    )
+    val expansionProgress by animateFloatAsState(
+        targetValue = if (expanded) 1f else 0f,
+        animationSpec = KlickMotion.navDockSlideSpec(),
+        label = "klickRailExpansionProgress",
+    )
+    val toggleRotation by animateFloatAsState(
+        targetValue = resolveKlickNavRailToggleIconRotation(expanded = expanded, isRtl = isRtl),
+        animationSpec = KlickMotion.navDockSlideSpec(),
+        label = "klickRailToggleRotation",
+    )
+    val expandedLabelAlpha = resolveKlickNavRailExpandedLabelAlpha(expansionProgress)
     val railShape = RoundedCornerShape(28.dp)
     val pillShape = RoundedCornerShape(18.dp)
 
-    val slotBounds = remember(items.size, showLabels) { mutableStateMapOf<Int, RailSlotBounds>() }
+    val slotBounds = remember(items.size) { mutableStateMapOf<Int, RailSlotBounds>() }
     val pillY = remember { Animatable(0f) }
     val pillHeight = remember { Animatable(0f) }
     var hasInitializedPill by remember { mutableStateOf(false) }
@@ -112,6 +173,12 @@ fun KlickNavigationRail(
         }
     }
 
+    val resolvedExpandDesc = expandButtonDescription ?: stringResource(R.string.klick_rail_expand)
+    val resolvedCollapseDesc = collapseButtonDescription ?: stringResource(R.string.klick_rail_collapse)
+    val railStateDesc = stringResource(
+        if (expanded) R.string.klick_rail_expanded else R.string.klick_rail_collapsed,
+    )
+
     KlickSurface(
         modifier = modifier.width(railWidth),
         shape = railShape,
@@ -124,8 +191,30 @@ fun KlickNavigationRail(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            horizontalAlignment = if (expanded) Alignment.Start else Alignment.CenterHorizontally,
         ) {
+            if (onExpandedChange != null) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = if (expanded) spacing.gutterXs else 0.dp),
+                    horizontalArrangement = if (expanded) Arrangement.End else Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    KlickIconButton(
+                        icon = KlickIcons.ChevronRight,
+                        contentDescription = if (expanded) resolvedCollapseDesc else resolvedExpandDesc,
+                        onClick = { onExpandedChange(!expanded) },
+                        size = 36.dp,
+                        iconSize = 18.dp,
+                        modifier = Modifier
+                            .semantics { stateDescription = railStateDesc }
+                            .graphicsLayer { rotationZ = toggleRotation },
+                    )
+                }
+                Spacer(modifier = Modifier.height(spacing.gutterMd))
+            }
+
             if (header != null) {
                 header()
                 Spacer(modifier = Modifier.height(spacing.gutterMd))
@@ -148,7 +237,6 @@ fun KlickNavigationRail(
                         }
                     },
             ) {
-
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -162,6 +250,8 @@ fun KlickNavigationRail(
                             index = index,
                             isSelected = index == resolvedSelected,
                             showLabels = showLabels,
+                            expanded = expanded,
+                            expandedLabelAlpha = expandedLabelAlpha,
                             pillShape = pillShape,
                             activeContentColor = resolvedActiveContent,
                             onBoundsChanged = { bounds ->
@@ -189,6 +279,8 @@ private fun KlickNavRailItemSlot(
     index: Int,
     isSelected: Boolean,
     showLabels: Boolean,
+    expanded: Boolean,
+    expandedLabelAlpha: Float,
     pillShape: Shape,
     activeContentColor: Color,
     onBoundsChanged: (RailSlotBounds) -> Unit,
@@ -209,66 +301,104 @@ private fun KlickNavRailItemSlot(
         label = "klickRailItemColor",
     )
 
+    val badgeSpec = resolveKlickNavBadgeSpec(item.badge)
     val badgeStateDescription = resolveKlickNavBadgeStateDescription(item.badge)
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .onGloballyPositioned { coordinates ->
-                onBoundsChanged(
-                    RailSlotBounds(
-                        y = coordinates.positionInParent().y,
-                        height = coordinates.size.height.toFloat(),
-                    ),
-                )
-            }
-            .graphicsLayer {
-                val progress = pressProgress.value
-                val itemScale = 1f - 0.04f * progress
-                translationY = (1.5.dp * progress).toPx()
-                scaleX = itemScale
-                scaleY = itemScale
-            }
-            .then(
-                if (isFocused) {
-                    Modifier.border(width = 2.dp, color = colors.outlineFocus, shape = pillShape)
-                } else {
-                    Modifier
-                },
+    val slotModifier = Modifier
+        .fillMaxWidth()
+        .onGloballyPositioned { coordinates ->
+            onBoundsChanged(
+                RailSlotBounds(
+                    y = coordinates.positionInParent().y,
+                    height = coordinates.size.height.toFloat(),
+                ),
             )
-            .semantics {
-                if (badgeStateDescription != null) {
-                    stateDescription = badgeStateDescription
-                }
-            }
-            .selectable(
-                selected = isSelected,
-                role = Role.Tab,
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            )
-            .padding(horizontal = 6.dp, vertical = if (showLabels) 10.dp else 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        KlickNavBadgedIcon(
-            icon = item.icon,
-            contentDescription = item.contentDescription,
-            tint = itemContentColor,
-            badge = item.badge,
-            reserveHorizontalOverflow = false,
+        }
+        .graphicsLayer {
+            val progress = pressProgress.value
+            val itemScale = 1f - 0.04f * progress
+            translationY = (1.5.dp * progress).toPx()
+            scaleX = itemScale
+            scaleY = itemScale
+        }
+        .then(
+            if (isFocused) {
+                Modifier.border(width = 2.dp, color = colors.outlineFocus, shape = pillShape)
+            } else {
+                Modifier
+            },
         )
-        if (showLabels) {
-            Spacer(modifier = Modifier.height(spacing.gutterXs))
+        .semantics {
+            if (badgeStateDescription != null) {
+                stateDescription = badgeStateDescription
+            }
+        }
+        .selectable(
+            selected = isSelected,
+            role = Role.Tab,
+            interactionSource = interactionSource,
+            indication = null,
+            onClick = onClick,
+        )
+
+    if (expanded) {
+        Row(
+            modifier = slotModifier.padding(horizontal = 12.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+        ) {
+            KlickIcon(
+                imageVector = item.icon,
+                contentDescription = if (item.contentDescription != item.label) item.contentDescription else null,
+                tint = itemContentColor,
+                modifier = Modifier.size(20.dp),
+            )
             KlickText(
                 text = item.label,
-                style = KlickTextStyle.LabelSmall,
+                style = KlickTextStyle.LabelLarge,
                 color = itemContentColor,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .graphicsLayer { alpha = expandedLabelAlpha },
             )
+            if (badgeSpec.visible) {
+                Box(modifier = Modifier.graphicsLayer { alpha = expandedLabelAlpha }) {
+                    KlickBadge(
+                        count = badgeSpec.count,
+                        maxCount = badgeSpec.maxCount,
+                        tone = badgeSpec.tone,
+                        showBorder = true,
+                    )
+                }
+            }
+        }
+    } else {
+        Column(
+            modifier = slotModifier.padding(horizontal = 6.dp, vertical = if (showLabels) 10.dp else 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            KlickNavBadgedIcon(
+                icon = item.icon,
+                contentDescription = item.contentDescription,
+                tint = itemContentColor,
+                badge = item.badge,
+                reserveHorizontalOverflow = false,
+            )
+            if (showLabels) {
+                Spacer(modifier = Modifier.height(spacing.gutterXs))
+                KlickText(
+                    text = item.label,
+                    style = KlickTextStyle.LabelSmall,
+                    color = itemContentColor,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -292,24 +422,35 @@ private fun KlickNavigationRailDarkPreview() {
 @Composable
 private fun KlickNavigationRailPreviewContent(darkTheme: Boolean) {
     KlickTheme(darkTheme = darkTheme) {
-        Box(
+        val sampleItems = listOf(
+            KlickNavRailItem("目录", KlickIcons.Widgets),
+            KlickNavRailItem("消息", KlickIcons.Inbox, badge = KlickNavBadge.Count(128)),
+            KlickNavRailItem(
+                "搜索",
+                KlickIcons.Search,
+                badge = KlickNavBadge.Dot(tone = KlickBadgeTone.Success),
+            ),
+            KlickNavRailItem("设置", KlickIcons.Tune),
+        )
+        Row(
             modifier = Modifier
                 .background(KlickTheme.colors.canvas)
                 .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             KlickNavigationRail(
-                items = listOf(
-                    KlickNavRailItem("目录", KlickIcons.Widgets),
-                    KlickNavRailItem("消息", KlickIcons.Inbox, badge = KlickNavBadge.Count(128)),
-                    KlickNavRailItem(
-                        "搜索",
-                        KlickIcons.Search,
-                        badge = KlickNavBadge.Dot(tone = KlickBadgeTone.Success),
-                    ),
-                    KlickNavRailItem("设置", KlickIcons.Tune),
-                ),
+                items = sampleItems,
                 selectedIndex = 1,
                 onSelect = {},
+                expanded = false,
+                onExpandedChange = {},
+            )
+            KlickNavigationRail(
+                items = sampleItems,
+                selectedIndex = 1,
+                onSelect = {},
+                expanded = true,
+                onExpandedChange = {},
             )
         }
     }

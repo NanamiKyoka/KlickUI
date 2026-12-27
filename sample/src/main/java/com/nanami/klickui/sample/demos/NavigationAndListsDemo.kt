@@ -87,6 +87,7 @@ import com.nanami.klickui.components.navigation.KlickNavRailItem
 import com.nanami.klickui.components.navigation.KlickNavigationDrawer
 import com.nanami.klickui.components.navigation.KlickNavigationDrawerItem
 import com.nanami.klickui.components.navigation.KlickNavigationRail
+import com.nanami.klickui.components.navigation.KlickPermanentNavigationDrawer
 import com.nanami.klickui.components.navigation.KlickScaffold
 import com.nanami.klickui.components.navigation.KlickScrollableTabRow
 import com.nanami.klickui.components.navigation.KlickSearchBar
@@ -98,10 +99,15 @@ import com.nanami.klickui.components.navigation.KlickToolbarAction
 import com.nanami.klickui.components.navigation.KlickToolbarOrientation
 import com.nanami.klickui.components.navigation.KlickTopBar
 import com.nanami.klickui.components.navigation.KlickTopBarMode
+import com.nanami.klickui.components.navigation.KlickTopBarSize
+import com.nanami.klickui.components.navigation.rememberKlickEnterAlwaysTopBarScrollBehavior
+import com.nanami.klickui.components.navigation.rememberKlickExitUntilCollapsedTopBarScrollBehavior
 import com.nanami.klickui.components.navigation.rememberKlickNavigationDrawerState
+import com.nanami.klickui.components.navigation.rememberKlickPinnedTopBarScrollBehavior
 import com.nanami.klickui.components.navigation.rememberKlickSearchViewState
 import com.nanami.klickui.components.navigation.rememberKlickToolbarNestedScrollConnection
 import com.nanami.klickui.components.navigation.rememberKlickToolbarScrollState
+import com.nanami.klickui.components.navigation.rememberKlickTopBarState
 import com.nanami.klickui.components.overlays.KlickToastTone
 import com.nanami.klickui.components.overlays.rememberKlickToastHostState
 import com.nanami.klickui.components.preferences.KlickListPreferenceRow
@@ -1108,6 +1114,102 @@ fun NavigationAndListsDemo(
                                 }
                             }
                             item {
+                                DemoSection(title = "可折叠大标题顶栏（Medium / Large + ScrollBehavior）") {
+                                    var collapsingSize by remember { mutableStateOf(KlickTopBarSize.Large) }
+                                    var behaviorLabel by remember { mutableStateOf("ExitUntilCollapsed") }
+                                    val topBarState = rememberKlickTopBarState()
+                                    val pinnedBehavior = rememberKlickPinnedTopBarScrollBehavior(state = topBarState)
+                                    val enterAlwaysBehavior = rememberKlickEnterAlwaysTopBarScrollBehavior(state = topBarState)
+                                    val exitUntilBehavior = rememberKlickExitUntilCollapsedTopBarScrollBehavior(state = topBarState)
+                                    val activeBehavior = when (behaviorLabel) {
+                                        "Pinned" -> pinnedBehavior
+                                        "EnterAlways" -> enterAlwaysBehavior
+                                        else -> exitUntilBehavior
+                                    }
+
+                                    KlickSurface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        contentPadding = PaddingValues(spacing.gutterLg),
+                                    ) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                                            KlickSegmentedControl(
+                                                options = listOf(KlickTopBarSize.Medium, KlickTopBarSize.Large),
+                                                selectedOption = collapsingSize,
+                                                onOptionSelected = {
+                                                    collapsingSize = it
+                                                    topBarState.heightOffset = 0f
+                                                },
+                                                optionLabel = { if (it == KlickTopBarSize.Medium) "Medium" else "Large" },
+                                                accent = KlickAccent.Blue,
+                                            )
+                                            FlowRow(
+                                                horizontalArrangement = Arrangement.spacedBy(spacing.gutterXs),
+                                                verticalArrangement = Arrangement.spacedBy(spacing.gutterXs),
+                                            ) {
+                                                listOf("ExitUntilCollapsed", "EnterAlways", "Pinned").forEach { mode ->
+                                                    KlickChip(
+                                                        label = mode,
+                                                        selected = behaviorLabel == mode,
+                                                        selectedAccent = KlickAccent.Mint,
+                                                        onClick = {
+                                                            behaviorLabel = mode
+                                                            topBarState.heightOffset = 0f
+                                                            topBarState.contentOffset = 0f
+                                                        },
+                                                    )
+                                                }
+                                            }
+                                            KlickSurface(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(260.dp)
+                                                    .nestedScroll(activeBehavior.nestedScrollConnection),
+                                                backgroundColor = colors.canvas,
+                                                shadowEnabled = false,
+                                            ) {
+                                                Column(modifier = Modifier.fillMaxSize()) {
+                                                    KlickTopBar(
+                                                        title = if (collapsingSize == KlickTopBarSize.Large) "Large 折叠标题" else "Medium 折叠标题",
+                                                        size = collapsingSize,
+                                                        subtitle = "折叠进度 ${(topBarState.collapsedFraction * 100).toInt()}%",
+                                                        onNavigateBack = { onShowToast("点击折叠顶栏返回", KlickToastTone.Default) },
+                                                        scrollBehavior = activeBehavior,
+                                                        actions = {
+                                                            KlickIconButton(
+                                                                icon = KlickIcons.Search,
+                                                                contentDescription = "搜索",
+                                                                onClick = { onShowToast("点击折叠顶栏搜索", KlickToastTone.Default) },
+                                                            )
+                                                        },
+                                                        modifier = Modifier.padding(horizontal = spacing.gutterSm),
+                                                    )
+                                                    LazyColumn(
+                                                        modifier = Modifier
+                                                            .weight(1f)
+                                                            .fillMaxWidth(),
+                                                        contentPadding = PaddingValues(
+                                                            start = spacing.gutterMd,
+                                                            top = spacing.gutterSm,
+                                                            end = spacing.gutterMd + KlickTheme.elevation.shadowOffset,
+                                                            bottom = spacing.gutterMd + KlickTheme.elevation.shadowOffset,
+                                                        ),
+                                                        verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                                                    ) {
+                                                        items(12, key = { "collapse_row_$it" }) { idx ->
+                                                            KlickListItem(
+                                                                headline = "滚动列表项 #${idx + 1}",
+                                                                supportingText = "上下拖动查看顶栏高度与字号机械吸附",
+                                                                onClick = {},
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            item {
                                 DemoSection(title = "KlickNavBadge 导航角标（底栏与侧栏）") {
                                     KlickSurface(
                                         modifier = Modifier.fillMaxWidth(),
@@ -1140,6 +1242,7 @@ fun NavigationAndListsDemo(
                                                 horizontalArrangement = Arrangement.spacedBy(spacing.gutterMd),
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
+                                                var railExpanded by remember { mutableStateOf(false) }
                                                 KlickNavigationRail(
                                                     items = listOf(
                                                         KlickNavRailItem("首页", KlickIcons.Home),
@@ -1160,6 +1263,9 @@ fun NavigationAndListsDemo(
                                                     ),
                                                     selectedIndex = demoRailTab,
                                                     onSelect = { demoRailTab = it },
+                                                    expanded = railExpanded,
+                                                    onExpandedChange = { railExpanded = it },
+                                                    expandedWidth = 176.dp,
                                                 )
                                                 Column(
                                                     modifier = Modifier.weight(1f),
@@ -1433,6 +1539,87 @@ fun NavigationAndListsDemo(
                                                 variant = KlickButtonVariant.Primary,
                                                 onClick = { showScaffoldPreview = true },
                                             )
+                                        }
+                                    }
+                                }
+                            }
+                            item {
+                                DemoSection(title = "KlickPermanentNavigationDrawer 宽屏常驻侧边栏") {
+                                    var permanentSide by remember { mutableStateOf(KlickDrawerSide.Start) }
+                                    var permanentVisible by remember { mutableStateOf(true) }
+                                    var permanentSelected by remember { mutableIntStateOf(0) }
+                                    val permanentItems = listOf(
+                                        "概览" to KlickIcons.Home,
+                                        "文件" to KlickIcons.Folder,
+                                        "设置" to KlickIcons.Settings,
+                                    )
+                                    KlickSurface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        contentPadding = PaddingValues(spacing.gutterLg),
+                                    ) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                KlickSegmentedControl(
+                                                    options = listOf(KlickDrawerSide.Start, KlickDrawerSide.End),
+                                                    selectedOption = permanentSide,
+                                                    onOptionSelected = { permanentSide = it },
+                                                    optionLabel = { if (it == KlickDrawerSide.Start) "左侧常驻" else "右侧面板" },
+                                                    accent = KlickAccent.Blue,
+                                                )
+                                                KlickChip(
+                                                    label = if (permanentVisible) "隐藏侧栏" else "显示侧栏",
+                                                    selected = permanentVisible,
+                                                    selectedAccent = KlickAccent.Yellow,
+                                                    onClick = { permanentVisible = !permanentVisible },
+                                                )
+                                            }
+                                            KlickSurface(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(210.dp),
+                                                backgroundColor = colors.canvas,
+                                                shadowEnabled = false,
+                                            ) {
+                                                KlickPermanentNavigationDrawer(
+                                                    side = permanentSide,
+                                                    visible = permanentVisible,
+                                                    drawerWidth = 148.dp,
+                                                    maxDrawerWidthFraction = 0.5f,
+                                                    minContentWidth = 120.dp,
+                                                    shadowEnabled = true,
+                                                    drawerWindowInsets = WindowInsets(0),
+                                                    drawerContentPadding = PaddingValues(spacing.gutterSm),
+                                                    drawerContent = {
+                                                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                            permanentItems.forEachIndexed { idx, (title, icon) ->
+                                                                KlickNavigationDrawerItem(
+                                                                    label = title,
+                                                                    icon = icon,
+                                                                    selected = permanentSelected == idx,
+                                                                    accent = KlickAccent.Yellow,
+                                                                    onClick = { permanentSelected = idx },
+                                                                )
+                                                            }
+                                                        }
+                                                    },
+                                                ) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .fillMaxSize()
+                                                            .padding(spacing.gutterMd),
+                                                        contentAlignment = Alignment.Center,
+                                                    ) {
+                                                        KlickText(
+                                                            text = "当前分区：${permanentItems[permanentSelected].first}",
+                                                            style = KlickTextStyle.TitleMedium,
+                                                        )
+                                                    }
+                                                }
+                                            }
                                         }
                                     }
                                 }
