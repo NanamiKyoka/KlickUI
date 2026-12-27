@@ -90,6 +90,7 @@ fun OverlaysAndDialogsDemo(
 
     var dropdownSelected by remember { mutableStateOf("WebP 高效") }
     var menuExpanded by remember { mutableStateOf(false) }
+    var playbackSpeed by remember { mutableStateOf("1.0x") }
 
     val controlledTooltipState = rememberKlickTooltipState()
     var showFilterPopover by remember { mutableStateOf(false) }
@@ -252,16 +253,37 @@ fun OverlaysAndDialogsDemo(
                             onDismissRequest = { menuExpanded = false },
                             groups = listOf(
                                 KlickPopupMenuGroup(
-                                    title = "操作",
+                                    title = "倍速（selected 勾选态）",
+                                    items = listOf("0.75x", "1.0x", "1.5x").map { speed ->
+                                        KlickPopupMenuEntry.Item(
+                                            label = when (speed) {
+                                                "0.75x" -> "慢速"
+                                                "1.0x" -> "标准"
+                                                else -> "快速"
+                                            },
+                                            selected = playbackSpeed == speed,
+                                            trailingText = speed,
+                                            onClick = {
+                                                playbackSpeed = speed
+                                                onShowToast("已切换倍速：$speed", KlickToastTone.Success)
+                                            },
+                                        )
+                                    },
+                                ),
+                                KlickPopupMenuGroup(
+                                    title = "操作（highlighted 与尾随快捷键）",
                                     items = listOf(
                                         KlickPopupMenuEntry.Item(
                                             label = "编辑",
                                             icon = KlickIcons.Edit,
+                                            highlighted = true,
+                                            trailingText = "Ctrl+E",
                                             onClick = { onShowToast("编辑", KlickToastTone.Default) },
                                         ),
                                         KlickPopupMenuEntry.Item(
                                             label = "分享",
                                             icon = KlickIcons.Share,
+                                            trailingText = "Ctrl+S",
                                             onClick = { onShowToast("分享", KlickToastTone.Success) },
                                         ),
                                     ),

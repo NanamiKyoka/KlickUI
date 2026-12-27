@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
@@ -37,6 +38,7 @@ import com.nanami.klickui.components.controls.KlickDateRangePickerDialog
 import com.nanami.klickui.components.controls.KlickButton
 import com.nanami.klickui.components.controls.KlickButtonVariant
 import com.nanami.klickui.components.controls.KlickLabeledSlider
+import com.nanami.klickui.components.controls.KlickMultiSegmentedControl
 import com.nanami.klickui.components.controls.KlickOtpInput
 import com.nanami.klickui.components.controls.KlickRadioButton
 import com.nanami.klickui.components.controls.KlickRangeSlider
@@ -51,6 +53,7 @@ import com.nanami.klickui.components.controls.KlickTriStateCheckbox
 import com.nanami.klickui.components.controls.KlickTriStateFilterState
 import com.nanami.klickui.components.controls.KlickTriStateMark
 import com.nanami.klickui.components.controls.KlickUnitInputRow
+import com.nanami.klickui.components.controls.KlickVerticalSlider
 import com.nanami.klickui.components.controls.formatKlickHexColor
 import com.nanami.klickui.components.controls.nextTriState
 import com.nanami.klickui.components.display.KlickFileDropzone
@@ -78,11 +81,17 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     var triFilter by remember { mutableStateOf(KlickTriStateFilterState.Include) }
     var selectedCodec by remember { mutableStateOf("PNG") }
     var selectedChip by remember { mutableStateOf("Foundation") }
+    var inputTags by remember { mutableStateOf(listOf("Compose", "Soft-Brutal", "Zero-M3")) }
+    var activeInputTags by remember { mutableStateOf(setOf("Compose")) }
     var selectedSegment by remember { mutableStateOf("标准") }
+    var multiSelectedFormats by remember { mutableStateOf(setOf("PNG", "WebP")) }
+    var multiSegmentShowCheck by remember { mutableStateOf(true) }
 
     var labeledValue by remember { mutableFloatStateOf(0.72f) }
     var rawSlider by remember { mutableFloatStateOf(0.4f) }
     var rangeValues by remember { mutableStateOf(20f..75f) }
+    var verticalGain by remember { mutableFloatStateOf(0.68f) }
+    var verticalStepped by remember { mutableFloatStateOf(0.5f) }
 
     var nameInput by remember { mutableStateOf("KlickUI_export") }
     var passwordInput by remember { mutableStateOf("123") }
@@ -174,7 +183,7 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
             }
         }
 
-        DemoSection(title = "KlickChip · KlickSegmentedControl") {
+        DemoSection(title = "KlickChip · InputChip · SegmentedControl") {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
@@ -188,7 +197,47 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                             onClick = { selectedChip = chip },
                         )
                     }
+                    KlickChip(
+                        label = "排序",
+                        selected = false,
+                        trailingIcon = KlickIcons.KeyboardArrowDown,
+                        onClick = { onShowToast("点击带装饰尾标 Chip", KlickToastTone.Default) },
+                    )
                     KlickChip(label = "禁用", selected = false, enabled = false, onClick = {})
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                    verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                ) {
+                    inputTags.forEach { tag ->
+                        val isTagSelected = tag in activeInputTags
+                        KlickChip(
+                            label = tag,
+                            selected = isTagSelected,
+                            selectedAccent = KlickAccent.Mint,
+                            trailingIcon = KlickIcons.Close,
+                            trailingIconContentDescription = "移除 $tag",
+                            onTrailingIconClick = {
+                                inputTags = inputTags - tag
+                                activeInputTags = activeInputTags - tag
+                                onShowToast("已移除标签：$tag", KlickToastTone.Default)
+                            },
+                            onClick = {
+                                activeInputTags = if (isTagSelected) activeInputTags - tag else activeInputTags + tag
+                            },
+                        )
+                    }
+                    if (inputTags.size < 3) {
+                        KlickButton(
+                            text = "重置标签",
+                            variant = KlickButtonVariant.Surface,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            onClick = {
+                                inputTags = listOf("Compose", "Soft-Brutal", "Zero-M3")
+                                activeInputTags = setOf("Compose")
+                            },
+                        )
+                    }
                 }
                 KlickSegmentedControl(
                     options = listOf("紧凑", "标准", "宽松"),
@@ -199,10 +248,40 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                     },
                     accent = KlickAccent.Mint,
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    KlickText(
+                        text = "多选分段：${multiSelectedFormats.ifEmpty { setOf("未选") }.joinToString(", ")}",
+                        style = KlickTextStyle.LabelMedium,
+                        muted = true,
+                    )
+                    KlickChip(
+                        label = if (multiSegmentShowCheck) "显示对勾" else "隐藏对勾",
+                        selected = multiSegmentShowCheck,
+                        selectedAccent = KlickAccent.Yellow,
+                        onClick = { multiSegmentShowCheck = !multiSegmentShowCheck },
+                    )
+                }
+                KlickMultiSegmentedControl(
+                    options = listOf("JPG", "PNG", "WebP", "AVIF"),
+                    selectedOptions = multiSelectedFormats,
+                    onToggleOption = { format ->
+                        multiSelectedFormats = if (format in multiSelectedFormats) {
+                            multiSelectedFormats - format
+                        } else {
+                            multiSelectedFormats + format
+                        }
+                    },
+                    accent = KlickAccent.Yellow,
+                    showCheckIcon = multiSegmentShowCheck,
+                )
             }
         }
 
-        DemoSection(title = "KlickSlider · LabeledSlider · RangeSlider") {
+        DemoSection(title = "KlickSlider · VerticalSlider · RangeSlider") {
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(spacing.gutterLg),
@@ -231,6 +310,65 @@ fun FormsAndControlsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                         steps = 19,
                         activeTrackColor = colors.accents.mint,
                     )
+                    KlickText(
+                        text = "KlickVerticalSlider 垂直滑块（纵向拖动隔离外部滚动）",
+                        style = KlickTextStyle.LabelMedium,
+                        muted = true,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(spacing.gutterXs),
+                        ) {
+                            KlickVerticalSlider(
+                                value = verticalGain,
+                                onValueChange = { verticalGain = it },
+                                modifier = Modifier.height(156.dp),
+                            )
+                            KlickText(
+                                text = "${(verticalGain * 100f).roundToInt()}%",
+                                style = KlickTextStyle.LabelSmall,
+                                fontFeatureSettings = "tnum",
+                            )
+                        }
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(spacing.gutterXs),
+                        ) {
+                            KlickVerticalSlider(
+                                value = verticalStepped,
+                                onValueChange = { verticalStepped = it },
+                                steps = 3,
+                                activeTrackColor = colors.accents.mint,
+                                modifier = Modifier.height(156.dp),
+                            )
+                            KlickText(
+                                text = "步进 ${(verticalStepped * 100f).roundToInt()}%",
+                                style = KlickTextStyle.LabelSmall,
+                                fontFeatureSettings = "tnum",
+                            )
+                        }
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(spacing.gutterXs),
+                        ) {
+                            KlickVerticalSlider(
+                                value = 0.35f,
+                                onValueChange = {},
+                                enabled = false,
+                                modifier = Modifier.height(156.dp),
+                            )
+                            KlickText(
+                                text = "禁用",
+                                style = KlickTextStyle.LabelSmall,
+                                muted = true,
+                            )
+                        }
+                    }
                 }
             }
         }

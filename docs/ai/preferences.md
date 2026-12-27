@@ -14,7 +14,7 @@
 
 **Standalone vs inside `KlickGroupedList`**: All 7 preference rows automatically detect `KlickGroupedList` (`LocalKlickGroupedRowContext`). Standalone rows render as shadowed `KlickSurface` cards; inside `KlickGroupedList` they automatically flatten (no inner border/shadow/corners) and reset context for nested children.
 
-**Built-in `KlickThemePaletteDefaults.presets` (7 presets)**: `"klick_yellow"` (电光黄 / `Default`), `"cobalt_blue"` (宝蓝), `"neon_mint"` (薄荷绿), `"coral_pop"` (珊瑚红), `"electric_violet"` (电光紫), `"soft_sage"` (鼠尾草 / `Soft`), `"ink_mono"` (极简墨 / `Monochrome`).
+**Built-in `KlickThemePaletteDefaults.presets` (7 presets)**: `"klick_yellow"` (Electric Yellow / 电光黄, `Default`), `"cobalt_blue"` (Cobalt Blue / 宝蓝), `"neon_mint"` (Neon Mint / 薄荷绿), `"coral_pop"` (Coral Pop / 珊瑚红), `"electric_violet"` (Electric Violet / 电光紫), `"soft_sage"` (Soft Sage / 鼠尾草, `Soft`), `"ink_mono"` (Ink Mono / 极简墨, `Monochrome`) — localized via `labelRes` (`values/strings.xml` & `values-zh/strings.xml`), `KlickThemePalettePreset.resolvedLabel()`, and `KlickThemePaletteDefaults.localizedPresets()`.
 
 ---
 
@@ -88,7 +88,7 @@ fun PreferencesSample(onSpecSelected: (KlickThemeSpec) -> Unit) {
 - **`subtitle` moves the summary**: On `KlickEditTextPreferenceRow`, `KlickListPreferenceRow`, `KlickMultiSelectPreferenceRow`, `KlickColorPreferenceRow`, and `KlickThemePaletteRow`, omitting `subtitle` displays the current summary in the subtitle line; supplying a non-blank `subtitle` keeps your static subtitle and moves the current summary to the trailing slot.
 - **`KlickColorPreferenceRow` alpha normalization**: When `showAlpha = false` (default), displayed color and confirmed color normalize alpha to `1f` (`#RRGGBB`); pass `showAlpha = true` to preserve alpha (`#AARRGGBB`) and render the checkerboard backdrop behind translucent swatches.
 - **`KlickMultiSelectPreferenceRow` default separator & empty summary**:
-  - `summarySeparator` defaults to Chinese `"、"` — pass `summarySeparator = ", "` for English/locale-neutral UI.
+  - `summarySeparator` defaults to `null`, resolving from localized `R.string.klick_list_separator` (`", "` in English, `"、"` in Simplified Chinese); pass an explicit string only when you need a custom separator.
   - When selection is empty, `summaryFormatter` is **not** called (`emptySummary` / default resource is used instead). Contrast with `KlickEditTextPreferenceRow`, which **always** calls `summaryFormatter(value)` even when `value` is empty.
   - Any elements in `selectedOptions` that are absent from `options` are silently dropped when opening the dialog.
 - **`KlickEditTextPreferenceRow` `trimOnConfirm` + `validator`**: `trimOnConfirm = true` trims `draftValue` **before** calling `validator(candidate)` and passes the trimmed value to `onConfirm`. Returning a blank string from `validator` is treated as valid (same as `null`).
@@ -96,7 +96,7 @@ fun PreferencesSample(onSpecSelected: (KlickThemeSpec) -> Unit) {
 - **`KlickThemePaletteRow` unique IDs & overloads**:
   - Every `KlickThemePalettePreset.id` in `presets` **must be unique** — duplicate IDs crash the internal `LazyRow(key = { _, item -> item.id })`.
   - The ID-bound overload (`selectedPresetId`, `onPresetSelected`) requires passing `presets` explicitly (no default) and matches strictly by `id`; the spec-bound overload defaults to `KlickThemePaletteDefaults.presets` and `KlickTheme.spec` with brand/style fallback matching.
-  - `KlickThemePaletteDefaults.presets` labels are hardcoded Simplified Chinese strings; pass custom `presets` if localized labels are needed.
+  - `KlickThemePaletteDefaults.presets` attaches `@StringRes labelRes` to every built-in preset (with English `label` fallback) so `KlickThemePaletteRow` renders localized names automatically; call `KlickThemePaletteDefaults.localizedPresets()` or `preset.resolvedLabel()` when reading preset display labels outside the row.
 
 <!-- AUTO-API:START -->
 ## Public API (`com.nanami.klickui.components.preferences`)
@@ -192,7 +192,7 @@ fun <T> KlickMultiSelectPreferenceRow(
     optionSubtitle: ((T) -> String?)? = null,
     subtitle: String? = null,
     summaryFormatter: ((List<T>) -> String)? = null,
-    summarySeparator: String = "、",
+    summarySeparator: String? = null,
     emptySummary: String? = null,
     dialogTitle: String = title,
     confirmText: String? = null,
@@ -245,6 +245,7 @@ data class KlickThemePalettePreset(
     val id: String,
     val label: String,
     val spec: KlickThemeSpec,
+    @param:StringRes val labelRes: Int? = null,
 ) {
     constructor(
         id: String,
@@ -252,12 +253,19 @@ data class KlickThemePalettePreset(
         brand: Color,
         canvasTint: Color? = null,
         accentStyle: KlickAccentStyle = KlickAccentStyle.Standard,
+        @StringRes labelRes: Int? = null,
     )
 }
+
+@Composable
+fun KlickThemePalettePreset.resolvedLabel(): String
 
 @Immutable
 object KlickThemePaletteDefaults {
     val presets: List<KlickThemePalettePreset>
+
+    @Composable
+    fun localizedPresets(): List<KlickThemePalettePreset>
 }
 
 @Composable

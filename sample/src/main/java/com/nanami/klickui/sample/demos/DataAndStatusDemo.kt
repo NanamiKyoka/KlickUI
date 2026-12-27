@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,6 +50,7 @@ import com.nanami.klickui.components.display.KlickStatCard
 import com.nanami.klickui.components.display.KlickStatusBadge
 import com.nanami.klickui.components.foundation.KlickDivider
 import com.nanami.klickui.components.foundation.KlickDividerOrientation
+import com.nanami.klickui.components.foundation.KlickIcon
 import com.nanami.klickui.components.foundation.KlickSurface
 import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
@@ -109,6 +111,47 @@ fun DataAndStatusDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                         KlickLoadingIndicator(size = 20.dp, strokeWidth = 2.5.dp, accent = KlickAccent.Yellow)
                         KlickLoadingIndicator(size = 28.dp, strokeWidth = 3.dp, accent = KlickAccent.Mint)
                         KlickLoadingIndicator(size = 36.dp, strokeWidth = 4.dp, accent = KlickAccent.Coral)
+                    }
+                    KlickText(
+                        text = "确定进度环形指示器（支持中心内容插槽）",
+                        style = KlickTextStyle.LabelSmall,
+                        muted = true,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterLg),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        KlickLoadingIndicator(
+                            progress = progressValue,
+                            size = 40.dp,
+                            strokeWidth = 4.dp,
+                            accent = KlickAccent.Blue,
+                        )
+                        KlickLoadingIndicator(
+                            progress = progressValue,
+                            size = 54.dp,
+                            strokeWidth = 5.dp,
+                            accent = KlickAccent.Yellow,
+                        ) {
+                            KlickText(
+                                text = "${(progressValue * 100).roundToInt()}%",
+                                style = KlickTextStyle.LabelSmall,
+                                fontFeatureSettings = "tnum",
+                            )
+                        }
+                        KlickLoadingIndicator(
+                            progress = progressValue,
+                            size = 48.dp,
+                            strokeWidth = 5.dp,
+                            accent = KlickAccent.Mint,
+                        ) {
+                            KlickIcon(
+                                imageVector = if (progressValue >= 0.995f) KlickIcons.Check else KlickIcons.Bolt,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                     }
                 }
             }

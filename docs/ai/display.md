@@ -15,7 +15,7 @@
 | :--- | :--- | :--- | :--- |
 | Persistent inline page alert | `KlickBanner` | `KlickToastBanner` (`overlays`) | `KlickBanner` is full-width inline (`surface` + 6.dp left tone stripe, optional `title`, `visible = true` default, 5 tones incl. `Info`/`Neutral`); `KlickToastBanner` is a compact floating overlay (`visible` required, solid tone bg, no `title`) |
 | Neutral tool grid tile with centered icon | `KlickToolGridCard` | `KlickBentoCard` (`foundation`) | `KlickToolGridCard` has neutral `surface` card, centered `40.dp` icon badge, **required `accent`**, `onLongClick`, optional `badge` slot; `KlickBentoCard` is full-accent background |
-| Indeterminate progress vs spinner | `KlickProgressBar()` vs `KlickLoadingIndicator` | Mixing overloads | `KlickProgressBar(progress = ...)` is determinate (supports `segments`); `KlickProgressBar()` without `progress` is an indeterminate sweeping bar; `KlickLoadingIndicator` is circular |
+| Linear vs circular progress (determinate & indeterminate) | `KlickProgressBar` / `KlickLoadingIndicator` | Mixing overloads | `KlickProgressBar(progress = ...)` is determinate linear (supports `segments`) and `KlickProgressBar()` is indeterminate linear; `KlickLoadingIndicator(progress = ...)` is determinate circular (with optional center `content` slot) and `KlickLoadingIndicator()` is indeterminate circular |
 
 ---
 
@@ -117,7 +117,7 @@ fun ContentFallback(loading: Boolean, onCreate: () -> Unit) {
   - `KlickSkeletonBox` has **no default size** — omitting size in `modifier` collapses it to `0x0`.
   - `KlickSkeletonText(lines = 1)` renders at `60%` width by default (`lastLineWidthFraction = 0.6f`); pass `lastLineWidthFraction = 1f` for a full-width single line.
 - **`KlickToolGridCard`**: `accent: KlickAccent` is **required** (no default) and card has no `minHeight` (size uniformly in rows/grids).
-- **`KlickLoadingIndicator`**: Has no built-in accessibility semantics (attach `Modifier.semantics` if standalone) and runs an infinite animation while composed — remove from composition when idle instead of hiding via `alpha(0f)`.
+- **`KlickLoadingIndicator`**: Both indeterminate and determinate (`progress: Float`) overloads expose `ProgressBarRangeInfo` accessibility semantics, and the determinate overload clamps `progress` via `resolveKlickProgress` (`NaN` → `0f`, clamped to `0f..1f`) with an optional centered `content` slot. The indeterminate overload runs an infinite animation while composed — remove from composition when idle instead of hiding via `alpha(0f)`.
 - **`KlickAvatar` / `KlickAvatarGroup`**:
   - Fallback order is `content` → `name` initials → `fallbackIcon` (`KlickIcons.Person`). When `accent = null`, `name` hashes deterministically (case-insensitive) across the 6 KlickUI palette accents and always resolves high-contrast foreground text via `colors.contentColorFor(bg)`.
   - In `KlickAvatarGroup`, set `ringColor` to match the underlying card/canvas color (defaults to `KlickTheme.colors.surface`) for crisp hard cutout separation; `overlap` is clamped to `0.dp..(size * 0.6f)` and `maxVisible <= 0` safely renders only the `+N` overflow badge.
@@ -317,6 +317,19 @@ fun KlickLoadingIndicator(
     color: Color = accent.resolve(KlickTheme.colors),
     trackColor: Color = KlickTheme.colors.surface,
     borderColor: Color = KlickTheme.colors.outline,
+)
+
+@Composable
+fun KlickLoadingIndicator(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    size: Dp = 44.dp,
+    strokeWidth: Dp = 4.dp,
+    accent: KlickAccent = KlickAccent.Primary,
+    color: Color = accent.resolve(KlickTheme.colors),
+    trackColor: Color = KlickTheme.colors.surface,
+    borderColor: Color = KlickTheme.colors.outline,
+    content: (@Composable BoxScope.() -> Unit)? = null,
 )
 ```
 

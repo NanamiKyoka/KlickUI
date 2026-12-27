@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -27,6 +29,7 @@ import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -41,14 +44,17 @@ import androidx.compose.ui.unit.dp
 import com.nanami.klickui.components.controls.KlickButton
 import com.nanami.klickui.components.controls.KlickButtonVariant
 import com.nanami.klickui.components.controls.KlickCheckbox
+import com.nanami.klickui.components.controls.KlickChip
 import com.nanami.klickui.components.controls.KlickFloatingActionButton
 import com.nanami.klickui.components.controls.KlickIconButton
 import com.nanami.klickui.components.controls.KlickSegmentedControl
 import com.nanami.klickui.components.controls.KlickSwitch
+import com.nanami.klickui.components.display.KlickBadgeTone
 import com.nanami.klickui.components.display.KlickEmptyState
 import com.nanami.klickui.components.display.KlickIconBadge
 import com.nanami.klickui.components.display.KlickStatusBadge
 import com.nanami.klickui.components.foundation.KlickDivider
+import com.nanami.klickui.components.foundation.KlickIcon
 import com.nanami.klickui.components.foundation.KlickShadowSafeAnimatedContent
 import com.nanami.klickui.components.foundation.KlickSurface
 import com.nanami.klickui.components.foundation.KlickText
@@ -70,9 +76,13 @@ import com.nanami.klickui.components.navigation.KlickBottomActionMenu
 import com.nanami.klickui.components.navigation.KlickBottomBarItem
 import com.nanami.klickui.components.navigation.KlickDrawerSide
 import com.nanami.klickui.components.navigation.KlickFloatingBottomBar
+import com.nanami.klickui.components.navigation.KlickNavBadge
+import com.nanami.klickui.components.navigation.KlickNavRailItem
 import com.nanami.klickui.components.navigation.KlickNavigationDrawer
 import com.nanami.klickui.components.navigation.KlickNavigationDrawerItem
+import com.nanami.klickui.components.navigation.KlickNavigationRail
 import com.nanami.klickui.components.navigation.KlickScaffold
+import com.nanami.klickui.components.navigation.KlickScrollableTabRow
 import com.nanami.klickui.components.navigation.KlickSearchBar
 import com.nanami.klickui.components.navigation.KlickSearchSuggestion
 import com.nanami.klickui.components.navigation.KlickTabRow
@@ -896,10 +906,19 @@ fun NavigationAndListsDemo(
                     }
 
                     NavListPane.NavigationAndScaffold -> {
+                        var scrollableTabIndex by remember { mutableIntStateOf(1) }
+                        var customScrollableTabIndex by remember { mutableIntStateOf(0) }
+                        var demoTopBarScrolled by remember { mutableStateOf(false) }
+                        var navBadgeCount by remember { mutableIntStateOf(6) }
+                        var navBadgeShowDot by remember { mutableStateOf(true) }
+                        var demoBottomBarTab by remember { mutableIntStateOf(0) }
+                        var demoRailTab by remember { mutableIntStateOf(1) }
+
                         val allSuggestions = remember {
                             listOf(
                                 KlickSearchSuggestion("KlickTopBar", "Navigation", KlickIcons.Search),
                                 KlickSearchSuggestion("KlickTabRow", "Navigation", KlickIcons.Widgets),
+                                KlickSearchSuggestion("KlickScrollableTabRow", "Navigation", KlickIcons.Layers),
                                 KlickSearchSuggestion("KlickScaffold", "Layout", KlickIcons.Layers),
                             )
                         }
@@ -915,13 +934,188 @@ fun NavigationAndListsDemo(
                             verticalArrangement = Arrangement.spacedBy(spacing.section),
                         ) {
                             item {
-                                DemoSection(title = "KlickTabRow 滑动指示器页签") {
+                                DemoSection(title = "KlickTabRow · KlickScrollableTabRow") {
                                     KlickTabRow(
                                         tabs = listOf("全部", "连载中", "已完结", "本地"),
                                         selectedIndex = selectedTab,
                                         onSelect = { selectedTab = it },
                                         accent = KlickAccent.Yellow,
                                     )
+                                    KlickScrollableTabRow(
+                                        tabs = listOf("全部", "未读", "设计系统", "导航栏", "反馈浮层", "无障碍", "已归档"),
+                                        badgeCounts = listOf(24, navBadgeCount, null, 8, null, null, 0),
+                                        selectedIndex = scrollableTabIndex,
+                                        onSelect = { scrollableTabIndex = it },
+                                        accent = KlickAccent.Mint,
+                                    )
+                                    KlickScrollableTabRow(
+                                        items = listOf(
+                                            "概览" to KlickIcons.Widgets,
+                                            "图层" to KlickIcons.Layers,
+                                            "收藏" to KlickIcons.Bookmark,
+                                            "筛选" to KlickIcons.Tune,
+                                            "历史" to KlickIcons.History,
+                                        ),
+                                        selectedIndex = customScrollableTabIndex,
+                                        onSelect = { customScrollableTabIndex = it },
+                                        accent = KlickAccent.Blue,
+                                    ) { _, (label, icon), selected ->
+                                        KlickIcon(
+                                            imageVector = icon,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        KlickText(
+                                            text = label,
+                                            style = if (selected) KlickTextStyle.LabelLarge else KlickTextStyle.LabelMedium,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                        )
+                                    }
+                                }
+                            }
+                            item {
+                                DemoSection(title = "KlickTopBar 副标题 · 滚动联动 · 自定义标题槽") {
+                                    KlickSurface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        contentPadding = PaddingValues(spacing.gutterLg),
+                                    ) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                                            KlickTopBar(
+                                                title = "媒体库",
+                                                subtitle = if (demoTopBarScrolled) "已离开顶部 · 显示底部分割线" else "位于顶部 · 透明无缝衔接",
+                                                scrolled = demoTopBarScrolled,
+                                                actions = {
+                                                    KlickChip(
+                                                        label = if (demoTopBarScrolled) "已滚动" else "顶部",
+                                                        selected = demoTopBarScrolled,
+                                                        selectedAccent = KlickAccent.Mint,
+                                                        onClick = { demoTopBarScrolled = !demoTopBarScrolled },
+                                                    )
+                                                },
+                                            )
+                                            KlickTopBar(
+                                                titleContent = {
+                                                    Row(
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                    ) {
+                                                        KlickIcon(
+                                                            imageVector = KlickIcons.Widgets,
+                                                            contentDescription = null,
+                                                            modifier = Modifier.size(20.dp),
+                                                        )
+                                                        KlickText(text = "自定义标题槽", style = KlickTextStyle.HeadlineMedium)
+                                                        KlickStatusBadge(text = "M3", accent = KlickAccent.Yellow)
+                                                    }
+                                                },
+                                                scrolled = demoTopBarScrolled,
+                                                actions = {
+                                                    KlickIconButton(
+                                                        icon = KlickIcons.MoreVert,
+                                                        contentDescription = "更多",
+                                                        onClick = { onShowToast("点击自定义顶栏动作", KlickToastTone.Default) },
+                                                    )
+                                                },
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            item {
+                                DemoSection(title = "KlickNavBadge 导航角标（底栏与侧栏）") {
+                                    KlickSurface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        contentPadding = PaddingValues(spacing.gutterLg),
+                                    ) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                                            KlickFloatingBottomBar(
+                                                items = listOf(
+                                                    KlickBottomBarItem("首页", KlickIcons.Widgets),
+                                                    KlickBottomBarItem(
+                                                        "消息",
+                                                        KlickIcons.Inbox,
+                                                        badge = KlickNavBadge.Count(navBadgeCount),
+                                                    ),
+                                                    KlickBottomBarItem(
+                                                        "收藏",
+                                                        KlickIcons.Bookmark,
+                                                        badge = if (navBadgeShowDot) {
+                                                            KlickNavBadge.Dot(tone = KlickBadgeTone.Primary)
+                                                        } else {
+                                                            KlickNavBadge.None
+                                                        },
+                                                    ),
+                                                ),
+                                                selectedIndex = demoBottomBarTab,
+                                                onSelect = { demoBottomBarTab = it },
+                                            )
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                KlickNavigationRail(
+                                                    items = listOf(
+                                                        KlickNavRailItem("首页", KlickIcons.Home),
+                                                        KlickNavRailItem(
+                                                            "通知",
+                                                            KlickIcons.Inbox,
+                                                            badge = KlickNavBadge.Count(navBadgeCount),
+                                                        ),
+                                                        KlickNavRailItem(
+                                                            "发现",
+                                                            KlickIcons.Star,
+                                                            badge = if (navBadgeShowDot) {
+                                                                KlickNavBadge.Dot(tone = KlickBadgeTone.Success)
+                                                            } else {
+                                                                KlickNavBadge.None
+                                                            },
+                                                        ),
+                                                    ),
+                                                    selectedIndex = demoRailTab,
+                                                    onSelect = { demoRailTab = it },
+                                                )
+                                                Column(
+                                                    modifier = Modifier.weight(1f),
+                                                    verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                                                ) {
+                                                    KlickText(
+                                                        text = "当前计数：$navBadgeCount（<= 0 自动隐藏）",
+                                                        style = KlickTextStyle.LabelMedium,
+                                                    )
+                                                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.gutterXs)) {
+                                                        KlickButton(
+                                                            text = "+1",
+                                                            variant = KlickButtonVariant.Surface,
+                                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                                            onClick = { navBadgeCount += 1 },
+                                                        )
+                                                        KlickButton(
+                                                            text = "108",
+                                                            variant = KlickButtonVariant.Accent,
+                                                            accent = KlickAccent.Yellow,
+                                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                                            onClick = { navBadgeCount = 108 },
+                                                        )
+                                                        KlickButton(
+                                                            text = "归零",
+                                                            variant = KlickButtonVariant.Surface,
+                                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                                            onClick = { navBadgeCount = 0 },
+                                                        )
+                                                    }
+                                                    KlickChip(
+                                                        label = if (navBadgeShowDot) "红点角标：开" else "红点角标：关",
+                                                        selected = navBadgeShowDot,
+                                                        selectedAccent = KlickAccent.Mint,
+                                                        onClick = { navBadgeShowDot = !navBadgeShowDot },
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                             item {
@@ -953,7 +1147,7 @@ fun NavigationAndListsDemo(
                                             ) {
                                                 KlickText(text = "双侧抽屉 + KlickScaffold 全屏演示", style = KlickTextStyle.TitleMedium)
                                                 KlickText(
-                                                    text = "支持 Start 主目录 / End 筛选面板、边缘滑动、遮罩点击、BackHandler 与焦点隔离",
+                                                    text = "验证底栏与 FAB 共存底部安全区、滚动联动顶栏与全宽水平边距开关",
                                                     style = KlickTextStyle.LabelSmall,
                                                     muted = true,
                                                 )
@@ -991,10 +1185,13 @@ private fun ScaffoldPreviewOverlay(onClose: () -> Unit) {
     val spacing = KlickTheme.spacing
     val toastState = rememberKlickToastHostState()
     val drawerState = rememberKlickNavigationDrawerState()
+    val scaffoldListState = rememberLazyListState()
+    val topBarScrolled by remember { derivedStateOf { scaffoldListState.canScrollBackward } }
     val scope = rememberCoroutineScope()
     var tab by remember { mutableIntStateOf(0) }
     var activeFolder by remember { mutableStateOf("全部作品") }
     var onlyCached by remember { mutableStateOf(false) }
+    var applyBarHorizontalMargin by remember { mutableStateOf(true) }
 
     val folders = remember {
         listOf(
@@ -1088,6 +1285,18 @@ private fun ScaffoldPreviewOverlay(onClose: () -> Unit) {
                         checkedAccent = KlickAccent.Mint,
                     )
                 }
+                KlickSettingRow(
+                    title = "顶栏/底栏水平边距",
+                    subtitle = if (applyBarHorizontalMargin) "默认应用 pageMargin" else "全宽贴边模式",
+                    icon = KlickIcons.Tune,
+                    accent = KlickAccent.Yellow,
+                ) {
+                    KlickSwitch(
+                        checked = applyBarHorizontalMargin,
+                        onCheckedChange = { applyBarHorizontalMargin = it },
+                        checkedAccent = KlickAccent.Yellow,
+                    )
+                }
                 KlickButton(
                     text = "切换至 Start 抽屉",
                     variant = KlickButtonVariant.Accent,
@@ -1100,10 +1309,14 @@ private fun ScaffoldPreviewOverlay(onClose: () -> Unit) {
     ) {
         KlickScaffold(
             contentWindowInsets = WindowInsets(0),
+            applyTopBarHorizontalMargin = applyBarHorizontalMargin,
+            applyBottomBarHorizontalMargin = applyBarHorizontalMargin,
             topBar = {
                 Box(modifier = Modifier.statusBarsPadding()) {
                     KlickTopBar(
                         title = activeFolder,
+                        subtitle = if (topBarScrolled) "列表已滚动" else "下拉或浏览全部条目",
+                        scrolled = topBarScrolled,
                         onNavigateBack = onClose,
                         actions = {
                             KlickIconButton(
@@ -1125,8 +1338,8 @@ private fun ScaffoldPreviewOverlay(onClose: () -> Unit) {
                     KlickFloatingBottomBar(
                         items = listOf(
                             KlickBottomBarItem("目录", KlickIcons.Widgets),
-                            KlickBottomBarItem("文件", KlickIcons.Folder),
-                            KlickBottomBarItem("收藏", KlickIcons.Bookmark),
+                            KlickBottomBarItem("文件", KlickIcons.Folder, badge = KlickNavBadge.Count(4)),
+                            KlickBottomBarItem("收藏", KlickIcons.Bookmark, badge = KlickNavBadge.Dot()),
                         ),
                         selectedIndex = tab,
                         onSelect = { tab = it },
@@ -1140,7 +1353,7 @@ private fun ScaffoldPreviewOverlay(onClose: () -> Unit) {
                     accent = KlickAccent.Yellow,
                     onClick = {
                         scope.launch {
-                            toastState.showToast("支持左右边缘滑动或顶栏按钮打开双侧抽屉", KlickToastTone.Success)
+                            toastState.showToast("Toast 自动避让底栏与 FAB", KlickToastTone.Success)
                         }
                     },
                 )
@@ -1151,6 +1364,7 @@ private fun ScaffoldPreviewOverlay(onClose: () -> Unit) {
                 (1..12).filter { !onlyCached || it % 2 == 0 }
             }
             LazyColumn(
+                state = scaffoldListState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     start = spacing.pageMargin,

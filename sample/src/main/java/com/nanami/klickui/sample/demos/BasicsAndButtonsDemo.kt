@@ -40,6 +40,7 @@ fun BasicsAndButtonsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     val spacing = KlickTheme.spacing
     val shapes = KlickTheme.shapes
     var isLoading by remember { mutableStateOf(false) }
+    var fabExpanded by remember { mutableStateOf(true) }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(title = "KlickSurface 基础材质与形状") {
@@ -191,7 +192,18 @@ fun BasicsAndButtonsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                         text = "快速导出",
                         icon = KlickIcons.Bolt,
                         accent = KlickAccent.Mint,
-                        onClick = { onShowToast("Extended FAB", KlickToastTone.Success) },
+                        expanded = fabExpanded,
+                        onClick = {
+                            onShowToast(
+                                if (fabExpanded) "Extended FAB（展开态）" else "Extended FAB（折叠态）",
+                                KlickToastTone.Success,
+                            )
+                        },
+                    )
+                    KlickButton(
+                        text = if (fabExpanded) "折叠 FAB" else "展开 FAB",
+                        variant = KlickButtonVariant.Surface,
+                        onClick = { fabExpanded = !fabExpanded },
                     )
                 }
             }

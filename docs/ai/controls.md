@@ -5,10 +5,10 @@
 | Need | Use | Instead of | Key Difference |
 | :--- | :--- | :--- | :--- |
 | Primary / Secondary / Danger / Text action | `KlickButton` | `KlickSurface` + `KlickText` | 5 variants (`Primary`, `Accent`, `Surface`, `Destructive`, `Ghost`), `loading` spinner (auto-disables click), leading/trailing icons |
-| Equal-width 2–4 option toggle pill | `KlickSegmentedControl` | `KlickTabRow` (`navigation`) | Shadowed sliding pill (`CircleShape`), generic `<T>`, press scale; `KlickTabRow` is flat underline bar for page tabs |
+| Equal-width single-choice vs multi-choice segmented bar | `KlickSegmentedControl` / `KlickMultiSegmentedControl` | `KlickTabRow` (`navigation`) | `KlickSegmentedControl` is a shadowed sliding single-choice capsule (`T`); `KlickMultiSegmentedControl` supports multi-choice (`Set<T>`, independent highlights + optional checkmark, `Role.Checkbox`); `KlickTabRow` is a flat underline bar for page tabs |
 | Multi-option / compact form selector | `KlickDropdown` | `KlickPopupMenu` (`overlays`) | Built-in trigger field + label + selection state (`compact = true` for inline unit pickers); `KlickPopupMenu` is for action menus |
 | Binary toggle vs tri-state vs filter | `KlickSwitch` / `KlickCheckbox` / `KlickTriStateCheckbox` | Mixing state types | `KlickTriStateCheckbox` takes `ToggleableState` (use `KlickTriStateFilterState.toToggleableState()` + `KlickTriStateMark.Cross` for Include/Exclude filters) |
-| Slider with/without header or 2 thumbs | `KlickSlider` / `KlickLabeledSlider` / `KlickRangeSlider` | Same color param | **`KlickSlider` & `KlickRangeSlider` take `activeTrackColor: Color`**, while **`KlickLabeledSlider` takes `accent: KlickAccent`** |
+| Horizontal, vertical, labeled, or range slider | `KlickSlider` / `KlickVerticalSlider` / `KlickLabeledSlider` / `KlickRangeSlider` | Same color param | **`KlickSlider`, `KlickVerticalSlider` & `KlickRangeSlider` take `activeTrackColor: Color`**, while **`KlickLabeledSlider` takes `accent: KlickAccent`** |
 | Number stepper vs numeric + unit | `KlickStepperInput` vs `KlickUnitInputRow` | `KlickTextField` | `KlickStepperInput` manages `Int` with `-`/`+` buttons; `KlickUnitInputRow` pairs `String` decimal input with embedded compact `KlickDropdown` |
 | OTP / PIN segmented code input | `KlickOtpInput` | `KlickTextField` | 1–12 cells, paste/backspace handling, `masked` PIN dots, `onComplete` callback |
 | Date / Time / Color inline vs dialog | `KlickDatePicker` / `KlickTimePicker` / `KlickColorPicker` vs `*Dialog` | `java.time.*` / `KlickModalDialog` | Inline panels vs ready-made dialogs that **auto-dismiss on confirm**; all date/time types use `KlickCalendarModel` (pure Kotlin, no `java.time.*`) |
@@ -160,9 +160,12 @@ fun WheelSample() {
 
 - **`KlickButton.accent`**: Ignored unless `variant = KlickButtonVariant.Accent`. Setting `loading = true` automatically disables clicks and replaces `leadingIcon` with a spinner (and hides `trailingIcon`).
 - **Slider color & formatter traps**:
-  - `KlickSlider` / `KlickRangeSlider` take `activeTrackColor: Color`, whereas `KlickLabeledSlider` takes `accent: KlickAccent`.
-  - `KlickSlider` calls `value.coerceIn(valueRange.start, valueRange.endInclusive)` directly — passing an inverted `valueRange` throws `IllegalArgumentException`.
+  - `KlickSlider`, `KlickVerticalSlider` & `KlickRangeSlider` take `activeTrackColor: Color`, whereas `KlickLabeledSlider` takes `accent: KlickAccent`.
+  - `KlickSlider` calls `value.coerceIn(valueRange.start, valueRange.endInclusive)` directly — passing an inverted `valueRange` throws `IllegalArgumentException`. `KlickVerticalSlider` maps bottom-to-top (`0f` at bottom, `1f` at top), normalizes range bounds, and consumes vertical pointer movement to avoid parent vertical scroll conflicts.
   - `KlickLabeledSlider`'s default `valueFormatter` multiplies by `100` (`"${(it * 100f).roundToInt()}%"`); ALWAYS pass a custom `valueFormatter` when `valueRange` is not `0f..1f`.
+- **`KlickChip` trailing icon (InputChip vs FilterChip)**: When `onTrailingIconClick != null`, `trailingIcon` renders as an independent `Role.Button` hit target so removing/closing a chip does not trigger the chip's `onClick`. When `onTrailingIconClick == null`, `trailingIcon` is decorative only.
+- **`KlickFloatingActionButton` extended collapse**: `expanded: Boolean = true` applies only to the `text + icon` overload and transitions mechanically between pill and `52.dp` icon-only circle without clipping the outer hard shadow (and preserves `text` as the icon's `contentDescription` when collapsed). For full show/hide, wrap the FAB in `KlickShadowSafeAnimatedVisibility`.
+- **`KlickMultiSegmentedControl`**: Filters `selectedOptions` against `options`, renders vertical Neo-Brutalist dividers between segments with `Role.Checkbox` semantics, and shows a check icon on selected segments by default (`showCheckIcon = true`).
 - **`KlickDropdown` controlled state**: Pass **both** `expanded` and `onExpandedChange`, or **neither** (uncontrolled). Passing only one freezes open/close state.
 - **`KlickOtpInput`**:
   - `length` is clamped to `1..12`; `onComplete` only fires on user input transitioning into a different full-length value (never on initial composition or programmatic `value` changes).
@@ -366,6 +369,9 @@ fun KlickChip(
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
     selectedAccent: KlickAccent = KlickAccent.Primary,
+    trailingIcon: ImageVector? = null,
+    trailingIconContentDescription: String? = null,
+    onTrailingIconClick: (() -> Unit)? = null,
     interactionSource: MutableInteractionSource? = null,
 )
 ```
@@ -553,6 +559,7 @@ fun KlickFloatingActionButton(
     accent: KlickAccent = KlickAccent.Primary,
     shape: Shape = CircleShape,
     enabled: Boolean = true,
+    expanded: Boolean = true,
     interactionSource: MutableInteractionSource? = null,
 )
 ```
@@ -685,6 +692,19 @@ fun <T> KlickSegmentedControl(
     optionLabel: (T) -> String = { it.toString() },
     accent: KlickAccent = KlickAccent.Primary,
     shape: Shape = CircleShape,
+    enabled: Boolean = true,
+)
+
+@Composable
+fun <T> KlickMultiSegmentedControl(
+    options: List<T>,
+    selectedOptions: Set<T>,
+    onToggleOption: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    optionLabel: (T) -> String = { it.toString() },
+    accent: KlickAccent = KlickAccent.Primary,
+    shape: Shape = CircleShape,
+    showCheckIcon: Boolean = true,
     enabled: Boolean = true,
 )
 ```
@@ -822,6 +842,21 @@ fun KlickSwapButton(
     icon: ImageVector = KlickIcons.SwapHoriz,
     accent: KlickAccent = KlickAccent.Primary,
     enabled: Boolean = true,
+)
+```
+
+### `KlickVerticalSlider.kt`
+```kotlin
+@Composable
+fun KlickVerticalSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
+    enabled: Boolean = true,
+    activeTrackColor: Color = KlickTheme.colors.primary,
+    onValueChangeFinished: (() -> Unit)? = null,
 )
 ```
 

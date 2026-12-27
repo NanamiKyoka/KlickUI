@@ -78,7 +78,7 @@ object ShowcaseCatalog {
             subtitle = "Surface、Button、FAB 与排版",
             icon = Icons.Outlined.SmartButton,
             accent = KlickAccent.Yellow,
-            keywords = listOf("surface", "button", "iconbutton", "swap", "fab", "typography", "text", "iconbadge", "icons", "klickicons", "基础", "按钮", "排版", "徽章", "图标"),
+            keywords = listOf("surface", "button", "iconbutton", "swap", "fab", "extendedfab", "typography", "text", "iconbadge", "icons", "klickicons", "基础", "按钮", "折叠", "排版", "徽章", "图标"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.FormsAndControls,
@@ -86,15 +86,15 @@ object ShowcaseCatalog {
             subtitle = "开关、选择、滑块与输入",
             icon = KlickIcons.Tune,
             accent = KlickAccent.Mint,
-            keywords = listOf("switch", "checkbox", "tristate", "radio", "chip", "segmented", "slider", "rangeslider", "textfield", "stepper", "unit", "dropzone", "datepicker", "daterangepicker", "timepicker", "表单", "开关", "复选", "滑块", "输入", "日期", "时间"),
+            keywords = listOf("switch", "checkbox", "tristate", "radio", "chip", "inputchip", "segmented", "multisegmented", "slider", "verticalslider", "rangeslider", "textfield", "stepper", "unit", "dropzone", "datepicker", "daterangepicker", "timepicker", "表单", "开关", "复选", "多选分段", "滑块", "垂直滑块", "输入", "日期", "时间"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.NavigationAndLists,
             title = "导航与列表",
-            subtitle = "顶栏、快滚、刷新与批量栏",
+            subtitle = "顶栏、页签、角标与批量栏",
             icon = Icons.Outlined.ViewCarousel,
             accent = KlickAccent.Blue,
-            keywords = listOf("topbar", "tabrow", "searchbar", "pullrefresh", "fastscroller", "bottomactionmenu", "scaffold", "navigationdrawer", "drawer", "reorder", "reorderable", "drag", "swipe", "groupedlist", "导航", "顶栏", "抽屉", "侧边抽屉", "拖拽", "排序", "侧滑", "刷新", "快滚", "批量", "分组列表"),
+            keywords = listOf("topbar", "tabrow", "scrollabletabrow", "navbadge", "bottombar", "navigationrail", "searchbar", "pullrefresh", "fastscroller", "bottomactionmenu", "scaffold", "navigationdrawer", "drawer", "reorder", "reorderable", "drag", "swipe", "groupedlist", "导航", "顶栏", "角标", "可滚动页签", "抽屉", "侧边抽屉", "拖拽", "排序", "侧滑", "刷新", "快滚", "批量", "分组列表"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.OverlaysAndDialogs,
@@ -102,7 +102,7 @@ object ShowcaseCatalog {
             subtitle = "弹窗、抽屉、菜单与 Toast",
             icon = Icons.Outlined.ViewAgenda,
             accent = KlickAccent.Coral,
-            keywords = listOf("alertdialog", "modaldialog", "bottomdrawer", "adaptivesheet", "persistentsheet", "tabbeddialog", "dropdown", "popupmenu", "toast", "弹窗", "抽屉", "菜单", "提示"),
+            keywords = listOf("alertdialog", "modaldialog", "bottomdrawer", "adaptivesheet", "persistentsheet", "tabbeddialog", "dropdown", "popupmenu", "toast", "弹窗", "抽屉", "菜单", "勾选菜单", "提示"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.LayoutAndCards,
@@ -118,7 +118,7 @@ object ShowcaseCatalog {
             subtitle = "进度、指标卡、键值表与空态",
             icon = KlickIcons.Bolt,
             accent = KlickAccent.ElectricPurple,
-            keywords = listOf("progress", "loading", "statusbadge", "badge", "badgebox", "avatar", "avatargroup", "banner", "skeleton", "statcard", "keyvaluetable", "resultcard", "emptystate", "divider", "进度", "加载", "角标", "红点", "头像", "头像组", "横幅", "骨架屏", "指标", "表格", "空状态", "分割线"),
+            keywords = listOf("progress", "circularprogress", "loading", "statusbadge", "badge", "badgebox", "avatar", "avatargroup", "banner", "skeleton", "statcard", "keyvaluetable", "resultcard", "emptystate", "divider", "进度", "环形进度", "加载", "角标", "红点", "头像", "头像组", "横幅", "骨架屏", "指标", "表格", "空状态", "分割线"),
         ),
     )
 }

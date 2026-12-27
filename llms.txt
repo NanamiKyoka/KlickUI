@@ -89,8 +89,8 @@ fun AppScreen() {
 | 主/次/强调/高危/文字按钮与加载态 | `KlickButton`, `KlickButtonVariant` | `docs/ai/controls.md` |
 | 图标按钮与标准/扩展悬浮动作按钮 FAB | `KlickIconButton`, `KlickFloatingActionButton` | `docs/ai/controls.md` |
 | 开关、复选框、三态复选框（含筛选态）、单选框 | `KlickSwitch`, `KlickCheckbox`, `KlickTriStateCheckbox`, `KlickTriStateFilterState`, `KlickTriStateMark`, `KlickRadioButton` | `docs/ai/controls.md` |
-| 筛选胶囊 Chip、等宽分段选择器、下拉选择框 | `KlickChip`, `KlickSegmentedControl`, `KlickDropdown` | `docs/ai/controls.md` |
-| 单滑块、带标题数值滑块、双滑块区间选择 | `KlickSlider`, `KlickLabeledSlider`, `KlickRangeSlider` | `docs/ai/controls.md` |
+| 筛选/输入胶囊 Chip、单选/多选分段选择器、下拉选择框 | `KlickChip`, `KlickSegmentedControl`, `KlickMultiSegmentedControl`, `KlickDropdown` | `docs/ai/controls.md` |
+| 单滑块、带标题数值滑块、双滑块区间、垂直滑块 | `KlickSlider`, `KlickLabeledSlider`, `KlickRangeSlider`, `KlickVerticalSlider` | `docs/ai/controls.md` |
 | 文本输入框与分段验证码 / PIN 码输入 | `KlickTextField`, `KlickOtpInput`, `KlickOtpInputMode` | `docs/ai/controls.md` |
 | 整数步进器、数值+单位组合输入与单位互换按钮 | `KlickStepperInput`, `KlickUnitInputRow`, `KlickSwapButton` | `docs/ai/controls.md` |
 | 惯性吸附垂直滚轮选择器（列表 / IntRange） | `KlickWheelPicker` | `docs/ai/controls.md` |
@@ -100,7 +100,7 @@ fun AppScreen() {
 | 锚点红点/数字角标、行内状态标签、图标徽章 | `KlickBadge`, `KlickBadgeBox`, `KlickBadgeTone`, `KlickStatusBadge`, `KlickIconBadge` | `docs/ai/display.md` |
 | 头像（尺寸/形状/首字母哈希色/状态角标）与堆叠头像组 | `KlickAvatar`, `KlickAvatarGroup`, `KlickAvatarItem`, `KlickAvatarSize`, `KlickAvatarShape` | `docs/ai/display.md` |
 | 页面内联状态横幅与空状态占位卡 | `KlickBanner`, `KlickBannerTone`, `KlickEmptyState` | `docs/ai/display.md` |
-| 确定/分段/不确定进度条与圆形加载指示器 | `KlickProgressBar`, `KlickLoadingIndicator` | `docs/ai/display.md` |
+| 确定/分段/不确定进度条与确定/不确定圆形指示器 | `KlickProgressBar`, `KlickLoadingIndicator` | `docs/ai/display.md` |
 | 骨架屏占位（方框 / 多行文本 / 圆形 / 卡片） | `KlickSkeletonBox`, `KlickSkeletonText`, `KlickSkeletonCircle`, `KlickSkeletonCard` | `docs/ai/display.md` |
 | 文件导入区、键值属性表、结果导出卡 | `KlickFileDropzone`, `KlickSelectedFile`, `KlickKeyValueTable`, `KlickKeyValueRow`, `KlickResultCard` | `docs/ai/display.md` |
 | 关键指标数据卡与中性工具网格卡 | `KlickStatCard`, `KlickToolGridCard` | `docs/ai/display.md` |
@@ -111,8 +111,8 @@ fun AppScreen() {
 | 下拉刷新容器与列表/网格垂直快速滚动条 | `KlickPullRefresh`, `KlickVerticalFastScroller` | `docs/ai/lists.md` |
 | 页面骨架（顶栏 / 底栏 / FAB / Toast 自动排布）与双侧侧边抽屉 | `KlickScaffold`, `KlickNavigationDrawer`, `KlickNavigationDrawerItem`, `KlickNavigationDrawerState`, `rememberKlickNavigationDrawerState`, `KlickDrawerSide`, `KlickDrawerValue` | `docs/ai/navigation.md` |
 | 顶栏（标题 / 搜索 / 多选三态切换及独立变体） | `KlickTopBar`, `KlickTopBarMode`, `KlickSearchTopBar`, `KlickActionTopBar` | `docs/ai/navigation.md` |
-| 悬浮底部导航栏与宽屏侧边导航栏 | `KlickFloatingBottomBar`, `KlickBottomBarItem`, `KlickNavigationRail`, `KlickNavRailItem` | `docs/ai/navigation.md` |
-| 页签切换栏、独立搜索栏（带建议）、多选底部批量栏 | `KlickTabRow`, `KlickSearchBar`, `KlickSearchSuggestion`, `KlickBottomActionMenu`, `KlickBottomActionItem` | `docs/ai/navigation.md` |
+| 悬浮底部导航栏、宽屏侧边导航栏与导航角标 | `KlickFloatingBottomBar`, `KlickBottomBarItem`, `KlickNavigationRail`, `KlickNavRailItem`, `KlickNavBadge` | `docs/ai/navigation.md` |
+| 固定/可滚动页签切换栏、独立搜索栏（带建议）、多选底部批量栏 | `KlickTabRow`, `KlickScrollableTabRow`, `KlickSearchBar`, `KlickSearchSuggestion`, `KlickBottomActionMenu`, `KlickBottomActionItem` | `docs/ai/navigation.md` |
 | 居中模态弹窗与破坏性警示确认弹窗 | `KlickModalDialog`, `KlickDialogActions`, `KlickAlertDialog` | `docs/ai/overlays.md` |
 | 模态底部抽屉、窄屏抽屉/宽屏弹窗自适应、多页签弹窗 | `KlickBottomDrawer`, `KlickAdaptiveSheet`, `KlickAdaptiveSheetPresentation`, `rememberKlickWindowWidthSizeClass`, `KlickTabbedDialog` | `docs/ai/overlays.md` |
 | 非模态常驻底部可拖拽面板 | `KlickPersistentSheet` | `docs/ai/overlays.md` |

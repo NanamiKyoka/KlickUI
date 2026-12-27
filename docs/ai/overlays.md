@@ -156,6 +156,10 @@ fun PersistentSheetSample(mainContent: @Composable () -> Unit) {
 - **`KlickModalDialog` default footer**: `actions` defaults to `KlickDialogActions()` (shows Cancel + Confirm buttons). Pass `actions = null` to omit the footer (whereas `KlickAdaptiveSheet` and `KlickTabbedDialog` default `actions = null`).
 - **`KlickAlertDialog` default labels**: `confirmText = null` renders localized "Delete", `dismissText = null` renders localized "Keep". Pass `dismissText = ""` to hide the dismiss button.
 - **`KlickPopupMenu` & `KlickPopover` anchoring**: Both use Compose `Popup` positioned relative to their parent layout — placing them outside the anchor's `Box` mispositions them at the screen edge.
+- **`KlickPopupMenuEntry.Item` `selected` vs `highlighted` & `trailingText`**:
+  - `highlighted = true` is **visual emphasis only** (fills the entire row with accent or error color for a prominent action; does not set selection semantics).
+  - `selected: Boolean?` expresses **checkable option state**: `null` = regular action item; `false` = selectable unselected option (`SemanticsProperties.Selected = false`, reserves trailing icon space for column alignment); `true` = selected option (`SemanticsProperties.Selected = true`, renders a trailing checkmark).
+  - `trailingText: String?` displays lightweight trailing metadata (e.g. shortcuts like `"Ctrl+E"` or playback speed `"1.5x"`) while keeping `Item` `@Immutable`.
 - **`KlickTooltipBox` focusable hover**: `focusable = true` (default) allows outside-click/back-press dismissal on Android, but a hover-opened tooltip steals focus and swallows the next outside click; pass `focusable = false` if hover tooltips must not block clicking adjacent controls.
 - **`KlickToastHostState.showToast` coroutine & policy**: `showToast` is a `suspend fun` — always call it from `scope.launch { ... }`. Duration defaults to `1800L` ms (`4000L` ms when action is present) and clamps custom durations to `500L..10_000L`. Avoid mixing `KlickToastQueuePolicy.Replace` while `Queue` toasts are queued (prefer one policy consistently per host).
 - **`KlickPersistentSheet` insets**: `content` is composed even while collapsed, and `peekContent` stays visible in both collapsed and expanded states. If passing `windowInsets = WindowInsets.navigationBars`, ensure `peekHeight` exceeds insets + header height.
@@ -301,6 +305,8 @@ sealed interface KlickPopupMenuEntry {
         val highlighted: Boolean = false,
         val destructive: Boolean = false,
         val dismissOnClick: Boolean = true,
+        val selected: Boolean? = null,
+        val trailingText: String? = null,
     ) : KlickPopupMenuEntry
 
     @Immutable
