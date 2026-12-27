@@ -1,72 +1,63 @@
 # KlickUI — AI Coding Agent Index
 
-- **Scope**: Soft Neo-Brutalist Jetpack Compose UI library built purely on `androidx.compose.ui` + `androidx.compose.foundation` (zero Material / Material3 dependency).
-- **Package root**: `com.nanami.klickui` (`theme`, `icons`, `components.{foundation,controls,display,lists,navigation,overlays,preferences}`).
-- **Platform**: `minSdk = 24` without core-library desugaring in `:klick-ui`.
-- **How to read**: Read this index first, then load ONLY the 1–2 matching `docs/ai/<module>.md` files below. Do not scan `klick-ui` source unless debugging library internals.
-- **Sync check**: Run `python3 scripts/sync_ai_docs.py --check` after adding or changing public APIs (`--write` refreshes `AUTO-API` blocks).
+- **Scope**: Soft Neo-Brutalist Jetpack Compose UI library on `androidx.compose.ui` + `androidx.compose.foundation` (zero Material/M3).
+- **Root**: `com.nanami.klickui` (`theme`, `icons`, `components.{foundation,controls,display,lists,navigation,overlays,preferences}`), `minSdk = 24` (no desugaring).
+- **Sync check**: `python3 scripts/sync_ai_docs.py --check` (`--write` refreshes `AUTO-API`).
+
+## Query Protocol (Preferred)
+
+Slice docs on demand via `scripts/klick_docs.py` (Python 3.10+, zero deps) instead of reading full `docs/ai/*.md`. From external repos, pass its path (e.g. `python3 ../KlickUI/scripts/klick_docs.py ...` or `python3 E:/Projects/KlickUI/scripts/klick_docs.py ...`):
+
+```bash
+python3 scripts/klick_docs.py rules                         # Global hard constraints
+python3 scripts/klick_docs.py find tab badge dialog         # Search components (CN/EN)
+python3 scripts/klick_docs.py get KlickTopBar KlickBadgeBox # Package + Disambiguation + Pitfalls + API (+ --examples)
+python3 scripts/klick_docs.py icons copy sort filter        # 51 built-in KlickIcons & substitutions
+```
+
+- **No-shell fallback**: Read only the 1–2 matching `docs/ai/<module>.md` files below; avoid scanning `klick-ui` source unless debugging internals.
 
 ---
 
 ## Global Rules (Hard Constraints)
 
-### 1. Theme Root & Token Access
-- Wrap the root composable in `KlickTheme(...)`. Read all visual tokens from `KlickTheme.colors`, `KlickTheme.typography`, `KlickTheme.shapes`, `KlickTheme.spacing`, `KlickTheme.elevation`, `KlickTheme.spec`, and `KlickMotion`.
-- Never hardcode hex colors, border widths (`elevation.borderWidth = 1.5.dp`), or shadow offsets (`elevation.shadowOffset = 2.dp` light / `3.dp` dark) when a token applies.
-- `KlickColors` has **no** standalone `success`, `warning`, or `info` properties. Map semantic tones to `colors.accents.mint` (success), `colors.accents.yellow` (warning), `colors.accents.blue` (info), `colors.error` / `colors.accents.coral` (error/destructive), or pass `KlickAccent.{Primary,Yellow,Coral,Mint,Blue,Purple,ElectricPurple}`.
-- Pair foreground/border colors on custom surfaces via `colors.contentColorFor(bg)` and `colors.borderColorFor(bg)`.
-- When using `KlickThemeRevealHost`, pass `animateThemeChanges = false` to `KlickTheme` so the circular reveal snapshot does not fight per-color animation.
+### 1. Theme Root & Tokens
+- Wrap root in `KlickTheme(...)`; read `KlickTheme.{colors,typography,shapes,spacing,elevation,spec}` and `KlickMotion`. Never hardcode hex colors, border widths (`1.5.dp`), or shadow offsets (`2.dp` light / `3.dp` dark).
+- `KlickColors` has **no** `success`/`warning`/`info` — map to `colors.accents.{mint,yellow,blue}`, `colors.error`/`colors.accents.coral`, or `KlickAccent.*`.
+- Pair custom ink/border via `colors.contentColorFor(bg)` and `colors.borderColorFor(bg)`. Set `animateThemeChanges = false` on `KlickTheme` with `KlickThemeRevealHost`.
 
-### 2. Zero Material3 Substitution & No Ripples
-- Never substitute `androidx.compose.material3.*` (`Button`, `Text`, `Surface`, `Card`, `Scaffold`, `TopAppBar`, `Switch`, `Checkbox`, `TextField`, `AlertDialog`, `ModalBottomSheet`, `SnackbarHost`, `HorizontalDivider`, etc.) where a KlickUI component exists.
-- `KlickTheme` provides a no-op `LocalIndication`; on custom clickable modifiers always pass `indication = null`.
-- Do not use overshoot springs or idle breathing/glow animations; use `KlickMotion.*Spec()` (`StandardEasing`, `SnappyBrakeEasing`).
+### 2. Zero Material3 & No Ripples
+- Never substitute `androidx.compose.material3.*` where a KlickUI component exists.
+- `KlickTheme` provides a no-op `LocalIndication`; pass `indication = null` on custom clickable modifiers.
+- Use mechanical `KlickMotion.*Spec()` tweens (`StandardEasing`, `SnappyBrakeEasing`) only — no overshoot springs or idle animations.
 
 ### 3. Hard-Shadow Clipping Protection
-- `KlickSurface` draws a physical `(+shadowOffset, +shadowOffset)` hard shadow outside its layout bounds (`graphicsLayer { clip = false }`).
-- **Never** apply `Modifier.clip(...)` or `Modifier.background(...)` in `KlickSurface(modifier = ...)` — they execute before `graphicsLayer` and `drawBehind`, clipping the shadow or leaving a static backdrop during press translation.
-- Wrap animated transitions containing shadowed children in `KlickShadowSafeAnimatedVisibility` or `KlickShadowSafeAnimatedContent` (never raw `AnimatedVisibility` / `AnimatedContent`).
-- For non-lazy scrollable containers with shadowed children, use `Modifier.klickShadowSafeVerticalScroll(scrollState, KlickTheme.elevation.shadowOffset)` or `Modifier.klickShadowSafeHorizontalScroll(...)` (explicit `shadowOffset: Dp` required).
-- For `LazyColumn` / `LazyRow` / `LazyVerticalGrid`, reserve at least `KlickTheme.elevation.shadowOffset` on `end` and `bottom` `contentPadding`.
-- Never call `Modifier.klickHardShadowOverflow(offset)` alone without inner `Modifier.absolutePadding(right = offset, bottom = offset)`.
+- `KlickSurface` draws `(+shadowOffset, +shadowOffset)` outside bounds — **never** pass `Modifier.clip(...)` or `Modifier.background(...)` in `KlickSurface(modifier = ...)`.
+- Wrap animated transitions of shadowed children in `KlickShadowSafeAnimatedVisibility` / `KlickShadowSafeAnimatedContent`.
+- Use `klickShadowSafeVerticalScroll` / `klickShadowSafeHorizontalScroll` for non-lazy scroll containers (never bare `klickHardShadowOverflow` without inner `absolutePadding`).
+- Reserve `>= KlickTheme.elevation.shadowOffset` on `end`/`bottom` `contentPadding` of lazy containers.
 
-### 4. Pure-Kotlin Date / Time Models (No `java.time.*`)
-- All calendar/date/time APIs live in `com.nanami.klickui.components.controls`: `KlickDate`, `KlickYearMonth`, `KlickDateRange`, `KlickTime`, `KlickDayOfWeek`, `KlickDayPeriod`.
-- **Never** pass `java.time.LocalDate`, `YearMonth`, or `LocalTime` to KlickUI pickers.
-- `KlickDate`, `KlickYearMonth`, and `KlickTime` enforce `require(...)` bounds in `init` (invalid values throw `IllegalArgumentException`). `KlickTimePicker` takes raw `hour: Int, minute: Int` and always emits 24-hour `0..23`.
+### 4. Pure-Kotlin Date / Time (No `java.time.*`)
+- Use `KlickDate`, `KlickYearMonth`, `KlickDateRange`, `KlickTime`, `KlickDayOfWeek`, `KlickDayPeriod` (`components.controls`); never pass `java.time.*`.
+- Constructors enforce `require(...)` bounds; `KlickTimePicker` takes raw `hour`/`minute` and emits 24h `0..23`.
 
 ### 5. Icons Whitelist (`KlickIcons`)
-- Use `KlickIcons.<Name>` (`com.nanami.klickui.icons.KlickIcons`) rendered via `KlickIcon(imageVector = ..., contentDescription = ...)`.
-- `KlickIcons` contains **51** built-in icons only — **never invent icon names** (e.g. `DarkMode`, `LightMode`, `Calendar`, `Copy`, `Back`, `Filter`, `Lock`, `Notification` do **not** exist in `KlickIcons`). Check `docs/ai/icons.md` before referencing any icon; supply your own `ImageVector` / `Painter` for anything outside the 51 built-ins.
+- `KlickIcons` (`com.nanami.klickui.icons.KlickIcons`) has **51** icons only; render via `KlickIcon(...)`.
+- **Never invent names** (no `Copy`, `Back`, `Filter`, `Calendar`, `DarkMode`). Check `klick_docs.py icons` / `docs/ai/icons.md`; use custom `ImageVector` / `Painter` for anything else.
 
-### 6. State Hoisting, Stability & High-Risk Contracts
-- Hoist all interactive state (`value`/`onValueChange`, `expanded`/`onExpandedChange`, `selectedIndex`/`onSelect`). Use provided state factories: `rememberKlickToastHostState()`, `rememberKlickTooltipState()`, `rememberKlickSwipeActionState()`, `rememberKlickNavigationDrawerState()`, `rememberKlickReorderableListState()`, `rememberKlickThemeRevealState()`, `rememberKlickRevealOriginAnchor()`, `rememberKlickWindowWidthSizeClass()`.
-- Pass remembered/immutable `List`/`Set` values and stable `key` lambdas in `LazyColumn` and `KlickGroupedList`.
-- **Dialog auto-dismiss rules**:
-  - Manual dismiss required (`visible = false` in `onConfirm`): `KlickModalDialog`, `KlickAlertDialog`, `KlickAdaptiveSheet`, `KlickTabbedDialog`.
-  - Auto-dismisses on confirm: `KlickDatePickerDialog`, `KlickDateRangePickerDialog`, `KlickTimePickerDialog`, `KlickColorPickerDialog`, `KlickEditTextPreferenceRow`, `KlickListPreferenceRow`, `KlickMultiSelectPreferenceRow`, `KlickColorPreferenceRow`.
-- **Nested `LazyColumn` crash trap**: `KlickModalDialog` (`scrollableContent = true`), `KlickAdaptiveSheet` (`scrollableContent = true`), `KlickAlertDialog` (always), `KlickTabbedDialog` (each page), and `KlickPopover` (always) wrap content in `verticalScroll`. Never put an unbounded `LazyColumn` inside (pass `scrollableContent = false` where supported or bound with `heightIn(max = ...)`).
-- **Anchor contract**: `KlickPopupMenu` and `KlickPopover` must be siblings of their trigger inside a `Box`; `KlickTooltipBox` wraps its trigger directly.
-- **Double-insets trap**: `KlickScaffold` defaults `contentWindowInsets = WindowInsets.systemBars`; pass `WindowInsets(0)` when nested inside a parent that already consumed system-bar insets.
+### 6. State Hoisting & Component Contracts
+- Hoist interactive state (`value`/`onValueChange`, `expanded`/`onExpandedChange`, `selectedIndex`/`onSelect`), use `rememberKlick*State()` factories, and pass stable lists + `key` lambdas.
+- Component-level pitfalls (dialog manual vs auto-dismiss, overlays wrapping `verticalScroll` vs `LazyColumn`, popup/popover `Box` sibling anchoring, `KlickScaffold` insets/`pageMargin`) live in `docs/ai/overlays.md` and `docs/ai/navigation.md` — run `klick_docs.py get <Component>` before use.
 
 ---
 
 ## Minimal Root Setup
 
 ```kotlin
-import androidx.compose.runtime.*
-import com.nanami.klickui.components.navigation.*
-import com.nanami.klickui.components.overlays.rememberKlickToastHostState
-import com.nanami.klickui.theme.*
-
-@Composable
-fun AppScreen() {
-    val toastHostState = rememberKlickToastHostState()
-    KlickTheme(spec = KlickThemeSpec.Default) {
-        KlickScaffold(
-            topBar = { KlickTopBar(title = "Home") },
-            toastHostState = toastHostState,
-        ) { innerPadding -> /* apply innerPadding + KlickTheme.spacing.pageMargin */ }
+KlickTheme(spec = KlickThemeSpec.Default) {
+    val toast = rememberKlickToastHostState()
+    KlickScaffold(topBar = { KlickTopBar(title = "Home") }, toastHostState = toast) { innerPadding ->
+        /* apply innerPadding + KlickTheme.spacing.pageMargin */
     }
 }
 ```
@@ -75,50 +66,27 @@ fun AppScreen() {
 
 ## Component Routing Table
 
-| 场景 / 需求 | 推荐组件 / API | 文档路径 |
+| 场景 | 核心组件 / 符号 | 文档 |
 | :--- | :--- | :--- |
-| 主题入口、OKLCH 配色种子、暗黑/AMOLED 模式 | `KlickTheme`, `KlickThemeSpec`, `KlickColorSeed`, `KlickAccent`, `KlickAccentStyle`, `generateKlickColors` | `docs/ai/theme.md` |
-| 颜色/排版/圆角/间距/阴影/动效 Token 与 CompositionLocal | `KlickColors`, `KlickTypography`, `KlickShapes`, `KlickSpacing`, `KlickElevation`, `KlickMotion`, `LocalKlickContentColor` | `docs/ai/theme.md` |
-| 从点击坐标圆形扩散切换主题 | `KlickThemeRevealHost`, `rememberKlickThemeRevealState`, `rememberKlickRevealOriginAnchor`, `Modifier.klickRevealOrigin` | `docs/ai/theme.md` |
-| 内置矢量图标精确白名单（51 个） | `KlickIcons` (`Navigation` / `Actions` / `Status` / `Media`) | `docs/ai/icons.md` |
-| 基础硬投影卡片/可点击表面容器 | `KlickSurface`, `resolveKlickPressMetrics`, `KlickPressMetrics` | `docs/ai/foundation.md` |
-| 排版文本与矢量/Painter 图标渲染 | `KlickText`, `KlickTextStyle`, `KlickIcon` | `docs/ai/foundation.md` |
-| 结构/细线分割线与区块标题头 | `KlickDivider`, `KlickDividerOrientation`, `KlickSectionHeader` | `docs/ai/foundation.md` |
-| 撞色大卡入口（Bento）与响应式双栏布局 | `KlickBentoCard`, `KlickTwoPanelBox`, `KlickTwoPanelLayoutMode` | `docs/ai/foundation.md` |
-| 滚动容器与动画过渡的硬阴影防裁切 | `KlickShadowOverflow` (`klickHardShadowOverflow`, `klickShadowSafeVerticalScroll`, `klickShadowSafeHorizontalScroll`, `KlickShadowSafeAnimatedVisibility`, `KlickShadowSafeAnimatedContent`) | `docs/ai/foundation.md` |
-| 主/次/强调/高危/文字按钮与加载态 | `KlickButton`, `KlickButtonVariant` | `docs/ai/controls.md` |
-| 图标按钮与标准/扩展悬浮动作按钮 FAB | `KlickIconButton`, `KlickFloatingActionButton` | `docs/ai/controls.md` |
-| 开关、复选框、三态复选框（含筛选态）、单选框 | `KlickSwitch`, `KlickCheckbox`, `KlickTriStateCheckbox`, `KlickTriStateFilterState`, `KlickTriStateMark`, `KlickRadioButton` | `docs/ai/controls.md` |
-| 筛选/输入胶囊 Chip、单选/多选分段选择器、下拉选择框 | `KlickChip`, `KlickSegmentedControl`, `KlickMultiSegmentedControl`, `KlickDropdown` | `docs/ai/controls.md` |
-| 单滑块、带标题数值滑块、双滑块区间、垂直滑块 | `KlickSlider`, `KlickLabeledSlider`, `KlickRangeSlider`, `KlickVerticalSlider` | `docs/ai/controls.md` |
-| 文本输入框与分段验证码 / PIN 码输入 | `KlickTextField`, `KlickOtpInput`, `KlickOtpInputMode` | `docs/ai/controls.md` |
-| 整数步进器、数值+单位组合输入与单位互换按钮 | `KlickStepperInput`, `KlickUnitInputRow`, `KlickSwapButton` | `docs/ai/controls.md` |
-| 惯性吸附垂直滚轮选择器（列表 / IntRange） | `KlickWheelPicker` | `docs/ai/controls.md` |
-| HSV/Hex 取色面板、弹窗与颜色转换工具 | `KlickColorPicker`, `KlickColorPickerDialog`, `KlickHsvColor`, `parseKlickHexColor`, `formatKlickHexColor` | `docs/ai/controls.md` |
-| 纯 Kotlin 日期/时间模型（无 `java.time.*`） | `KlickCalendarModel` (`KlickDate`, `KlickYearMonth`, `KlickDateRange`, `KlickTime`, `KlickDayOfWeek`, `KlickDayPeriod`) | `docs/ai/controls.md` |
-| 单日/范围日历选择器、滚轮时间选择器与弹窗 | `KlickDatePicker`, `KlickDateRangePicker`, `KlickDatePickerDialog`, `KlickDateRangePickerDialog`, `KlickTimePicker`, `KlickTimePickerDialog` | `docs/ai/controls.md` |
-| 锚点红点/数字角标、行内状态标签、图标徽章 | `KlickBadge`, `KlickBadgeBox`, `KlickBadgeTone`, `KlickStatusBadge`, `KlickIconBadge` | `docs/ai/display.md` |
-| 头像（尺寸/形状/首字母哈希色/状态角标）与堆叠头像组 | `KlickAvatar`, `KlickAvatarGroup`, `KlickAvatarItem`, `KlickAvatarSize`, `KlickAvatarShape` | `docs/ai/display.md` |
-| 页面内联状态横幅与空状态占位卡 | `KlickBanner`, `KlickBannerTone`, `KlickEmptyState` | `docs/ai/display.md` |
-| 确定/分段/不确定进度条与确定/不确定圆形指示器 | `KlickProgressBar`, `KlickLoadingIndicator` | `docs/ai/display.md` |
-| 骨架屏占位（方框 / 多行文本 / 圆形 / 卡片） | `KlickSkeletonBox`, `KlickSkeletonText`, `KlickSkeletonCircle`, `KlickSkeletonCard` | `docs/ai/display.md` |
-| 文件导入区、键值属性表、结果导出卡 | `KlickFileDropzone`, `KlickSelectedFile`, `KlickKeyValueTable`, `KlickKeyValueRow`, `KlickResultCard` | `docs/ai/display.md` |
-| 关键指标数据卡与中性工具网格卡 | `KlickStatCard`, `KlickToolGridCard` | `docs/ai/display.md` |
-| 独立列表行与分组列表容器（自动拍平内部行） | `KlickListItem`, `KlickGroupedList`, `KlickGroupedListScope` | `docs/ai/lists.md` |
-| 侧滑操作列表项（左/右滑动作条 + 状态控制） | `KlickSwipeActionItem`, `KlickSwipeAction`, `KlickSwipeActionState`, `rememberKlickSwipeActionState` | `docs/ai/lists.md` |
-| 拖拽排序列表（抓手直接拖 / 长按整项 + 边缘自动滚动） | `KlickReorderableList`, `KlickReorderableItem`, `KlickReorderDragHandle`, `KlickReorderableListState`, `rememberKlickReorderableListState`, `KlickReorderDragMode`, `klickReordered` | `docs/ai/lists.md` |
-| 带边框折叠卡片与无边框内嵌折叠区 | `KlickExpandableCard`, `KlickCollapsibleBox` | `docs/ai/lists.md` |
-| 下拉刷新容器与列表/网格垂直快速滚动条 | `KlickPullRefresh`, `KlickVerticalFastScroller` | `docs/ai/lists.md` |
-| 页面骨架（顶栏 / 底栏 / FAB / Toast 自动排布）与双侧侧边抽屉 | `KlickScaffold`, `KlickNavigationDrawer`, `KlickNavigationDrawerItem`, `KlickNavigationDrawerState`, `rememberKlickNavigationDrawerState`, `KlickDrawerSide`, `KlickDrawerValue` | `docs/ai/navigation.md` |
-| 顶栏（标题 / 搜索 / 多选三态切换及独立变体） | `KlickTopBar`, `KlickTopBarMode`, `KlickSearchTopBar`, `KlickActionTopBar` | `docs/ai/navigation.md` |
-| 悬浮底部导航栏、宽屏侧边导航栏与导航角标 | `KlickFloatingBottomBar`, `KlickBottomBarItem`, `KlickNavigationRail`, `KlickNavRailItem`, `KlickNavBadge` | `docs/ai/navigation.md` |
-| 固定/可滚动页签切换栏、独立搜索栏（带建议）、多选底部批量栏 | `KlickTabRow`, `KlickScrollableTabRow`, `KlickSearchBar`, `KlickSearchSuggestion`, `KlickBottomActionMenu`, `KlickBottomActionItem` | `docs/ai/navigation.md` |
-| 居中模态弹窗与破坏性警示确认弹窗 | `KlickModalDialog`, `KlickDialogActions`, `KlickAlertDialog` | `docs/ai/overlays.md` |
-| 模态底部抽屉、窄屏抽屉/宽屏弹窗自适应、多页签弹窗 | `KlickBottomDrawer`, `KlickAdaptiveSheet`, `KlickAdaptiveSheetPresentation`, `rememberKlickWindowWidthSizeClass`, `KlickTabbedDialog` | `docs/ai/overlays.md` |
-| 非模态常驻底部可拖拽面板 | `KlickPersistentSheet` | `docs/ai/overlays.md` |
-| 锚点弹出菜单（平铺 / 分组） | `KlickPopupMenu`, `KlickPopupMenuEntry`, `KlickPopupMenuGroup`, `KlickPopupMenuContent` | `docs/ai/overlays.md` |
-| 长按/悬停提示气泡与富内容交互式锚点弹层 | `KlickTooltipBox`, `KlickTooltipState`, `rememberKlickTooltipState`, `KlickPopover`, `KlickTooltipPlacement`, `KlickTooltipTone` | `docs/ai/overlays.md` |
-| 悬浮反馈 Toast 队列宿主与无状态 Toast 横幅 | `KlickToastHost`, `KlickToastHostState`, `rememberKlickToastHostState`, `KlickToastQueuePolicy`, `KlickToastBanner`, `KlickToastTone` | `docs/ai/overlays.md` |
-| 通用设置行（图标徽章 + 自定义右侧控件） | `KlickSettingRow` | `docs/ai/preferences.md` |
-| 文本输入 / 单选列表 / 多选列表 / 滑块 / 取色偏好设置行 | `KlickEditTextPreferenceRow`, `KlickListPreferenceRow`, `KlickMultiSelectPreferenceRow`, `KlickSliderPreferenceRow`, `KlickColorPreferenceRow` | `docs/ai/preferences.md` |
-| 主题色板预设横向选择行 | `KlickThemePaletteRow`, `KlickThemePalettePreset`, `KlickThemePaletteDefaults` | `docs/ai/preferences.md` |
+| 主题/种子色/AMOLED/Token/圆形揭示 | `KlickTheme`, `KlickThemeSpec`, `KlickColors`, `KlickMotion`, `KlickThemeRevealHost` | `docs/ai/theme.md` |
+| 内置图标白名单（51 个） | `KlickIcons` | `docs/ai/icons.md` |
+| 硬投影容器/文本/图标/分割线/区块头 | `KlickSurface`, `KlickText`, `KlickIcon`, `KlickDivider`, `KlickSectionHeader` | `docs/ai/foundation.md` |
+| Bento 卡/双栏布局/阴影防裁切 | `KlickBentoCard`, `KlickTwoPanelBox`, `KlickShadowOverflow` | `docs/ai/foundation.md` |
+| 按钮/图标按钮/悬浮按钮 FAB | `KlickButton`, `KlickIconButton`, `KlickFloatingActionButton` | `docs/ai/controls.md` |
+| 开关/复选框/三态筛选/单选框 | `KlickSwitch`, `KlickCheckbox`, `KlickRadioButton` | `docs/ai/controls.md` |
+| Chip 胶囊/单多选分段/下拉框 | `KlickChip`, `KlickSegmentedControl`, `KlickDropdown` | `docs/ai/controls.md` |
+| 水平/标题/区间/垂直滑块 | `KlickSlider`, `KlickLabeledSlider`, `KlickRangeSlider`, `KlickVerticalSlider` | `docs/ai/controls.md` |
+| 文本/验证码 PIN/步进器/单位输入 | `KlickTextField`, `KlickOtpInput`, `KlickStepperInput`, `KlickUnitInputRow` | `docs/ai/controls.md` |
+| 滚轮/取色/日期时间选择与弹窗 | `KlickWheelPicker`, `KlickColorPicker`, `KlickCalendarModel`, `KlickDatePicker`, `KlickTimePicker` | `docs/ai/controls.md` |
+| 角标/状态标签/图标徽章/头像 | `KlickBadge`, `KlickStatusBadge`, `KlickIconBadge`, `KlickAvatar` | `docs/ai/display.md` |
+| 横幅/空状态/骨架屏/进度与加载 | `KlickBanner`, `KlickEmptyState`, `KlickSkeleton`, `KlickProgressBar`, `KlickLoadingIndicator` | `docs/ai/display.md` |
+| 文件导入/键值表/结果卡/指标卡/工具卡 | `KlickFileDropzone`, `KlickKeyValueTable`, `KlickResultCard`, `KlickStatCard`, `KlickToolGridCard` | `docs/ai/display.md` |
+| 列表行/分组列表/侧滑/拖拽排序 | `KlickListItem`, `KlickGroupedList`, `KlickSwipeActionItem`, `KlickReorderableList` | `docs/ai/lists.md` |
+| 折叠卡片/折叠区/下拉刷新/快速滚动 | `KlickExpandableCard`, `KlickCollapsibleBox`, `KlickPullRefresh`, `KlickVerticalFastScroller` | `docs/ai/lists.md` |
+| 页面骨架/双侧抽屉/三态顶栏 | `KlickScaffold`, `KlickNavigationDrawer`, `KlickTopBar` | `docs/ai/navigation.md` |
+| 底栏/侧边栏/导航角标 | `KlickFloatingBottomBar`, `KlickNavigationRail`, `KlickNavBadge` | `docs/ai/navigation.md` |
+| 页签栏/搜索栏/底部批量栏 | `KlickTabRow`, `KlickScrollableTabRow`, `KlickSearchBar`, `KlickBottomActionMenu` | `docs/ai/navigation.md` |
+| 模态弹窗/警示确认弹窗 | `KlickModalDialog`, `KlickAlertDialog` | `docs/ai/overlays.md` |
+| 底部抽屉/自适应弹层/多页签/常驻面板 | `KlickBottomDrawer`, `KlickAdaptiveSheet`, `KlickTabbedDialog`, `KlickPersistentSheet` | `docs/ai/overlays.md` |
+| 锚点菜单/提示气泡/弹层/Toast | `KlickPopupMenu`, `KlickTooltipBox`, `KlickPopover`, `KlickToastHost`, `KlickToastBanner` | `docs/ai/overlays.md` |
+| 设置行与各类偏好设置行 | `KlickSettingRow`, `KlickEditTextPreferenceRow`, `KlickListPreferenceRow`, `KlickMultiSelectPreferenceRow`, `KlickSliderPreferenceRow`, `KlickColorPreferenceRow`, `KlickThemePaletteRow` | `docs/ai/preferences.md` |
