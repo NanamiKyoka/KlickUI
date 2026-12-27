@@ -78,7 +78,7 @@ object ShowcaseCatalog {
             subtitle = "Surface、Button、FAB 与排版",
             icon = Icons.Outlined.SmartButton,
             accent = KlickAccent.Yellow,
-            keywords = listOf("surface", "button", "iconbutton", "swap", "fab", "typography", "text", "iconbadge", "基础", "按钮", "排版", "徽章"),
+            keywords = listOf("surface", "button", "iconbutton", "swap", "fab", "typography", "text", "iconbadge", "icons", "klickicons", "基础", "按钮", "排版", "徽章", "图标"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.FormsAndControls,

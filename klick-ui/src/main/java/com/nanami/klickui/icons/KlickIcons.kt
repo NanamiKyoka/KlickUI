@@ -13,6 +13,8 @@ object KlickIcons {
     val MoreVert: ImageVector by lazy { buildMoreVertIcon() }
     val DragHandle: ImageVector by lazy { buildDragHandleIcon() }
     val History: ImageVector by lazy { buildHistoryIcon() }
+    val Menu: ImageVector by lazy { buildMenuIcon() }
+    val Home: ImageVector by lazy { buildHomeIcon() }
 
     val Add: ImageVector by lazy { buildAddIcon() }
     val Remove: ImageVector by lazy { buildRemoveIcon() }
@@ -26,6 +28,10 @@ object KlickIcons {
     val Flip: ImageVector by lazy { buildFlipIcon() }
     val SwapHoriz: ImageVector by lazy { buildSwapHorizIcon() }
     val Tune: ImageVector by lazy { buildTuneIcon() }
+    val Settings: ImageVector by lazy { buildSettingsIcon() }
+    val Refresh: ImageVector by lazy { buildRefreshIcon() }
+    val FilterList: ImageVector by lazy { buildFilterListIcon() }
+    val Sort: ImageVector by lazy { buildSortIcon() }
 
     val Check: ImageVector by lazy { buildCheckIcon() }
     val Warning: ImageVector by lazy { buildWarningIcon() }
@@ -37,6 +43,8 @@ object KlickIcons {
     val TouchApp: ImageVector by lazy { buildTouchAppIcon() }
     val Inbox: ImageVector by lazy { buildInboxIcon() }
     val Timer: ImageVector by lazy { buildTimerIcon() }
+    val Visibility: ImageVector by lazy { buildVisibilityIcon() }
+    val VisibilityOff: ImageVector by lazy { buildVisibilityOffIcon() }
 
     val GridView: ImageVector by lazy { buildGridViewIcon() }
     val Layers: ImageVector by lazy { buildLayersIcon() }
@@ -47,4 +55,6 @@ object KlickIcons {
     val Straighten: ImageVector by lazy { buildStraightenIcon() }
     val Description: ImageVector by lazy { buildDescriptionIcon() }
     val Palette: ImageVector by lazy { buildPaletteIcon() }
+    val Folder: ImageVector by lazy { buildFolderIcon() }
+    val Image: ImageVector by lazy { buildImageIcon() }
 }

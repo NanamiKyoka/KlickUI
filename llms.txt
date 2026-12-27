@@ -37,7 +37,7 @@
 
 ### 5. Icons Whitelist (`KlickIcons`)
 - Use `KlickIcons.<Name>` (`com.nanami.klickui.icons.KlickIcons`) rendered via `KlickIcon(imageVector = ..., contentDescription = ...)`.
-- `KlickIcons` contains **41** built-in icons only — **never invent icon names** (e.g. `Home`, `Settings`, `DarkMode`, `LightMode`, `Visibility`, `Calendar`, `Copy`, `Refresh`, `Menu`, `Back`, `Filter` do **not** exist in `KlickIcons`). Check `docs/ai/icons.md` before referencing any icon; supply your own `ImageVector` / `Painter` for anything outside the 41 built-ins.
+- `KlickIcons` contains **51** built-in icons only — **never invent icon names** (e.g. `DarkMode`, `LightMode`, `Calendar`, `Copy`, `Back`, `Filter`, `Lock`, `Notification` do **not** exist in `KlickIcons`). Check `docs/ai/icons.md` before referencing any icon; supply your own `ImageVector` / `Painter` for anything outside the 51 built-ins.
 
 ### 6. State Hoisting, Stability & High-Risk Contracts
 - Hoist all interactive state (`value`/`onValueChange`, `expanded`/`onExpandedChange`, `selectedIndex`/`onSelect`). Use provided state factories: `rememberKlickToastHostState()`, `rememberKlickTooltipState()`, `rememberKlickSwipeActionState()`, `rememberKlickThemeRevealState()`, `rememberKlickRevealOriginAnchor()`, `rememberKlickWindowWidthSizeClass()`.
@@ -80,7 +80,7 @@ fun AppScreen() {
 | 主题入口、OKLCH 配色种子、暗黑/AMOLED 模式 | `KlickTheme`, `KlickThemeSpec`, `KlickColorSeed`, `KlickAccent`, `KlickAccentStyle`, `generateKlickColors` | `docs/ai/theme.md` |
 | 颜色/排版/圆角/间距/阴影/动效 Token 与 CompositionLocal | `KlickColors`, `KlickTypography`, `KlickShapes`, `KlickSpacing`, `KlickElevation`, `KlickMotion`, `LocalKlickContentColor` | `docs/ai/theme.md` |
 | 从点击坐标圆形扩散切换主题 | `KlickThemeRevealHost`, `rememberKlickThemeRevealState`, `rememberKlickRevealOriginAnchor`, `Modifier.klickRevealOrigin` | `docs/ai/theme.md` |
-| 内置矢量图标精确白名单（41 个） | `KlickIcons` (`Navigation` / `Actions` / `Status` / `Media`) | `docs/ai/icons.md` |
+| 内置矢量图标精确白名单（51 个） | `KlickIcons` (`Navigation` / `Actions` / `Status` / `Media`) | `docs/ai/icons.md` |
 | 基础硬投影卡片/可点击表面容器 | `KlickSurface`, `resolveKlickPressMetrics`, `KlickPressMetrics` | `docs/ai/foundation.md` |
 | 排版文本与矢量/Painter 图标渲染 | `KlickText`, `KlickTextStyle`, `KlickIcon` | `docs/ai/foundation.md` |
 | 结构/细线分割线与区块标题头 | `KlickDivider`, `KlickDividerOrientation`, `KlickSectionHeader` | `docs/ai/foundation.md` |

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,6 +24,7 @@ import com.nanami.klickui.components.controls.KlickFloatingActionButton
 import com.nanami.klickui.components.controls.KlickIconButton
 import com.nanami.klickui.components.controls.KlickSwapButton
 import com.nanami.klickui.components.display.KlickIconBadge
+import com.nanami.klickui.components.foundation.KlickIcon
 import com.nanami.klickui.components.foundation.KlickSurface
 import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
@@ -213,6 +215,53 @@ fun BasicsAndButtonsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                         KlickAccent.ElectricPurple to KlickIcons.GridView,
                     ).forEach { (accent, icon) ->
                         KlickIconBadge(icon = icon, accent = accent)
+                    }
+                }
+            }
+        }
+
+        DemoSection(title = "KlickIcons 内置高频矢量图标") {
+            val featuredIcons = listOf(
+                "Menu" to KlickIcons.Menu,
+                "Home" to KlickIcons.Home,
+                "Settings" to KlickIcons.Settings,
+                "Person" to KlickIcons.Person,
+                "Refresh" to KlickIcons.Refresh,
+                "Visibility" to KlickIcons.Visibility,
+                "VisibilityOff" to KlickIcons.VisibilityOff,
+                "FilterList" to KlickIcons.FilterList,
+                "Sort" to KlickIcons.Sort,
+                "Folder" to KlickIcons.Folder,
+                "Image" to KlickIcons.Image,
+            )
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                    verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                ) {
+                    featuredIcons.forEach { (name, icon) ->
+                        KlickSurface(
+                            shape = shapes.small,
+                            backgroundColor = colors.surfaceSubtle,
+                            shadowEnabled = false,
+                            onClick = { onShowToast("KlickIcons.$name", KlickToastTone.Default) },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                KlickIcon(
+                                    imageVector = icon,
+                                    contentDescription = name,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                KlickText(text = name, style = KlickTextStyle.LabelSmall)
+                            }
+                        }
                     }
                 }
             }
