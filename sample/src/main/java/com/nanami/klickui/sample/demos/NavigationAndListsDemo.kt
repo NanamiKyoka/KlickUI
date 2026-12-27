@@ -56,10 +56,14 @@ import com.nanami.klickui.components.foundation.KlickTextStyle
 import com.nanami.klickui.components.lists.KlickGroupedList
 import com.nanami.klickui.components.lists.KlickListItem
 import com.nanami.klickui.components.lists.KlickPullRefresh
+import com.nanami.klickui.components.lists.KlickReorderDragHandle
+import com.nanami.klickui.components.lists.KlickReorderDragMode
+import com.nanami.klickui.components.lists.KlickReorderableList
 import com.nanami.klickui.components.lists.KlickSwipeAction
 import com.nanami.klickui.components.lists.KlickSwipeActionItem
 import com.nanami.klickui.components.lists.KlickSwipeActionState
 import com.nanami.klickui.components.lists.KlickVerticalFastScroller
+import com.nanami.klickui.components.lists.klickReordered
 import com.nanami.klickui.components.lists.rememberKlickSwipeActionState
 import com.nanami.klickui.components.navigation.KlickBottomActionItem
 import com.nanami.klickui.components.navigation.KlickBottomActionMenu
@@ -89,11 +93,35 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private enum class NavListPane(val label: String) {
-    ListAndBatch("列表批量"),
-    SwipeActions("侧滑操作"),
-    GroupedList("分组列表"),
-    NavigationAndScaffold("导航骨架"),
+    ListAndBatch("批量"),
+    SwipeActions("侧滑"),
+    Reorderable("排序"),
+    GroupedList("分组"),
+    NavigationAndScaffold("导航"),
 }
+
+private data class ReorderDemoTask(
+    val id: Int,
+    val title: String,
+    val subtitle: String,
+    val tag: String,
+    val accent: KlickAccent,
+)
+
+private fun buildReorderDemoTasks(): List<ReorderDemoTask> = listOf(
+    ReorderDemoTask(1, "置顶工作流 · 构建前检查", "可开启下方开关锁定首项，禁止其他项跨过 #1", "核心", KlickAccent.Yellow),
+    ReorderDemoTask(2, "抓手直接拖拽排序", "按住左侧抓手图标即可直接拖动，不与列表滚动冲突", "交互", KlickAccent.Mint),
+    ReorderDemoTask(3, "长按整项触发拖拽", "默认同时支持长按整张卡片，触发触觉反馈并抬升硬阴影", "手势", KlickAccent.Blue),
+    ReorderDemoTask(4, "异高列表防抖动交换", "较长说明卡片与标准单行卡片交换时仍保持稳定，不发生乒乓抖动与跳屏", "算法", KlickAccent.Coral),
+    ReorderDemoTask(5, "边缘自动平滑滚动", "拖动到列表顶部或底部边缘区域时按二次速度曲线平滑滚动", "滚动", KlickAccent.Purple),
+    ReorderDemoTask(6, "无障碍上移 / 下移操作", "TalkBack 自定义动作与键盘抓手快捷键均可完成重排", "无障碍", KlickAccent.ElectricPurple),
+    ReorderDemoTask(7, "导出 PNG 无损资源", "批量任务项 #7", "任务", KlickAccent.Mint),
+    ReorderDemoTask(8, "生成 2x 高清缩略图", "批量任务项 #8", "任务", KlickAccent.Blue),
+    ReorderDemoTask(9, "校验主题 OKLCH 对比度", "批量任务项 #9", "任务", KlickAccent.Yellow),
+    ReorderDemoTask(10, "运行 Compose 稳定性报告", "批量任务项 #10", "任务", KlickAccent.Purple),
+    ReorderDemoTask(11, "同步 AI 组件 API 文档", "批量任务项 #11", "文档", KlickAccent.Coral),
+    ReorderDemoTask(12, "打包本地 Staging AAR", "批量任务项 #12", "发布", KlickAccent.Mint),
+)
 
 private data class SwipeDemoItem(
     val id: Int,
@@ -622,6 +650,113 @@ fun NavigationAndListsDemo(
                                         )
                                     }
                                 }
+                            }
+                        }
+                    }
+
+                    NavListPane.Reorderable -> {
+                        var tasks by remember { mutableStateOf(buildReorderDemoTasks()) }
+                        var dragMode by remember { mutableStateOf(KlickReorderDragMode.HandleAndLongPress) }
+                        var lockFirstItem by remember { mutableStateOf(false) }
+
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = spacing.pageMargin, vertical = spacing.gutterSm),
+                                verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                            ) {
+                                KlickSegmentedControl(
+                                    options = KlickReorderDragMode.entries,
+                                    selectedOption = dragMode,
+                                    onOptionSelected = { dragMode = it },
+                                    optionLabel = { mode ->
+                                        when (mode) {
+                                            KlickReorderDragMode.HandleAndLongPress -> "抓手 + 长按"
+                                            KlickReorderDragMode.HandleOnly -> "仅抓手"
+                                            KlickReorderDragMode.LongPressItem -> "仅长按"
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        KlickSwitch(
+                                            checked = lockFirstItem,
+                                            onCheckedChange = { lockFirstItem = it },
+                                            checkedAccent = KlickAccent.Yellow,
+                                        )
+                                        KlickText(
+                                            text = "锁定 #1 首项",
+                                            style = KlickTextStyle.LabelMedium,
+                                        )
+                                    }
+                                    KlickButton(
+                                        text = "重置顺序",
+                                        variant = KlickButtonVariant.Surface,
+                                        leadingIcon = KlickIcons.Refresh,
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                        onClick = {
+                                            tasks = buildReorderDemoTasks()
+                                            onShowToast("已重置排序列表", KlickToastTone.Default)
+                                        },
+                                    )
+                                }
+                            }
+
+                            KlickReorderableList(
+                                items = tasks,
+                                key = { it.id },
+                                onMove = { from, to -> tasks = tasks.klickReordered(from, to) },
+                                canDragOver = if (lockFirstItem) {
+                                    { from, to -> from != 0 && to != 0 }
+                                } else {
+                                    null
+                                },
+                                dragMode = dragMode,
+                                dragAccent = KlickAccent.Yellow,
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(
+                                    start = spacing.pageMargin,
+                                    end = spacing.pageMargin,
+                                    top = spacing.gutterXs,
+                                    bottom = spacing.gutterLg,
+                                ),
+                            ) { index, task ->
+                                val isLocked = lockFirstItem && index == 0
+                                KlickListItem(
+                                    headline = task.title,
+                                    supportingText = task.subtitle,
+                                    supportingMaxLines = 3,
+                                    selected = isDragging,
+                                    accent = task.accent,
+                                    leading = if (dragMode != KlickReorderDragMode.LongPressItem) {
+                                        {
+                                            KlickReorderDragHandle(
+                                                enabled = !isLocked,
+                                                accent = task.accent,
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    trailing = {
+                                        KlickStatusBadge(
+                                            text = if (isLocked) "锁定" else "#${index + 1}",
+                                            accent = if (isLocked) KlickAccent.Coral else task.accent,
+                                        )
+                                    },
+                                    onClick = {
+                                        onShowToast("点击 #${index + 1}：${task.title}", KlickToastTone.Default)
+                                    },
+                                )
                             }
                         }
                     }

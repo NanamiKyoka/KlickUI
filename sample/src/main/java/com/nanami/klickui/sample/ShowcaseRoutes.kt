@@ -94,7 +94,7 @@ object ShowcaseCatalog {
             subtitle = "顶栏、快滚、刷新与批量栏",
             icon = Icons.Outlined.ViewCarousel,
             accent = KlickAccent.Blue,
-            keywords = listOf("topbar", "tabrow", "searchbar", "pullrefresh", "fastscroller", "bottomactionmenu", "scaffold", "navigationdrawer", "drawer", "groupedlist", "导航", "顶栏", "抽屉", "侧边抽屉", "刷新", "快滚", "批量", "分组列表"),
+            keywords = listOf("topbar", "tabrow", "searchbar", "pullrefresh", "fastscroller", "bottomactionmenu", "scaffold", "navigationdrawer", "drawer", "reorder", "reorderable", "drag", "swipe", "groupedlist", "导航", "顶栏", "抽屉", "侧边抽屉", "拖拽", "排序", "侧滑", "刷新", "快滚", "批量", "分组列表"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.OverlaysAndDialogs,

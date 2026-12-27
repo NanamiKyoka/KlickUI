@@ -83,6 +83,11 @@
     <string name="klick_dismiss_tooltip">Dismiss tooltip</string>
     <string name="klick_popover">Popover</string>
     <string name="klick_swipe_close_actions">Close actions</string>
+    <string name="klick_reorder_drag_handle">Drag to reorder</string>
+    <string name="klick_reorder_move_up">Move up</string>
+    <string name="klick_reorder_move_down">Move down</string>
+    <string name="klick_reorder_position">Position %1$d of %2$d</string>
+    <string name="klick_reorder_grabbed">Grabbed, press Up or Down to move</string>
     <string name="klick_otp_input_label">Verification code</string>
     <string name="klick_otp_pin_label">PIN code</string>
     <string name="klick_otp_progress">%1$d of %2$d characters entered</string>

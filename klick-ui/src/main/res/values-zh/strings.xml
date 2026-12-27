@@ -83,6 +83,11 @@
     <string name="klick_dismiss_tooltip">关闭提示</string>
     <string name="klick_popover">弹出面板</string>
     <string name="klick_swipe_close_actions">收起操作</string>
+    <string name="klick_reorder_drag_handle">拖动排序</string>
+    <string name="klick_reorder_move_up">上移一项</string>
+    <string name="klick_reorder_move_down">下移一项</string>
+    <string name="klick_reorder_position">第 %1$d 项，共 %2$d 项</string>
+    <string name="klick_reorder_grabbed">已抓取，按上下方向键调整顺序</string>
     <string name="klick_otp_input_label">验证码</string>
     <string name="klick_otp_pin_label">PIN 码</string>
     <string name="klick_otp_progress">已输入 %1$d / 共 %2$d 位</string>

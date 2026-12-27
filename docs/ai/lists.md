@@ -8,6 +8,7 @@
 | List row vs setting row | `KlickListItem` vs `KlickSettingRow` (`preferences`) | Duplicating layouts | `KlickListItem` supports `overlineText`, `selected` accent highlight, `onLongClick`, flexible `leading`/`trailing: RowScope`; `KlickSettingRow` is specialized for settings with a fixed `36.dp` `KlickIconBadge` |
 | Expandable card vs borderless section | `KlickExpandableCard` vs `KlickCollapsibleBox` | Nesting cards | `KlickExpandableCard` is a standalone bordered/shadowed `KlickSurface` with optional `badgeText`/`count` and animated divider; `KlickCollapsibleBox` is borderless/shadowless for embedding inside an existing `KlickSurface`, sheet, or dialog |
 | Fast scroller wrapper vs overlay | `KlickVerticalFastScroller(state) { LazyColumn }` vs `KlickVerticalFastScroller(state, Modifier.matchParentSize())` | Mixing overloads | Container overload wraps list + track in a `Box`; overlay overload sits directly inside caller's `Box` and requires `Modifier.matchParentSize()` |
+| Drag-to-reorder `LazyColumn` vs custom mixed list | `KlickReorderableList` vs `LazyColumn` + `KlickReorderableItem` | Manual pointer offset math | `KlickReorderableList` wraps `LazyColumn` with safe hard-shadow padding and wires `canDragOver`; use `KlickReorderableItem` inside custom `LazyColumn`s with non-reorderable headers/footers (items map by `itemKey` -> logical `index`) |
 
 ---
 
@@ -129,6 +130,10 @@ fun RefreshableFastList(rows: List<String>, refreshing: Boolean, onRefresh: () -
   - Overlay-only overloads (no `content` lambda) must receive `Modifier.matchParentSize()` (or bounded height) inside a `Box`.
   - Add extra `end` `contentPadding` on the inner `LazyColumn` (e.g. `pageMargin + 10.dp`) so the thumb does not cover trailing badges.
 - **`KlickCollapsibleBox.showDivider`**: When `showDivider = true`, the divider renders unconditionally below the header in **both** collapsed and expanded states (unlike `KlickExpandableCard`, whose divider animates with the body).
+- **`KlickReorderableList` / `KlickReorderableItem`**:
+  - Always pass a **stable unique `key`** per item (`key = { it.id }`); positional indices break drag tracking and `animateItem` placement.
+  - When mixing non-reorderable header/footer `item { ... }` blocks inside a custom `LazyColumn`, wrap only reorderable entries in `KlickReorderableItem(state, itemKey, index = logicalIndex, itemCount = data.size)`; non-reorderable items are automatically ignored during hit-testing so `onMove(fromIndex, toIndex)` always receives exact logical indices.
+  - Inside `KlickReorderableList`, `end` and `bottom` `contentPadding` automatically expand to at least `elevation.shadowOffset + 4.dp` when `showDragElevation = true` to prevent hard-shadow clipping while lifting cards.
 
 <!-- AUTO-API:START -->
 ## Public API (`com.nanami.klickui.components.lists`)
@@ -259,6 +264,92 @@ fun KlickPullRefresh(
     maxPullDistance: Dp = 128.dp,
     indicatorOffset: Dp = 12.dp,
     content: @Composable () -> Unit,
+)
+```
+
+### `KlickReorderableList.kt`
+```kotlin
+enum class KlickReorderDragMode { HandleAndLongPress, HandleOnly, LongPressItem }
+
+fun <T> List<T>.klickReordered(
+    fromIndex: Int,
+    toIndex: Int,
+): List<T>
+
+@Stable
+class KlickReorderableListState {
+    var draggedItemKey: Any? // private set
+    var draggedItemIndex: Int? // private set
+    var draggedItemOffsetPx: Float // private set
+    var settlingItemKey: Any? // private set
+    val settlingItemOffsetPx: Float
+    val isDragging: Boolean
+}
+
+@Composable
+fun rememberKlickReorderableListState(
+    onMove: (fromIndex: Int, toIndex: Int) -> Unit,
+    lazyListState: LazyListState = rememberLazyListState(),
+    canDragOver: ((fromIndex: Int, toIndex: Int) -> Boolean)? = null,
+    onDragStart: ((index: Int, key: Any) -> Unit)? = null,
+    onDragEnd: ((fromIndex: Int, toIndex: Int) -> Unit)? = null,
+    edgeAutoScrollThreshold: Dp = 56.dp,
+    maxAutoScrollSpeed: Dp = 720.dp,
+): KlickReorderableListState
+
+@Stable
+interface KlickReorderableItemScope {
+    val isDragging: Boolean
+    val isSettling: Boolean
+    val index: Int
+    val itemCount: Int
+    val canMoveUp: Boolean
+    val canMoveDown: Boolean
+    fun Modifier.reorderDragHandle(enabled: Boolean = true): Modifier
+    fun Modifier.reorderLongPressHandle(enabled: Boolean = true): Modifier
+    fun moveUp(): Boolean
+    fun moveDown(): Boolean
+}
+
+@Composable
+fun KlickReorderableItemScope.KlickReorderDragHandle(
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    contentDescription: String? = null,
+    accent: KlickAccent = KlickAccent.Primary,
+)
+
+@Composable
+fun LazyItemScope.KlickReorderableItem(
+    state: KlickReorderableListState,
+    itemKey: Any,
+    index: Int,
+    itemCount: Int,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    dragMode: KlickReorderDragMode = KlickReorderDragMode.HandleAndLongPress,
+    itemShape: Shape = KlickTheme.shapes.medium,
+    dragAccent: KlickAccent = KlickAccent.Primary,
+    showDragElevation: Boolean = true,
+    content: @Composable KlickReorderableItemScope.() -> Unit,
+)
+
+@Composable
+fun <T> KlickReorderableList(
+    items: List<T>,
+    key: (item: T) -> Any,
+    onMove: (fromIndex: Int, toIndex: Int) -> Unit,
+    modifier: Modifier = Modifier,
+    canDragOver: ((fromIndex: Int, toIndex: Int) -> Boolean)? = null,
+    state: KlickReorderableListState = rememberKlickReorderableListState(onMove = onMove, canDragOver = canDragOver),
+    dragMode: KlickReorderDragMode = KlickReorderDragMode.HandleAndLongPress,
+    enabled: Boolean = true,
+    contentPadding: PaddingValues = PaddingValues(horizontal = KlickTheme.spacing.pageMargin, vertical = KlickTheme.spacing.gutterSm),
+    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(KlickTheme.spacing.gutterSm),
+    itemShape: Shape = KlickTheme.shapes.medium,
+    dragAccent: KlickAccent = KlickAccent.Primary,
+    showDragElevation: Boolean = true,
+    itemContent: @Composable KlickReorderableItemScope.(index: Int, item: T) -> Unit,
 )
 ```
 

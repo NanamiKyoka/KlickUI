@@ -40,7 +40,7 @@
 - `KlickIcons` contains **51** built-in icons only — **never invent icon names** (e.g. `DarkMode`, `LightMode`, `Calendar`, `Copy`, `Back`, `Filter`, `Lock`, `Notification` do **not** exist in `KlickIcons`). Check `docs/ai/icons.md` before referencing any icon; supply your own `ImageVector` / `Painter` for anything outside the 51 built-ins.
 
 ### 6. State Hoisting, Stability & High-Risk Contracts
-- Hoist all interactive state (`value`/`onValueChange`, `expanded`/`onExpandedChange`, `selectedIndex`/`onSelect`). Use provided state factories: `rememberKlickToastHostState()`, `rememberKlickTooltipState()`, `rememberKlickSwipeActionState()`, `rememberKlickNavigationDrawerState()`, `rememberKlickThemeRevealState()`, `rememberKlickRevealOriginAnchor()`, `rememberKlickWindowWidthSizeClass()`.
+- Hoist all interactive state (`value`/`onValueChange`, `expanded`/`onExpandedChange`, `selectedIndex`/`onSelect`). Use provided state factories: `rememberKlickToastHostState()`, `rememberKlickTooltipState()`, `rememberKlickSwipeActionState()`, `rememberKlickNavigationDrawerState()`, `rememberKlickReorderableListState()`, `rememberKlickThemeRevealState()`, `rememberKlickRevealOriginAnchor()`, `rememberKlickWindowWidthSizeClass()`.
 - Pass remembered/immutable `List`/`Set` values and stable `key` lambdas in `LazyColumn` and `KlickGroupedList`.
 - **Dialog auto-dismiss rules**:
   - Manual dismiss required (`visible = false` in `onConfirm`): `KlickModalDialog`, `KlickAlertDialog`, `KlickAdaptiveSheet`, `KlickTabbedDialog`.
@@ -105,6 +105,7 @@ fun AppScreen() {
 | 关键指标数据卡与中性工具网格卡 | `KlickStatCard`, `KlickToolGridCard` | `docs/ai/display.md` |
 | 独立列表行与分组列表容器（自动拍平内部行） | `KlickListItem`, `KlickGroupedList`, `KlickGroupedListScope` | `docs/ai/lists.md` |
 | 侧滑操作列表项（左/右滑动作条 + 状态控制） | `KlickSwipeActionItem`, `KlickSwipeAction`, `KlickSwipeActionState`, `rememberKlickSwipeActionState` | `docs/ai/lists.md` |
+| 拖拽排序列表（抓手直接拖 / 长按整项 + 边缘自动滚动） | `KlickReorderableList`, `KlickReorderableItem`, `KlickReorderDragHandle`, `KlickReorderableListState`, `rememberKlickReorderableListState`, `KlickReorderDragMode`, `klickReordered` | `docs/ai/lists.md` |
 | 带边框折叠卡片与无边框内嵌折叠区 | `KlickExpandableCard`, `KlickCollapsibleBox` | `docs/ai/lists.md` |
 | 下拉刷新容器与列表/网格垂直快速滚动条 | `KlickPullRefresh`, `KlickVerticalFastScroller` | `docs/ai/lists.md` |
 | 页面骨架（顶栏 / 底栏 / FAB / Toast 自动排布）与双侧侧边抽屉 | `KlickScaffold`, `KlickNavigationDrawer`, `KlickNavigationDrawerItem`, `KlickNavigationDrawerState`, `rememberKlickNavigationDrawerState`, `KlickDrawerSide`, `KlickDrawerValue` | `docs/ai/navigation.md` |
