@@ -3,8 +3,12 @@ package com.nanami.klickui.components.controls
 import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,22 +21,43 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.nanami.klickui.R
 import com.nanami.klickui.components.foundation.KlickIcon
 import com.nanami.klickui.components.foundation.KlickSurface
 import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
+import com.nanami.klickui.components.foundation.rememberKlickPressProgress
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickMotion
 import com.nanami.klickui.theme.KlickTheme
+
+internal fun isKlickChipTrailingActionInteractive(
+    enabled: Boolean,
+    hasTrailingIcon: Boolean,
+    hasTrailingClick: Boolean,
+): Boolean = enabled && hasTrailingIcon && hasTrailingClick
+
+internal fun resolveKlickChipEndPadding(
+    hasTrailingIcon: Boolean,
+    hasTrailingClick: Boolean,
+): Dp = when {
+    hasTrailingIcon && hasTrailingClick -> 8.dp
+    hasTrailingIcon -> 12.dp
+    else -> 14.dp
+}
 
 @Composable
 fun KlickChip(
@@ -43,12 +68,36 @@ fun KlickChip(
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
     selectedAccent: KlickAccent = KlickAccent.Primary,
+    trailingIcon: ImageVector? = null,
+    trailingIconContentDescription: String? = null,
+    onTrailingIconClick: (() -> Unit)? = null,
     interactionSource: MutableInteractionSource? = null,
 ) {
     val colors = KlickTheme.colors
     val spacing = KlickTheme.spacing
     val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
     val selectedColor = selectedAccent.resolve(colors)
+    val hasTrailingIcon = trailingIcon != null
+    val hasTrailingClick = onTrailingIconClick != null
+    val trailingInteractive = isKlickChipTrailingActionInteractive(
+        enabled = enabled,
+        hasTrailingIcon = hasTrailingIcon,
+        hasTrailingClick = hasTrailingClick,
+    )
+    val endPadding = resolveKlickChipEndPadding(
+        hasTrailingIcon = hasTrailingIcon,
+        hasTrailingClick = hasTrailingClick,
+    )
+    val resolvedTrailingDescription = trailingIconContentDescription
+        ?: if (hasTrailingClick) {
+            if (trailingIcon == KlickIcons.Close) {
+                stringResource(R.string.klick_close)
+            } else {
+                stringResource(R.string.klick_chip_trailing_action)
+            }
+        } else {
+            null
+        }
 
     val targetBackground = when {
         !enabled -> colors.disabledContainer
@@ -95,7 +144,7 @@ fun KlickChip(
         onClick = onClick,
         role = Role.Checkbox,
         interactionSource = resolvedInteraction,
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(start = 14.dp, top = 8.dp, end = endPadding, bottom = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(
@@ -118,6 +167,64 @@ fun KlickChip(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (trailingIcon != null) {
+                Spacer(modifier = Modifier.width(spacing.gutterXs))
+                if (onTrailingIconClick != null) {
+                    val trailingInteraction = remember { MutableInteractionSource() }
+                    val trailingFocused by trailingInteraction.collectIsFocusedAsState()
+                    val trailingPress = rememberKlickPressProgress(
+                        interactionSource = trailingInteraction,
+                        enabled = trailingInteractive,
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(22.dp)
+                            .graphicsLayer {
+                                val scale = 1f - 0.08f * trailingPress.value
+                                scaleX = scale
+                                scaleY = scale
+                            }
+                            .then(
+                                if (trailingInteractive && trailingFocused) {
+                                    Modifier.border(
+                                        width = 1.5.dp,
+                                        color = colors.outlineFocus,
+                                        shape = CircleShape,
+                                    )
+                                } else {
+                                    Modifier
+                                },
+                            )
+                            .semantics {
+                                if (resolvedTrailingDescription != null) {
+                                    contentDescription = resolvedTrailingDescription
+                                }
+                            }
+                            .clickable(
+                                interactionSource = trailingInteraction,
+                                indication = null,
+                                enabled = trailingInteractive,
+                                role = Role.Button,
+                                onClick = onTrailingIconClick,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        KlickIcon(
+                            imageVector = trailingIcon,
+                            contentDescription = null,
+                            tint = contentColor,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
+                } else {
+                    KlickIcon(
+                        imageVector = trailingIcon,
+                        contentDescription = resolvedTrailingDescription,
+                        tint = contentColor,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
         }
     }
 }
@@ -154,14 +261,18 @@ private fun KlickChipPreviewContent(darkTheme: Boolean) {
                 onClick = {},
             )
             KlickChip(
-                label = "图片与PDF",
-                selected = false,
+                label = "Compose",
+                selected = true,
+                selectedAccent = KlickAccent.Mint,
+                trailingIcon = KlickIcons.Close,
+                trailingIconContentDescription = "移除标签",
+                onTrailingIconClick = {},
                 onClick = {},
             )
             KlickChip(
-                label = "已禁用",
+                label = "排序",
                 selected = false,
-                enabled = false,
+                trailingIcon = KlickIcons.KeyboardArrowDown,
                 onClick = {},
             )
         }

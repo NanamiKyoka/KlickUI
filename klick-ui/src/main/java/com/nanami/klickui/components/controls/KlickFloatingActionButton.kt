@@ -1,18 +1,26 @@
 package com.nanami.klickui.components.controls
 
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,7 +37,11 @@ import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
+import com.nanami.klickui.theme.KlickMotion
 import com.nanami.klickui.theme.KlickTheme
+
+internal fun resolveKlickExtendedFabHorizontalPadding(expanded: Boolean): Dp =
+    if (expanded) 18.dp else 16.dp
 
 @Composable
 fun KlickFloatingActionButton(
@@ -80,6 +92,7 @@ fun KlickFloatingActionButton(
     accent: KlickAccent = KlickAccent.Primary,
     shape: Shape = CircleShape,
     enabled: Boolean = true,
+    expanded: Boolean = true,
     interactionSource: MutableInteractionSource? = null,
 ) {
     val colors = KlickTheme.colors
@@ -88,9 +101,16 @@ fun KlickFloatingActionButton(
     val containerColor = if (enabled) accent.resolve(colors) else colors.disabledContainer
     val contentColor = if (enabled) colors.contentColorFor(containerColor) else colors.onSurfaceDisabled
     val borderColor = if (enabled) colors.borderColorFor(containerColor) else colors.outlineDisabled
+    val horizontalPadding by animateDpAsState(
+        targetValue = resolveKlickExtendedFabHorizontalPadding(expanded),
+        animationSpec = KlickMotion.navPillSlideSpec(),
+        label = "klickExtendedFabPadding",
+    )
 
     KlickSurface(
-        modifier = modifier.height(52.dp),
+        modifier = modifier
+            .defaultMinSize(minWidth = 52.dp)
+            .height(52.dp),
         shape = shape,
         backgroundColor = containerColor,
         contentColor = contentColor,
@@ -100,7 +120,7 @@ fun KlickFloatingActionButton(
         onClick = onClick,
         role = Role.Button,
         interactionSource = resolvedInteraction,
-        contentPadding = PaddingValues(horizontal = 18.dp),
+        contentPadding = PaddingValues(horizontal = horizontalPadding),
         contentAlignment = Alignment.Center,
     ) {
         Row(
@@ -109,19 +129,36 @@ fun KlickFloatingActionButton(
         ) {
             KlickIcon(
                 imageVector = icon,
-                contentDescription = null,
+                contentDescription = if (expanded) null else text,
                 tint = contentColor,
                 modifier = Modifier.size(20.dp),
             )
-            Spacer(modifier = Modifier.width(spacing.gutterSm))
-            KlickText(
-                text = text,
-                style = KlickTextStyle.LabelLarge,
-                color = contentColor,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis,
-            )
+            AnimatedVisibility(
+                visible = expanded,
+                enter = fadeIn(animationSpec = KlickMotion.stateSwitchSpec()) +
+                    expandHorizontally(
+                        animationSpec = KlickMotion.navPillSlideSpec(),
+                        expandFrom = Alignment.Start,
+                    ),
+                exit = fadeOut(animationSpec = KlickMotion.stateSwitchSpec()) +
+                    shrinkHorizontally(
+                        animationSpec = KlickMotion.navPillSlideSpec(),
+                        shrinkTowards = Alignment.Start,
+                    ),
+                label = "klickExtendedFabLabel",
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Spacer(modifier = Modifier.width(spacing.gutterSm))
+                    KlickText(
+                        text = text,
+                        style = KlickTextStyle.LabelLarge,
+                        color = contentColor,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }
@@ -161,6 +198,14 @@ private fun KlickFloatingActionButtonPreviewContent(darkTheme: Boolean) {
                 text = "快速导出",
                 icon = KlickIcons.Bolt,
                 accent = KlickAccent.Mint,
+                expanded = true,
+                onClick = {},
+            )
+            KlickFloatingActionButton(
+                text = "快速导出",
+                icon = KlickIcons.Bolt,
+                accent = KlickAccent.Blue,
+                expanded = false,
                 onClick = {},
             )
             KlickFloatingActionButton(

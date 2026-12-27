@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -41,6 +42,8 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
@@ -68,6 +71,13 @@ import kotlinx.coroutines.delay
 
 @Immutable
 sealed interface KlickPopupMenuEntry {
+    /**
+     * 弹出菜单操作项。
+     *
+     * - [highlighted] 仅表示视觉主色强调（整行填充强调色，常用于推荐或默认主动作），不表达“可选中”语义。
+     * - [selected] 表示可选菜单项的勾选状态：`null` 为普通动作项；`false` 为未勾选可选态；`true` 为已勾选态（渲染尾部对勾并写入无障碍选中语义）。
+     * - [trailingText] 用于展示轻量尾部辅助信息（如快捷键、倍速或短状态），保持数据类不可变与重组稳定。
+     */
     @Immutable
     data class Item(
         val label: String,
@@ -78,6 +88,8 @@ sealed interface KlickPopupMenuEntry {
         val highlighted: Boolean = false,
         val destructive: Boolean = false,
         val dismissOnClick: Boolean = true,
+        val selected: Boolean? = null,
+        val trailingText: String? = null,
     ) : KlickPopupMenuEntry
 
     @Immutable
@@ -85,6 +97,9 @@ sealed interface KlickPopupMenuEntry {
 
     data object Divider : KlickPopupMenuEntry
 }
+
+internal fun resolveKlickPopupMenuTrailingText(trailingText: String?): String? =
+    trailingText?.trim()?.takeIf { it.isNotEmpty() }
 
 @Immutable
 data class KlickPopupMenuGroup(
@@ -433,6 +448,13 @@ private fun KlickPopupMenuEntryRow(
                 else -> colors.onSurface
             }
 
+            val resolvedTrailingText = resolveKlickPopupMenuTrailingText(entry.trailingText)
+            val mutedContentColor = when {
+                !entry.enabled -> colors.onSurfaceDisabled
+                entry.highlighted || entry.destructive -> rowContentColor.copy(alpha = 0.8f)
+                else -> colors.onSurfaceMuted
+            }
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -440,6 +462,15 @@ private fun KlickPopupMenuEntryRow(
                     .then(
                         if (entry.enabled && isFocused) {
                             Modifier.border(width = 2.dp, color = colors.outlineFocus)
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .then(
+                        if (entry.selected != null) {
+                            Modifier.semantics {
+                                selected = entry.selected
+                            }
                         } else {
                             Modifier
                         },
@@ -474,7 +505,11 @@ private fun KlickPopupMenuEntryRow(
                 ) {
                     KlickText(
                         text = entry.label,
-                        style = if (entry.highlighted) KlickTextStyle.LabelLarge else KlickTextStyle.BodyMedium,
+                        style = if (entry.highlighted || entry.selected == true) {
+                            KlickTextStyle.LabelLarge
+                        } else {
+                            KlickTextStyle.BodyMedium
+                        },
                         color = rowContentColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -483,16 +518,55 @@ private fun KlickPopupMenuEntryRow(
                         KlickText(
                             text = entry.supportingText,
                             style = KlickTextStyle.LabelSmall,
-                            color = if (!entry.enabled) {
-                                colors.onSurfaceMuted
-                            } else if (entry.highlighted || entry.destructive) {
-                                rowContentColor.copy(alpha = 0.8f)
-                            } else {
-                                colors.onSurfaceMuted
-                            },
+                            color = mutedContentColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
+                    }
+                }
+                if (resolvedTrailingText != null) {
+                    Spacer(modifier = Modifier.width(spacing.gutterSm))
+                    KlickText(
+                        text = resolvedTrailingText,
+                        style = KlickTextStyle.LabelSmall,
+                        color = mutedContentColor,
+                        fontFeatureSettings = "tnum",
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+                if (entry.selected != null) {
+                    Spacer(modifier = Modifier.width(spacing.gutterSm))
+                    if (entry.selected) {
+                        if (entry.enabled && !entry.highlighted && !entry.destructive) {
+                            Box(
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .background(color = accentColor, shape = CircleShape)
+                                    .border(
+                                        width = KlickTheme.elevation.borderWidth,
+                                        color = colors.borderColorFor(accentColor),
+                                        shape = CircleShape,
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                KlickIcon(
+                                    imageVector = KlickIcons.Check,
+                                    contentDescription = null,
+                                    tint = colors.contentColorFor(accentColor),
+                                    modifier = Modifier.size(12.dp),
+                                )
+                            }
+                        } else {
+                            KlickIcon(
+                                imageVector = KlickIcons.Check,
+                                contentDescription = null,
+                                tint = rowContentColor,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    } else {
+                        Spacer(modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -522,18 +596,37 @@ private fun KlickPopupMenuPreviewContent(darkTheme: Boolean) {
         val entries = flattenKlickPopupMenuGroups(
             listOf(
                 KlickPopupMenuGroup(
+                    title = "Playback Speed",
+                    items = listOf(
+                        KlickPopupMenuEntry.Item(
+                            label = "Normal",
+                            selected = false,
+                            trailingText = "1.0x",
+                            onClick = {},
+                        ),
+                        KlickPopupMenuEntry.Item(
+                            label = "Fast",
+                            selected = true,
+                            trailingText = "1.5x",
+                            onClick = {},
+                        ),
+                    ),
+                ),
+                KlickPopupMenuGroup(
                     title = "Actions",
                     items = listOf(
                         KlickPopupMenuEntry.Item(
                             label = "Edit Preset",
                             icon = KlickIcons.Edit,
                             highlighted = true,
+                            trailingText = "Ctrl+E",
                             onClick = {},
                         ),
                         KlickPopupMenuEntry.Item(
                             label = "Duplicate",
                             icon = KlickIcons.ContentCopy,
                             supportingText = "Create copy in workspace",
+                            trailingText = "Ctrl+D",
                             onClick = {},
                         ),
                         KlickPopupMenuEntry.Item(

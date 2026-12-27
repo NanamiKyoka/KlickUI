@@ -97,4 +97,5 @@
     <string name="klick_color_swatch_desc">当前颜色 %1$s</string>
     <string name="klick_badge_dot_desc">有新通知</string>
     <string name="klick_badge_count_desc">%1$s 条通知</string>
+    <string name="klick_chip_trailing_action">标签操作</string>
 </resources>
