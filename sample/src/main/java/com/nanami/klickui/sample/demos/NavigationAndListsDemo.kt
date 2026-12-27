@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -62,13 +64,17 @@ import com.nanami.klickui.components.lists.rememberKlickSwipeActionState
 import com.nanami.klickui.components.navigation.KlickBottomActionItem
 import com.nanami.klickui.components.navigation.KlickBottomActionMenu
 import com.nanami.klickui.components.navigation.KlickBottomBarItem
+import com.nanami.klickui.components.navigation.KlickDrawerSide
 import com.nanami.klickui.components.navigation.KlickFloatingBottomBar
+import com.nanami.klickui.components.navigation.KlickNavigationDrawer
+import com.nanami.klickui.components.navigation.KlickNavigationDrawerItem
 import com.nanami.klickui.components.navigation.KlickScaffold
 import com.nanami.klickui.components.navigation.KlickSearchBar
 import com.nanami.klickui.components.navigation.KlickSearchSuggestion
 import com.nanami.klickui.components.navigation.KlickTabRow
 import com.nanami.klickui.components.navigation.KlickTopBar
 import com.nanami.klickui.components.navigation.KlickTopBarMode
+import com.nanami.klickui.components.navigation.rememberKlickNavigationDrawerState
 import com.nanami.klickui.components.overlays.KlickToastTone
 import com.nanami.klickui.components.overlays.rememberKlickToastHostState
 import com.nanami.klickui.components.preferences.KlickListPreferenceRow
@@ -795,7 +801,7 @@ fun NavigationAndListsDemo(
                                 }
                             }
                             item {
-                                DemoSection(title = "KlickScaffold 页面骨架") {
+                                DemoSection(title = "KlickNavigationDrawer 双侧侧边抽屉与骨架协同") {
                                     KlickSurface(
                                         modifier = Modifier.fillMaxWidth(),
                                         contentPadding = PaddingValues(spacing.gutterLg),
@@ -809,9 +815,9 @@ fun NavigationAndListsDemo(
                                                 modifier = Modifier.weight(1f),
                                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                                             ) {
-                                                KlickText(text = "完整页面骨架示例", style = KlickTextStyle.TitleMedium)
+                                                KlickText(text = "双侧抽屉 + KlickScaffold 全屏演示", style = KlickTextStyle.TitleMedium)
                                                 KlickText(
-                                                    text = "包含 TopBar、悬浮底栏、FAB 自动避让与 ToastHost",
+                                                    text = "支持 Start 主目录 / End 筛选面板、边缘滑动、遮罩点击、BackHandler 与焦点隔离",
                                                     style = KlickTextStyle.LabelSmall,
                                                     muted = true,
                                                 )
@@ -848,62 +854,183 @@ fun NavigationAndListsDemo(
 private fun ScaffoldPreviewOverlay(onClose: () -> Unit) {
     val spacing = KlickTheme.spacing
     val toastState = rememberKlickToastHostState()
+    val drawerState = rememberKlickNavigationDrawerState()
     val scope = rememberCoroutineScope()
     var tab by remember { mutableIntStateOf(0) }
+    var activeFolder by remember { mutableStateOf("全部作品") }
+    var onlyCached by remember { mutableStateOf(false) }
 
-    KlickScaffold(
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            Box(modifier = Modifier.statusBarsPadding()) {
-                KlickTopBar(
-                    title = "KlickScaffold",
-                    onNavigateBack = onClose,
-                )
-            }
-        },
-        bottomBar = {
-            Box(modifier = Modifier.navigationBarsPadding()) {
-                KlickFloatingBottomBar(
-                    items = listOf(
-                        KlickBottomBarItem("目录", KlickIcons.Widgets),
-                        KlickBottomBarItem("文件", KlickIcons.GridView),
-                        KlickBottomBarItem("收藏", KlickIcons.Bookmark),
-                    ),
-                    selectedIndex = tab,
-                    onSelect = { tab = it },
-                )
-            }
-        },
-        floatingActionButton = {
-            KlickFloatingActionButton(
-                icon = KlickIcons.Add,
-                contentDescription = "新建",
-                accent = KlickAccent.Yellow,
-                onClick = {
-                    scope.launch {
-                        toastState.showToast("FAB 自动避让悬浮底栏", KlickToastTone.Success)
+    val folders = remember {
+        listOf(
+            Triple("全部作品", KlickIcons.Home, "48 项"),
+            Triple("本地收藏", KlickIcons.Folder, "12 项"),
+            Triple("图集相册", KlickIcons.Image, "19 项"),
+            Triple("偏好设置", KlickIcons.Settings, null),
+        )
+    }
+
+    KlickNavigationDrawer(
+        state = drawerState,
+        startDrawerContent = {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    KlickText(text = "主目录抽屉", style = KlickTextStyle.HeadlineMedium)
+                    KlickIconButton(
+                        icon = KlickIcons.Close,
+                        contentDescription = "关闭抽屉",
+                        size = 32.dp,
+                        iconSize = 18.dp,
+                        onClick = { scope.launch { drawerState.close() } },
+                    )
+                }
+                KlickDivider()
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterXs)) {
+                    folders.forEach { (name, icon, badgeText) ->
+                        KlickNavigationDrawerItem(
+                            label = name,
+                            icon = icon,
+                            selected = activeFolder == name,
+                            accent = KlickAccent.Yellow,
+                            badge = badgeText?.let { text ->
+                                { KlickStatusBadge(text = text, accent = KlickAccent.Mint) }
+                            },
+                            onClick = {
+                                activeFolder = name
+                                scope.launch {
+                                    drawerState.close()
+                                    toastState.showToast("已切换到：$name", KlickToastTone.Default)
+                                }
+                            },
+                        )
                     }
-                },
-            )
-        },
-        toastHostState = toastState,
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = spacing.pageMargin,
-                top = innerPadding.calculateTopPadding() + spacing.gutterXs,
-                end = spacing.pageMargin,
-                bottom = innerPadding.calculateBottomPadding(),
-            ),
-            verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
-        ) {
-            items((1..12).toList()) { idx ->
-                KlickListItem(
-                    headline = "骨架列表项 #$idx (Tab ${tab + 1})",
-                    supportingText = "返回手势或左上角关闭骨架预览",
-                    onClick = {},
+                }
+                Spacer(modifier = Modifier.weight(1f))
+                KlickButton(
+                    text = "退出全屏预览",
+                    variant = KlickButtonVariant.Surface,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onClose,
                 )
+            }
+        },
+        endDrawerContent = {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    KlickText(text = "筛选面板 (End)", style = KlickTextStyle.HeadlineMedium)
+                    KlickIconButton(
+                        icon = KlickIcons.Close,
+                        contentDescription = "关闭筛选",
+                        size = 32.dp,
+                        iconSize = 18.dp,
+                        onClick = { scope.launch { drawerState.close() } },
+                    )
+                }
+                KlickDivider()
+                KlickSettingRow(
+                    title = "仅看已缓存",
+                    subtitle = if (onlyCached) "已过滤未缓存项" else "显示全部条目",
+                    icon = KlickIcons.FilterList,
+                    accent = KlickAccent.Mint,
+                ) {
+                    KlickSwitch(
+                        checked = onlyCached,
+                        onCheckedChange = { onlyCached = it },
+                        checkedAccent = KlickAccent.Mint,
+                    )
+                }
+                KlickButton(
+                    text = "切换至 Start 抽屉",
+                    variant = KlickButtonVariant.Accent,
+                    accent = KlickAccent.Blue,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { scope.launch { drawerState.open(KlickDrawerSide.Start) } },
+                )
+            }
+        },
+    ) {
+        KlickScaffold(
+            contentWindowInsets = WindowInsets(0),
+            topBar = {
+                Box(modifier = Modifier.statusBarsPadding()) {
+                    KlickTopBar(
+                        title = activeFolder,
+                        onNavigateBack = onClose,
+                        actions = {
+                            KlickIconButton(
+                                icon = KlickIcons.Menu,
+                                contentDescription = "打开主目录抽屉",
+                                onClick = { scope.launch { drawerState.toggle(KlickDrawerSide.Start) } },
+                            )
+                            KlickIconButton(
+                                icon = KlickIcons.FilterList,
+                                contentDescription = "打开右侧筛选抽屉",
+                                onClick = { scope.launch { drawerState.toggle(KlickDrawerSide.End) } },
+                            )
+                        },
+                    )
+                }
+            },
+            bottomBar = {
+                Box(modifier = Modifier.navigationBarsPadding()) {
+                    KlickFloatingBottomBar(
+                        items = listOf(
+                            KlickBottomBarItem("目录", KlickIcons.Widgets),
+                            KlickBottomBarItem("文件", KlickIcons.Folder),
+                            KlickBottomBarItem("收藏", KlickIcons.Bookmark),
+                        ),
+                        selectedIndex = tab,
+                        onSelect = { tab = it },
+                    )
+                }
+            },
+            floatingActionButton = {
+                KlickFloatingActionButton(
+                    icon = KlickIcons.Add,
+                    contentDescription = "新建",
+                    accent = KlickAccent.Yellow,
+                    onClick = {
+                        scope.launch {
+                            toastState.showToast("支持左右边缘滑动或顶栏按钮打开双侧抽屉", KlickToastTone.Success)
+                        }
+                    },
+                )
+            },
+            toastHostState = toastState,
+        ) { innerPadding ->
+            val itemsToShow = remember(onlyCached) {
+                (1..12).filter { !onlyCached || it % 2 == 0 }
+            }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = spacing.pageMargin,
+                    top = innerPadding.calculateTopPadding() + spacing.gutterXs,
+                    end = spacing.pageMargin,
+                    bottom = innerPadding.calculateBottomPadding(),
+                ),
+                verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+            ) {
+                items(itemsToShow) { idx ->
+                    KlickListItem(
+                        headline = "$activeFolder · 条目 #$idx (Tab ${tab + 1})",
+                        supportingText = "左/右边缘向内滑动可拉出双侧抽屉，返回键优先关闭抽屉",
+                        onClick = {},
+                    )
+                }
             }
         }
     }

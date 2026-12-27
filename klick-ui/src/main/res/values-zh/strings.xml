@@ -2,6 +2,8 @@
     <string name="klick_navigate_back">返回</string>
     <string name="klick_close">关闭</string>
     <string name="klick_close_drawer">关闭抽屉</string>
+    <string name="klick_start_drawer">导航抽屉</string>
+    <string name="klick_end_drawer">侧边面板</string>
     <string name="klick_confirm">确认</string>
     <string name="klick_cancel">取消</string>
     <string name="klick_delete">删除</string>

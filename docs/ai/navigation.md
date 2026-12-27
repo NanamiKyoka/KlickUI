@@ -7,6 +7,7 @@
 | Top bar with dynamic Title / Search / Multi-select switching | Multi-mode `KlickTopBar(mode = ...)` | Stacking 3 bars manually | Animates transitions between `KlickTopBarMode.{Title,Search,Action}` inside `KlickShadowSafeAnimatedContent` |
 | Inline search input + suggestions list in page body | `KlickSearchBar` | `KlickSearchTopBar` | `KlickSearchBar` sits in body and supports inline `suggestions`; `KlickSearchTopBar` replaces the top bar with a leading back/close button and `autoFocus = true` |
 | Primary app navigation (phone vs tablet/wide) | `KlickFloatingBottomBar` / `KlickNavigationRail` | `KlickBottomActionMenu` | Bottom bar & rail switch top-level tabs (`selectedIndex`); `KlickBottomActionMenu` is a contextual multi-select batch action dock with automatic overflow `KlickPopupMenu` |
+| Modal side navigation / filter panel (Start & End) | `KlickNavigationDrawer` + `KlickNavigationDrawerItem` | `KlickBottomDrawer` (`overlays`) | Slides horizontally from Start and/or End edge with edge-swipe, BackHandler, focus trap, and `rememberSaveable` state; wrap `KlickScaffold` inside `KlickNavigationDrawer` |
 | Flat underline page tabs vs shadowed segmented pill | `KlickTabRow` | `KlickSegmentedControl` (`controls`) | `KlickTabRow` is flat (`shadowEnabled = false`, 4.dp bottom indicator bar, `List<String>`); `KlickSegmentedControl` is a shadowed sliding capsule (`List<T>`) |
 
 ---
@@ -116,6 +117,7 @@ fun MultiModeChrome(selectedCount: Int, onClearSelection: () -> Unit, onDelete: 
 - **`KlickSearchBar` suggestions require BOTH flags**: Suggestions render **only** when `showSuggestions = true && suggestions.isNotEmpty()`. Suggestions expand **inline** inside the `Column` (pushing sibling content down, not a floating `Popup`), and clicking a suggestion invokes `onSuggestionClick` without mutating `query` or closing suggestions.
 - **`KlickSearchTopBar` / multi-mode `KlickTopBar` `autoFocus`**: Both default `autoFocus` / `searchAutoFocus = true` (immediately pops IME keyboard upon entering Search mode). Pass `false` when entering Search programmatically without wanting the keyboard.
 - **`KlickBottomActionMenu` overflow**: Items beyond `maxVisibleActions` (or available width `/ 64.dp`) automatically move into an anchored `KlickPopupMenu`; `KlickBottomActionItem.supportingText` is shown **only** when the item is in the overflow popup.
+- **`KlickNavigationDrawer` missing-side & insets contract**: Opening/toggling or edge-dragging a side whose `startDrawerContent` / `endDrawerContent` is `null` safely no-ops. Wrap `KlickScaffold` inside `KlickNavigationDrawer` so the drawer covers system bars and top/bottom chrome; pass `drawerWindowInsets = WindowInsets(0)` when embedded inside a container that already consumed system-bar insets.
 
 <!-- AUTO-API:START -->
 ## Public API (`com.nanami.klickui.components.navigation`)
@@ -163,6 +165,80 @@ fun KlickFloatingBottomBar(
     modifier: Modifier = Modifier,
     visible: Boolean = true,
     activeIndicatorColor: Color? = null,
+)
+```
+
+### `KlickNavigationDrawer.kt`
+```kotlin
+enum class KlickDrawerSide { Start, End }
+
+enum class KlickDrawerValue { Closed, StartOpen, EndOpen }
+
+@Stable
+class KlickNavigationDrawerState(
+    initialValue: KlickDrawerValue = KlickDrawerValue.Closed,
+) {
+    var currentValue: KlickDrawerValue // private set
+    var targetValue: KlickDrawerValue // private set
+    var isDragging: Boolean // private set
+    var activeSide: KlickDrawerSide? // private set
+    val offsetPx: Float
+    val openFraction: Float
+    val isOpen: Boolean
+    val isStartOpen: Boolean
+    val isEndOpen: Boolean
+    val isAnimationRunning: Boolean
+    suspend fun open(side: KlickDrawerSide = KlickDrawerSide.Start)
+    suspend fun openStart()
+    suspend fun openEnd()
+    suspend fun close()
+    suspend fun toggle(side: KlickDrawerSide = KlickDrawerSide.Start)
+    suspend fun snapTo(target: KlickDrawerValue)
+
+    companion object {
+        val Saver: Saver<KlickNavigationDrawerState, String>
+    }
+}
+
+@Composable
+fun rememberKlickNavigationDrawerState(
+    initialValue: KlickDrawerValue = KlickDrawerValue.Closed,
+): KlickNavigationDrawerState
+
+@Composable
+fun KlickNavigationDrawer(
+    modifier: Modifier = Modifier,
+    state: KlickNavigationDrawerState = rememberKlickNavigationDrawerState(),
+    startDrawerContent: (@Composable ColumnScope.() -> Unit)? = null,
+    endDrawerContent: (@Composable ColumnScope.() -> Unit)? = null,
+    drawerWidth: Dp = 304.dp,
+    maxDrawerWidthFraction: Float = 0.85f,
+    edgeDragWidth: Dp = 28.dp,
+    gesturesEnabled: Boolean = true,
+    closeOnScrimClick: Boolean = true,
+    closeOnBackPress: Boolean = true,
+    scrimColor: Color = KlickTheme.colors.scrim,
+    drawerContainerColor: Color = KlickTheme.colors.surfaceElevated,
+    drawerBorderColor: Color = KlickTheme.colors.outline,
+    shadowEnabled: Boolean = true,
+    drawerWindowInsets: WindowInsets = WindowInsets.systemBars,
+    drawerContentPadding: PaddingValues = PaddingValues(KlickTheme.spacing.gutterLg),
+    startDrawerPaneTitle: String? = null,
+    endDrawerPaneTitle: String? = null,
+    content: @Composable () -> Unit,
+)
+
+@Composable
+fun KlickNavigationDrawerItem(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    supportingText: String? = null,
+    badge: (@Composable () -> Unit)? = null,
+    accent: KlickAccent = KlickAccent.Primary,
+    enabled: Boolean = true,
 )
 ```
 
