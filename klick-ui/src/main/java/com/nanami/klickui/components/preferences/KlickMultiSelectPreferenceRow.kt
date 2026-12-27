@@ -32,7 +32,7 @@ internal fun <T> formatKlickMultiSelectSummary(
     selectedOptions: Set<T>,
     optionLabel: (T) -> String,
     emptySummary: String,
-    separator: String = "、",
+    separator: String = ", ",
     summaryFormatter: ((List<T>) -> String)? = null,
 ): String {
     val orderedSelected = options.filter { selectedOptions.contains(it) }
@@ -95,7 +95,7 @@ fun <T> KlickMultiSelectPreferenceRow(
     optionSubtitle: ((T) -> String?)? = null,
     subtitle: String? = null,
     summaryFormatter: ((List<T>) -> String)? = null,
-    summarySeparator: String = "、",
+    summarySeparator: String? = null,
     emptySummary: String? = null,
     dialogTitle: String = title,
     confirmText: String? = null,
@@ -117,12 +117,13 @@ fun <T> KlickMultiSelectPreferenceRow(
     }
 
     val resolvedEmptySummary = emptySummary ?: stringResource(R.string.klick_none_selected)
+    val resolvedSeparator = summarySeparator ?: stringResource(R.string.klick_list_separator)
     val selectedSummary = formatKlickMultiSelectSummary(
         options = options,
         selectedOptions = selectedOptions,
         optionLabel = optionLabel,
         emptySummary = resolvedEmptySummary,
-        separator = summarySeparator,
+        separator = resolvedSeparator,
         summaryFormatter = summaryFormatter,
     )
     val hasStaticSubtitle = !subtitle.isNullOrBlank()

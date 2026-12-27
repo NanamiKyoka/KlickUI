@@ -98,4 +98,12 @@
     <string name="klick_badge_dot_desc">有新通知</string>
     <string name="klick_badge_count_desc">%1$s 条通知</string>
     <string name="klick_chip_trailing_action">标签操作</string>
+    <string name="klick_list_separator">、</string>
+    <string name="klick_palette_klick_yellow">电光黄</string>
+    <string name="klick_palette_cobalt_blue">宝蓝</string>
+    <string name="klick_palette_neon_mint">薄荷绿</string>
+    <string name="klick_palette_coral_pop">珊瑚红</string>
+    <string name="klick_palette_electric_violet">电光紫</string>
+    <string name="klick_palette_soft_sage">鼠尾草</string>
+    <string name="klick_palette_ink_mono">极简墨</string>
 </resources>

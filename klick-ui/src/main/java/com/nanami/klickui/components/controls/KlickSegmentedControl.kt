@@ -1,8 +1,13 @@
 package com.nanami.klickui.components.controls
 
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -12,13 +17,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,14 +52,30 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.nanami.klickui.components.foundation.KlickIcon
 import com.nanami.klickui.components.foundation.KlickSurface
 import com.nanami.klickui.components.foundation.KlickText
 import com.nanami.klickui.components.foundation.KlickTextStyle
 import com.nanami.klickui.components.foundation.rememberKlickPressProgress
+import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickMotion
 import com.nanami.klickui.theme.KlickTheme
 import kotlinx.coroutines.launch
+
+internal fun <T> toggleKlickSegmentedOption(
+    selectedOptions: Set<T>,
+    option: T,
+): Set<T> = if (selectedOptions.contains(option)) {
+    selectedOptions - option
+} else {
+    selectedOptions + option
+}
+
+internal fun <T> resolveKlickMultiSegmentedSelection(
+    options: List<T>,
+    selectedOptions: Set<T>,
+): Set<T> = options.filterTo(linkedSetOf()) { selectedOptions.contains(it) }
 
 private data class SegmentBounds(
     val x: Float,
@@ -235,6 +260,178 @@ private fun KlickSegmentedSlot(
     }
 }
 
+@Composable
+fun <T> KlickMultiSegmentedControl(
+    options: List<T>,
+    selectedOptions: Set<T>,
+    onToggleOption: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    optionLabel: (T) -> String = { it.toString() },
+    accent: KlickAccent = KlickAccent.Primary,
+    shape: Shape = CircleShape,
+    showCheckIcon: Boolean = true,
+    enabled: Boolean = true,
+) {
+    if (options.isEmpty()) return
+
+    val colors = KlickTheme.colors
+    val elevation = KlickTheme.elevation
+    val activeSelection = resolveKlickMultiSegmentedSelection(options, selectedOptions)
+    val accentColor = accent.resolve(colors)
+    val borderColor = if (enabled) colors.outline else colors.outlineDisabled
+
+    KlickSurface(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(44.dp),
+        shape = shape,
+        backgroundColor = if (enabled) colors.surface else colors.disabledContainer,
+        contentColor = if (enabled) colors.onSurface else colors.onSurfaceDisabled,
+        borderColor = borderColor,
+        shadowEnabled = enabled,
+        enabled = enabled,
+        contentPadding = PaddingValues(0.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            options.forEachIndexed { index, option ->
+                KlickMultiSegmentedSlot(
+                    label = optionLabel(option),
+                    index = index,
+                    isSelected = activeSelection.contains(option),
+                    showCheckIcon = showCheckIcon,
+                    enabled = enabled,
+                    accentColor = accentColor,
+                    onToggle = { onToggleOption(option) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
+                if (index < options.lastIndex) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .width(elevation.borderWidth)
+                            .background(borderColor),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun KlickMultiSegmentedSlot(
+    label: String,
+    index: Int,
+    isSelected: Boolean,
+    showCheckIcon: Boolean,
+    enabled: Boolean,
+    accentColor: Color,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = KlickTheme.colors
+    val spacing = KlickTheme.spacing
+    val interactionSource = remember(index) { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
+    val pressProgress = rememberKlickPressProgress(
+        interactionSource = interactionSource,
+        enabled = enabled,
+        pressDownSpec = KlickMotion.navItemPressSpec(),
+        pressReleaseSpec = KlickMotion.pressReleaseSpec(),
+    )
+
+    val targetBackground = when {
+        !enabled && isSelected -> colors.surfaceSubtle
+        !enabled -> colors.disabledContainer
+        isSelected -> accentColor
+        else -> colors.surface
+    }
+    val targetContent = when {
+        !enabled -> colors.onSurfaceDisabled
+        isSelected -> colors.contentColorFor(accentColor)
+        else -> colors.onSurfaceMuted
+    }
+    val cellBackground by animateColorAsState(
+        targetValue = targetBackground,
+        animationSpec = KlickMotion.stateSwitchSpec(),
+        label = "klickMultiSegmentBg",
+    )
+    val contentColor by animateColorAsState(
+        targetValue = targetContent,
+        animationSpec = KlickMotion.stateSwitchSpec(),
+        label = "klickMultiSegmentFg",
+    )
+
+    Box(
+        modifier = modifier
+            .background(cellBackground)
+            .then(
+                if (enabled && isFocused) {
+                    Modifier.border(width = 2.dp, color = colors.outlineFocus)
+                } else {
+                    Modifier
+                },
+            )
+            .toggleable(
+                value = isSelected,
+                enabled = enabled,
+                role = Role.Checkbox,
+                interactionSource = interactionSource,
+                indication = null,
+                onValueChange = { onToggle() },
+            )
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            modifier = Modifier.graphicsLayer {
+                val pressScale = if (enabled) 1f - 0.04f * pressProgress.value else 1f
+                scaleX = pressScale
+                scaleY = pressScale
+            },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            AnimatedVisibility(
+                visible = showCheckIcon && isSelected,
+                enter = fadeIn(animationSpec = KlickMotion.stateSwitchSpec()) +
+                    expandHorizontally(
+                        animationSpec = KlickMotion.stateSwitchSpec(),
+                        expandFrom = Alignment.Start,
+                    ),
+                exit = fadeOut(animationSpec = KlickMotion.stateSwitchSpec()) +
+                    shrinkHorizontally(
+                        animationSpec = KlickMotion.stateSwitchSpec(),
+                        shrinkTowards = Alignment.Start,
+                    ),
+                label = "klickMultiSegmentCheck",
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    KlickIcon(
+                        imageVector = KlickIcons.Check,
+                        contentDescription = null,
+                        tint = contentColor,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Spacer(modifier = Modifier.width(spacing.gutterXs))
+                }
+            }
+            KlickText(
+                text = label,
+                style = if (isSelected) KlickTextStyle.LabelLarge else KlickTextStyle.LabelMedium,
+                color = contentColor,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
 @Preview(name = "KlickSegmentedControl Light", showBackground = true)
 @Composable
 private fun KlickSegmentedControlLightPreview() {
@@ -276,6 +473,54 @@ private fun KlickSegmentedControlPreviewContent(darkTheme: Boolean) {
                 options = listOf("选项一", "选项二"),
                 selectedOption = "选项一",
                 onOptionSelected = {},
+                enabled = false,
+            )
+        }
+    }
+}
+
+@Preview(name = "KlickMultiSegmentedControl Light", showBackground = true)
+@Composable
+private fun KlickMultiSegmentedControlLightPreview() {
+    KlickMultiSegmentedControlPreviewContent(darkTheme = false)
+}
+
+@Preview(
+    name = "KlickMultiSegmentedControl Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+)
+@Composable
+private fun KlickMultiSegmentedControlDarkPreview() {
+    KlickMultiSegmentedControlPreviewContent(darkTheme = true)
+}
+
+@Composable
+private fun KlickMultiSegmentedControlPreviewContent(darkTheme: Boolean) {
+    KlickTheme(darkTheme = darkTheme) {
+        Column(
+            modifier = Modifier
+                .background(KlickTheme.colors.canvas)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            KlickMultiSegmentedControl(
+                options = listOf("JPG", "PNG", "WebP"),
+                selectedOptions = setOf("JPG", "WebP"),
+                onToggleOption = {},
+            )
+            KlickMultiSegmentedControl(
+                options = listOf("周一", "周三", "周五", "周日"),
+                selectedOptions = setOf("周一", "周五"),
+                onToggleOption = {},
+                accent = KlickAccent.Mint,
+                shape = KlickTheme.shapes.medium,
+                showCheckIcon = false,
+            )
+            KlickMultiSegmentedControl(
+                options = listOf("选项一", "选项二"),
+                selectedOptions = setOf("选项一"),
+                onToggleOption = {},
                 enabled = false,
             )
         }

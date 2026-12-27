@@ -72,12 +72,22 @@ class KlickPhaseFourPreferenceTest {
         val unorderedSelection = linkedSetOf("C", "A")
 
         assertEquals(
+            "A, C",
+            formatKlickMultiSelectSummary(
+                options = options,
+                selectedOptions = unorderedSelection,
+                optionLabel = { it },
+                emptySummary = "未选择",
+            ),
+        )
+        assertEquals(
             "A、C",
             formatKlickMultiSelectSummary(
                 options = options,
                 selectedOptions = unorderedSelection,
                 optionLabel = { it },
                 emptySummary = "未选择",
+                separator = "、",
             ),
         )
         assertEquals(
@@ -146,6 +156,10 @@ class KlickPhaseFourPreferenceTest {
     fun themePalettePresetsConnectToColorEngineAndResolveSelection() {
         val presets = KlickThemePaletteDefaults.presets
         assertTrue(presets.size >= 5)
+        assertEquals(presets.size, presets.map { it.id }.distinct().size)
+        presets.forEach { preset ->
+            assertTrue("Missing labelRes for ${preset.id}", preset.labelRes != null)
+        }
 
         presets.forEach { preset ->
             listOf(

@@ -1,6 +1,7 @@
 package com.nanami.klickui.components.preferences
 
 import android.content.res.Configuration
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -66,6 +67,7 @@ data class KlickThemePalettePreset(
     val id: String,
     val label: String,
     val spec: KlickThemeSpec,
+    @param:StringRes val labelRes: Int? = null,
 ) {
     constructor(
         id: String,
@@ -73,6 +75,7 @@ data class KlickThemePalettePreset(
         brand: Color,
         canvasTint: Color? = null,
         accentStyle: KlickAccentStyle = KlickAccentStyle.Standard,
+        @StringRes labelRes: Int? = null,
     ) : this(
         id = id,
         label = label,
@@ -81,8 +84,21 @@ data class KlickThemePalettePreset(
             canvasTint = canvasTint,
             accentStyle = accentStyle,
         ),
+        labelRes = labelRes,
     )
 }
+
+internal fun resolveKlickThemePaletteLabel(
+    fallbackLabel: String,
+    localizedLabel: String?,
+): String = localizedLabel?.takeIf { it.isNotBlank() } ?: fallbackLabel
+
+@Composable
+fun KlickThemePalettePreset.resolvedLabel(): String =
+    resolveKlickThemePaletteLabel(
+        fallbackLabel = label,
+        localizedLabel = labelRes?.let { stringResource(it) },
+    )
 
 /**
  * 内置主题色板预设集合，直接对接 [KlickThemeSpec] 与色彩生成引擎。
@@ -92,47 +108,60 @@ object KlickThemePaletteDefaults {
     val presets: List<KlickThemePalettePreset> = listOf(
         KlickThemePalettePreset(
             id = "klick_yellow",
-            label = "电光黄",
+            label = "Electric Yellow",
             spec = KlickThemeSpec.Default,
+            labelRes = R.string.klick_palette_klick_yellow,
         ),
         KlickThemePalettePreset(
             id = "cobalt_blue",
-            label = "宝蓝",
+            label = "Cobalt Blue",
             brand = Color(0xFF3A86FF),
             canvasTint = Color(0xFF3A86FF),
+            labelRes = R.string.klick_palette_cobalt_blue,
         ),
         KlickThemePalettePreset(
             id = "neon_mint",
-            label = "薄荷绿",
+            label = "Neon Mint",
             brand = Color(0xFF2EC4B6),
             canvasTint = Color(0xFF2EC4B6),
+            labelRes = R.string.klick_palette_neon_mint,
         ),
         KlickThemePalettePreset(
             id = "coral_pop",
-            label = "珊瑚红",
+            label = "Coral Pop",
             brand = Color(0xFFFF6B6B),
             canvasTint = Color(0xFFFF6B6B),
+            labelRes = R.string.klick_palette_coral_pop,
         ),
         KlickThemePalettePreset(
             id = "electric_violet",
-            label = "电光紫",
+            label = "Electric Violet",
             brand = Color(0xFF9B5DE5),
             canvasTint = Color(0xFF9B5DE5),
+            labelRes = R.string.klick_palette_electric_violet,
         ),
         KlickThemePalettePreset(
             id = "soft_sage",
-            label = "鼠尾草",
+            label = "Soft Sage",
             brand = Color(0xFF52B788),
             canvasTint = Color(0xFF52B788),
             accentStyle = KlickAccentStyle.Soft,
+            labelRes = R.string.klick_palette_soft_sage,
         ),
         KlickThemePalettePreset(
             id = "ink_mono",
-            label = "极简墨",
+            label = "Ink Mono",
             brand = Color(0xFF1E1E1E),
             accentStyle = KlickAccentStyle.Monochrome,
+            labelRes = R.string.klick_palette_ink_mono,
         ),
     )
+
+    @Composable
+    fun localizedPresets(): List<KlickThemePalettePreset> = presets.map { preset ->
+        val resolved = preset.resolvedLabel()
+        if (resolved == preset.label) preset else preset.copy(label = resolved)
+    }
 }
 
 internal fun resolveKlickSelectedPaletteIndex(
@@ -272,7 +301,7 @@ private fun KlickThemePaletteRowContent(
     val spacing = KlickTheme.spacing
     val elevation = KlickTheme.elevation
 
-    val selectedLabel = presets.getOrNull(selectedIndex)?.label
+    val selectedLabel = presets.getOrNull(selectedIndex)?.resolvedLabel()
     val hasStaticSubtitle = !subtitle.isNullOrBlank()
     val headerSubtitle = if (hasStaticSubtitle) subtitle else selectedLabel
     val groupedContext = LocalKlickGroupedRowContext.current
@@ -503,7 +532,7 @@ private fun KlickThemePaletteCard(
             }
 
             KlickText(
-                text = preset.label,
+                text = preset.resolvedLabel(),
                 style = KlickTextStyle.LabelMedium,
                 color = if (enabled) previewColors.onSurface else hostColors.onSurfaceDisabled,
                 maxLines = 1,

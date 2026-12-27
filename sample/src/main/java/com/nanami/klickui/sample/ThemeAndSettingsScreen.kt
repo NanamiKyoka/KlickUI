@@ -111,13 +111,14 @@ fun ThemeAndSettingsScreen(
             Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
                 KlickSectionHeader(title = "主题与外观")
 
+                val palettePresets = KlickThemePaletteDefaults.localizedPresets()
                 KlickThemePaletteRow(
                     title = "主题色板预设",
-                    presets = KlickThemePaletteDefaults.presets,
+                    presets = palettePresets,
                     selectedSpec = currentSpec,
                     onSpecSelected = { spec ->
                         onApplyThemeSpec(spec)
-                        val label = KlickThemePaletteDefaults.presets
+                        val label = palettePresets
                             .firstOrNull { it.spec == spec }?.label ?: "自定义"
                         onShowToast("已切换色板：$label", KlickToastTone.Success)
                     },

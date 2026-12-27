@@ -98,4 +98,12 @@
     <string name="klick_badge_dot_desc">New notification</string>
     <string name="klick_badge_count_desc">%1$s notifications</string>
     <string name="klick_chip_trailing_action">Chip action</string>
+    <string name="klick_list_separator">", "</string>
+    <string name="klick_palette_klick_yellow">Electric Yellow</string>
+    <string name="klick_palette_cobalt_blue">Cobalt Blue</string>
+    <string name="klick_palette_neon_mint">Neon Mint</string>
+    <string name="klick_palette_coral_pop">Coral Pop</string>
+    <string name="klick_palette_electric_violet">Electric Violet</string>
+    <string name="klick_palette_soft_sage">Soft Sage</string>
+    <string name="klick_palette_ink_mono">Ink Mono</string>
 </resources>
