@@ -37,7 +37,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nanami.klickui.R
@@ -437,13 +436,12 @@ fun KlickAvatarGroup(
 
         layout(totalWidth, itemHeight) {
             placeables.forEachIndexed { index, placeable ->
-                val x = if (layoutDirection == LayoutDirection.Rtl) {
-                    totalWidth - placeable.width - index * stepPx
-                } else {
-                    index * stepPx
-                }
                 val y = ((itemHeight - placeable.height) / 2).coerceAtLeast(0)
-                placeable.placeRelative(x = x, y = y, zIndex = index.toFloat())
+                placeable.placeRelative(
+                    x = index * stepPx,
+                    y = y,
+                    zIndex = index.toFloat(),
+                )
             }
         }
     }

@@ -1068,6 +1068,7 @@ fun <T> KlickReorderableList(
     ),
     dragMode: KlickReorderDragMode = KlickReorderDragMode.HandleAndLongPress,
     enabled: Boolean = true,
+    itemEnabled: (index: Int, item: T) -> Boolean = { _, _ -> true },
     contentPadding: PaddingValues = PaddingValues(
         horizontal = KlickTheme.spacing.pageMargin,
         vertical = KlickTheme.spacing.gutterSm,
@@ -1081,14 +1082,15 @@ fun <T> KlickReorderableList(
     val layoutDirection = LocalLayoutDirection.current
     val elevation = KlickTheme.elevation
     val dragShadowMargin = if (showDragElevation) elevation.shadowOffset + 4.dp else elevation.shadowOffset
+    val liftMargin = if (showDragElevation) 2.dp else 0.dp
 
     SideEffect {
         state.listCanDragOverOverride = canDragOver
     }
 
     val safeContentPadding = PaddingValues(
-        start = contentPadding.calculateStartPadding(layoutDirection),
-        top = contentPadding.calculateTopPadding().coerceAtLeast(2.dp),
+        start = contentPadding.calculateStartPadding(layoutDirection).coerceAtLeast(liftMargin),
+        top = contentPadding.calculateTopPadding().coerceAtLeast(liftMargin),
         end = contentPadding.calculateEndPadding(layoutDirection).coerceAtLeast(dragShadowMargin),
         bottom = contentPadding.calculateBottomPadding().coerceAtLeast(dragShadowMargin),
     )
@@ -1109,7 +1111,7 @@ fun <T> KlickReorderableList(
                 itemKey = itemKey,
                 index = index,
                 itemCount = items.size,
-                enabled = enabled,
+                enabled = enabled && itemEnabled(index, item),
                 dragMode = dragMode,
                 itemShape = itemShape,
                 dragAccent = dragAccent,

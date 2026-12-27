@@ -344,6 +344,7 @@ fun <T> KlickReorderableList(
     state: KlickReorderableListState = rememberKlickReorderableListState(onMove = onMove, canDragOver = canDragOver),
     dragMode: KlickReorderDragMode = KlickReorderDragMode.HandleAndLongPress,
     enabled: Boolean = true,
+    itemEnabled: (index: Int, item: T) -> Boolean = { _, _ -> true },
     contentPadding: PaddingValues = PaddingValues(horizontal = KlickTheme.spacing.pageMargin, vertical = KlickTheme.spacing.gutterSm),
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(KlickTheme.spacing.gutterSm),
     itemShape: Shape = KlickTheme.shapes.medium,

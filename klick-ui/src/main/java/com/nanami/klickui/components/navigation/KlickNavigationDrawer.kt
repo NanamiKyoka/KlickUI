@@ -82,6 +82,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.hideFromAccessibility
@@ -892,7 +893,7 @@ fun KlickNavigationDrawer(
                     canFocus = false
                     onEnter = { cancelFocusChange() }
                 }
-                .semantics { hideFromAccessibility() }
+                .clearAndSetSemantics { hideFromAccessibility() }
         } else {
             Modifier
         }

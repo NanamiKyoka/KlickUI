@@ -720,6 +720,7 @@ fun NavigationAndListsDemo(
                                 } else {
                                     null
                                 },
+                                itemEnabled = { index, _ -> !lockFirstItem || index != 0 },
                                 dragMode = dragMode,
                                 dragAccent = KlickAccent.Yellow,
                                 modifier = Modifier.weight(1f),

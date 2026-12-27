@@ -57,6 +57,11 @@ internal fun resolveKlickColorPreferenceSummary(
     return custom ?: formatKlickHexColor(color = displayColor, includeAlpha = showAlpha)
 }
 
+internal fun shouldAnnounceKlickColorSwatch(
+    summary: String,
+    hexColor: String,
+): Boolean = !summary.contains(hexColor, ignoreCase = true)
+
 @Composable
 fun KlickColorPreferenceRow(
     title: String,
@@ -86,6 +91,7 @@ fun KlickColorPreferenceRow(
     }
 
     val displayColor = resolveKlickColorPreferenceDisplayColor(color = color, showAlpha = showAlpha)
+    val hexColor = formatKlickHexColor(color = displayColor, includeAlpha = showAlpha)
     val summary = resolveKlickColorPreferenceSummary(
         color = displayColor,
         showAlpha = showAlpha,
@@ -93,7 +99,11 @@ fun KlickColorPreferenceRow(
     )
     val hasStaticSubtitle = !subtitle.isNullOrBlank()
     val rowSubtitle = if (hasStaticSubtitle) subtitle else summary
-    val swatchDesc = stringResource(R.string.klick_color_swatch_desc, summary)
+    val swatchDesc = if (shouldAnnounceKlickColorSwatch(summary = summary, hexColor = hexColor)) {
+        stringResource(R.string.klick_color_swatch_desc, hexColor)
+    } else {
+        null
+    }
 
     KlickSettingRow(
         title = title,
@@ -164,7 +174,7 @@ private fun KlickColorPreferenceSwatch(
     color: Color,
     showAlpha: Boolean,
     enabled: Boolean,
-    contentDescription: String,
+    contentDescription: String?,
 ) {
     val colors = KlickTheme.colors
     val shape = KlickTheme.shapes.small
@@ -179,7 +189,13 @@ private fun KlickColorPreferenceSwatch(
             .size(24.dp)
             .clip(shape)
             .border(width = borderWidth, color = borderColor, shape = shape)
-            .semantics { this.contentDescription = contentDescription },
+            .then(
+                if (!contentDescription.isNullOrBlank()) {
+                    Modifier.semantics { this.contentDescription = contentDescription }
+                } else {
+                    Modifier
+                },
+            ),
     ) {
         Canvas(modifier = Modifier.size(24.dp)) {
             if (showAlpha && resolvedFill.alpha < 0.999f) {

@@ -4,7 +4,10 @@ import androidx.compose.ui.graphics.Color
 import com.nanami.klickui.components.preferences.resolveKlickColorPreferenceDisplayColor
 import com.nanami.klickui.components.preferences.resolveKlickColorPreferenceSummary
 import com.nanami.klickui.components.preferences.resolveKlickSliderPreferenceValue
+import com.nanami.klickui.components.preferences.shouldAnnounceKlickColorSwatch
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class KlickSliderAndColorPreferenceTest {
@@ -40,5 +43,10 @@ class KlickSliderAndColorPreferenceTest {
             "#3A86FF",
             resolveKlickColorPreferenceSummary(translucent, showAlpha = false) { "   " },
         )
+
+        // Swatch omits redundant TalkBack description when summary already contains the hex value
+        assertFalse(shouldAnnounceKlickColorSwatch(summary = "#3A86FF", hexColor = "#3A86FF"))
+        assertFalse(shouldAnnounceKlickColorSwatch(summary = "Brand (#3a86ff)", hexColor = "#3A86FF"))
+        assertTrue(shouldAnnounceKlickColorSwatch(summary = "Cobalt Blue", hexColor = "#3A86FF"))
     }
 }
