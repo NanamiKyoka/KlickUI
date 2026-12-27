@@ -15,6 +15,7 @@
 | :--- | :--- | :--- | :--- |
 | Persistent inline page alert | `KlickBanner` | `KlickToastBanner` (`overlays`) | `KlickBanner` is full-width inline (`surface` + 6.dp left tone stripe, optional `title`, `visible = true` default, 5 tones incl. `Info`/`Neutral`); `KlickToastBanner` is a compact floating overlay (`visible` required, solid tone bg, no `title`) |
 | Neutral tool grid tile with centered icon | `KlickToolGridCard` | `KlickBentoCard` (`foundation`) | `KlickToolGridCard` has neutral `surface` card, centered `40.dp` icon badge, **required `accent`**, `onLongClick`, optional `badge` slot; `KlickBentoCard` is full-accent background |
+| Horizontal snap carousel for Hero / Multi-browse cards | `KlickCarousel` | Raw `LazyRow` / `HorizontalPager` | Built on `LazyRow` + `rememberSnapFlingBehavior` with `Hero`/`MultiBrowse`/`Uncontained` width sizing, `itemAspectRatio`/`itemHeight`, `KlickCarouselItemInfo.focalProgress`, optional page indicator, and automatic `>= shadowOffset` `end`/`bottom` hard-shadow padding |
 | Linear vs circular progress (determinate & indeterminate) | `KlickProgressBar` / `KlickLoadingIndicator` | Mixing overloads | `KlickProgressBar(progress = ...)` is determinate linear (supports `segments`) and `KlickProgressBar()` is indeterminate linear; `KlickLoadingIndicator(progress = ...)` is determinate circular (with optional center `content` slot) and `KlickLoadingIndicator()` is indeterminate circular |
 
 ---
@@ -102,6 +103,38 @@ fun ContentFallback(loading: Boolean, onCreate: () -> Unit) {
 }
 ```
 
+### 5. `KlickCarousel` (Hero / Multi-browse Snap Carousel with Hard-Shadow Safety)
+```kotlin
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.nanami.klickui.components.display.*
+import com.nanami.klickui.components.foundation.*
+import com.nanami.klickui.theme.KlickAccent
+
+@Composable
+fun CarouselSample(titles: List<String>, onSelect: (String) -> Unit) {
+    val carouselState = rememberKlickCarouselState()
+    KlickCarousel(
+        items = titles,
+        state = carouselState,
+        style = KlickCarouselStyle.Hero,
+        key = { index, item -> "$index-$item" },
+        itemAspectRatio = 16f / 10f,
+        indicatorAccent = KlickAccent.Yellow,
+    ) { title, info ->
+        KlickSurface(
+            modifier = Modifier.fillMaxSize(),
+            onClick = { onSelect(title) },
+            contentPadding = PaddingValues(16.dp),
+        ) {
+            KlickText(text = "${info.index + 1}. $title", style = KlickTextStyle.TitleMedium)
+        }
+    }
+}
+```
+
 ---
 
 ## Do / Don't Pitfalls
@@ -121,6 +154,9 @@ fun ContentFallback(loading: Boolean, onCreate: () -> Unit) {
 - **`KlickAvatar` / `KlickAvatarGroup`**:
   - Fallback order is `content` → `name` initials → `fallbackIcon` (`KlickIcons.Person`). When `accent = null`, `name` hashes deterministically (case-insensitive) across the 6 KlickUI palette accents and always resolves high-contrast foreground text via `colors.contentColorFor(bg)`.
   - In `KlickAvatarGroup`, set `ringColor` to match the underlying card/canvas color (defaults to `KlickTheme.colors.surface`) for crisp hard cutout separation; `overlap` is clamped to `0.dp..(size * 0.6f)` and `maxVisible <= 0` safely renders only the `+N` overflow badge.
+- **`KlickCarousel` sizing, shadows & indicators**:
+  - `end` and `bottom` `contentPadding` (plus `start` in RTL) are automatically clamped to at least `KlickTheme.elevation.shadowOffset` so shadowed `KlickSurface` cards never clip while scrolling or pressing; do not wrap `itemContent` in `Modifier.clip(...)`.
+  - Valid positive `itemAspectRatio` (`width / height`) takes precedence over `itemHeight`. When `items.size == 1`, the card fills `100%` of available width and the page indicator hides automatically. When `items.size > maxIndicatorDots` (default `7`), dots automatically degrade to a compact `N / M` counter pill.
 
 <!-- AUTO-API:START -->
 ## Public API (`com.nanami.klickui.components.display`)
@@ -223,6 +259,58 @@ fun KlickBanner(
     onAction: (() -> Unit)? = null,
     onDismiss: (() -> Unit)? = null,
     visible: Boolean = true,
+)
+```
+
+### `KlickCarousel.kt`
+```kotlin
+enum class KlickCarouselStyle { Hero, MultiBrowse, Uncontained }
+
+@Immutable
+data class KlickCarouselItemInfo(
+    val index: Int,
+    val itemCount: Int,
+    val isFocused: Boolean,
+    val focalProgress: Float,
+    val itemWidth: Dp,
+)
+
+@Stable
+class KlickCarouselState(
+    val listState: LazyListState,
+) {
+    val currentIndex: Int
+    fun focalProgressFor(index: Int): Float
+    suspend fun animateScrollToItem(index: Int)
+    suspend fun scrollToItem(index: Int)
+}
+
+@Composable
+fun rememberKlickCarouselState(
+    initialIndex: Int = 0,
+): KlickCarouselState
+
+@Composable
+fun <T> KlickCarousel(
+    items: List<T>,
+    modifier: Modifier = Modifier,
+    state: KlickCarouselState = rememberKlickCarouselState(),
+    style: KlickCarouselStyle = KlickCarouselStyle.Hero,
+    key: ((index: Int, item: T) -> Any)? = null,
+    itemAspectRatio: Float? = null,
+    itemHeight: Dp = Dp.Unspecified,
+    preferredItemWidth: Dp = 240.dp,
+    heroWidthFraction: Float = 0.82f,
+    multiBrowseWidthFraction: Float = 0.62f,
+    itemSpacing: Dp = KlickTheme.spacing.gutterMd,
+    contentPadding: PaddingValues = PaddingValues(horizontal = KlickTheme.spacing.pageMargin),
+    snapEnabled: Boolean = true,
+    userScrollEnabled: Boolean = true,
+    showIndicator: Boolean = true,
+    maxIndicatorDots: Int = 7,
+    indicatorAccent: KlickAccent = KlickAccent.Primary,
+    onCurrentItemChanged: ((Int) -> Unit)? = null,
+    itemContent: @Composable BoxScope.(item: T, info: KlickCarouselItemInfo) -> Unit,
 )
 ```
 

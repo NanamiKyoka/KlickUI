@@ -32,6 +32,15 @@
     <string name="klick_more_options">更多选项</string>
     <string name="klick_split_menu_expanded">选项菜单已展开</string>
     <string name="klick_split_menu_collapsed">选项菜单已收起</string>
+    <string name="klick_fab_menu_open">展开快捷操作菜单</string>
+    <string name="klick_fab_menu_close">收起快捷操作菜单</string>
+    <string name="klick_fab_menu_expanded">快捷操作菜单已展开</string>
+    <string name="klick_fab_menu_collapsed">快捷操作菜单已收起</string>
+    <string name="klick_fab_menu_pane">快捷操作菜单</string>
+    <string name="klick_button_group_overflow_expanded">更多操作菜单已展开</string>
+    <string name="klick_button_group_overflow_collapsed">更多操作菜单已收起</string>
+    <string name="klick_carousel_page_status">第 %1$d 页，共 %2$d 页</string>
+    <string name="klick_carousel_go_to_page">切换到第 %1$d 页</string>
     <string name="klick_search_view_pane">搜索</string>
     <string name="klick_remove_history">移除搜索历史</string>
     <string name="klick_refreshing">正在刷新</string>

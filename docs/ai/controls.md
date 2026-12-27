@@ -6,6 +6,8 @@
 | :--- | :--- | :--- | :--- |
 | Primary / Secondary / Danger / Text action | `KlickButton` | `KlickSurface` + `KlickText` | 5 variants (`Primary`, `Accent`, `Surface`, `Destructive`, `Ghost`), `loading` spinner (auto-disables click), leading/trailing icons |
 | Primary action paired with secondary dropdown options | `KlickSplitButton` | `KlickButton` + `KlickIconButton` | Neo-Brutalist split shell with vertical seam divider, independent mechanical press & disable state per half, and built-in sibling `Box` anchoring for `KlickPopupMenu` (or custom `onMenuClick` overload) |
+| Grouped actions and mixed toggle buttons with overflow | `KlickButtonGroup` | `KlickSegmentedControl` / `KlickMultiSegmentedControl` | Natural-width mixed `Action` + `Toggle` buttons in `Standard` (spaced + checked pill morph) or `Connected` (shared border, vertical dividers, outer-only corners) mode with width-aware `KlickPopupMenu` overflow; segmented controls are equal-width state switchers |
+| Speed-dial FAB expanding a vertical stack of labeled actions | `KlickFabMenu` | `KlickFloatingActionButton` + `KlickPopupMenu` | Full-container overlay with dimmed scrim, mechanical staggered item reveal, rotating/swapping primary FAB (`closeIcon` or 45° rotation), `BackHandler` + Escape dismissal, and expanded/collapsed accessibility announcements |
 | Equal-width single-choice vs multi-choice segmented bar | `KlickSegmentedControl` / `KlickMultiSegmentedControl` | `KlickTabRow` (`navigation`) | `KlickSegmentedControl` is a shadowed sliding single-choice capsule (`T`); `KlickMultiSegmentedControl` supports multi-choice (`Set<T>`, independent highlights + optional checkmark, `Role.Checkbox`); `KlickTabRow` is a flat underline bar for page tabs |
 | Multi-option / compact form selector | `KlickDropdown` | `KlickPopupMenu` (`overlays`) | Built-in trigger field + label + selection state (`compact = true` for inline unit pickers); `KlickPopupMenu` is for action menus |
 | Binary toggle vs tri-state vs filter | `KlickSwitch` / `KlickCheckbox` / `KlickTriStateCheckbox` | Mixing state types | `KlickTriStateCheckbox` takes `ToggleableState` (use `KlickTriStateFilterState.toToggleableState()` + `KlickTriStateMark.Cross` for Include/Exclude filters) |
@@ -180,12 +182,65 @@ fun SplitButtonSample(onPublishNow: () -> Unit, onSaveDraft: () -> Unit) {
 }
 ```
 
+### 8. `KlickButtonGroup` (`Standard` / `Connected` Mixed Actions + Toggles with Overflow)
+```kotlin
+import androidx.compose.runtime.*
+import com.nanami.klickui.components.controls.*
+import com.nanami.klickui.icons.KlickIcons
+import com.nanami.klickui.theme.KlickAccent
+
+@Composable
+fun ButtonGroupSample(onExport: () -> Unit) {
+    var showGrid by remember { mutableStateOf(true) }
+    var showRuler by remember { mutableStateOf(false) }
+
+    KlickButtonGroup(
+        items = listOf(
+            KlickButtonGroupItem.Toggle("Grid", showGrid, { showGrid = it }, icon = KlickIcons.GridView),
+            KlickButtonGroupItem.Toggle("Ruler", showRuler, { showRuler = it }),
+            KlickButtonGroupItem.Action("Export", onExport, icon = KlickIcons.Download, highlighted = true),
+        ),
+        style = KlickButtonGroupStyle.Connected,
+        accent = KlickAccent.Mint,
+    )
+}
+```
+
+### 9. `KlickFabMenu` (Speed Dial Overlay Mounted in a Bounded `Box`)
+```kotlin
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import com.nanami.klickui.components.controls.*
+import com.nanami.klickui.icons.KlickIcons
+import com.nanami.klickui.theme.KlickAccent
+
+@Composable
+fun FabMenuSample(content: @Composable () -> Unit, onUpload: () -> Unit, onScan: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier = Modifier.fillMaxSize()) {
+        content()
+        KlickFabMenu(
+            expanded = expanded,
+            onExpandedChange = { expanded = it },
+            fabAccent = KlickAccent.Yellow,
+            items = listOf(
+                KlickFabMenuItem("Upload", KlickIcons.UploadFile, onUpload, accent = KlickAccent.Blue),
+                KlickFabMenuItem("Scan QR", KlickIcons.QrCodeScanner, onScan, accent = KlickAccent.Mint),
+            ),
+        )
+    }
+}
+```
+
 ---
 
 ## Do / Don't Pitfalls
 
 - **`KlickButton.accent`**: Ignored unless `variant = KlickButtonVariant.Accent`. Setting `loading = true` automatically disables clicks and replaces `leadingIcon` with a spinner (and hides `trailingIcon`).
 - **`KlickSplitButton` menu anchoring & independent halves**: The `menuEntries: List<KlickPopupMenuEntry>` overload manages expansion state internally and anchors `KlickPopupMenu` as a sibling inside its own `Box` (auto-disables the menu half when `menuEntries` is empty); use the `onMenuClick` + `menuExpanded` overload for custom sheets/popovers. `primaryEnabled` and `menuEnabled` disable each half independently, while `enabled = false` or `loading = true` disables both halves.
+- **`KlickButtonGroup` modes & overflow**: Mix `KlickButtonGroupItem.Action` (`Role.Button`) and `KlickButtonGroupItem.Toggle` (`Role.Checkbox`) freely in one `items` list; when horizontal width is insufficient (or `items.size > maxVisibleItems`), trailing items automatically move into an anchored `KlickPopupMenu` (toggle items preserve check state via `selected = item.checked` and stay open by default unless `dismissOverflowOnToggle = true`). In `Connected` mode, fixed-width modifiers (`fillMaxWidth()`) distribute width proportionally by each visible item's natural width so labels are not unexpectedly truncated.
+- **`KlickFabMenu` placement & icon behavior**: Mount `KlickFabMenu` as a top overlay sibling inside a bounded `Box` (e.g. root `Box(Modifier.fillMaxSize())` above `KlickScaffold`), NOT inside `KlickScaffold`'s small `floatingActionButton` slot (which would restrict the scrim bounds). Pass `windowInsets = WindowInsets.navigationBars` (or `WindowInsets.systemBars`) at screen root. Leave `closeIcon = null` to rotate `fabIcon` (such as `KlickIcons.Add`) by 45° on expand, or pass a distinct `closeIcon` (such as `KlickIcons.Close`) for a clean mechanical crossfade. Hard-shadow padding on `end`/`bottom` is enforced automatically.
 - **Slider color & formatter traps**:
   - `KlickSlider`, `KlickVerticalSlider` & `KlickRangeSlider` take `activeTrackColor: Color`, whereas `KlickLabeledSlider` takes `accent: KlickAccent`.
   - `KlickSlider` calls `value.coerceIn(valueRange.start, valueRange.endInclusive)` directly — passing an inverted `valueRange` throws `IllegalArgumentException`. `KlickVerticalSlider` maps bottom-to-top (`0f` at bottom, `1f` at top), normalizes range bounds, and consumes vertical pointer movement to avoid parent vertical scroll conflicts.
@@ -230,6 +285,61 @@ fun KlickButton(
     borderWidth: Dp? = null,
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
     interactionSource: MutableInteractionSource? = null,
+)
+```
+
+### `KlickButtonGroup.kt`
+```kotlin
+enum class KlickButtonGroupStyle { Standard, Connected }
+
+@Immutable
+sealed interface KlickButtonGroupItem {
+    val label: String
+    val icon: ImageVector? val contentDescription: String? val enabled: Boolean
+    val accent: KlickAccent? val supportingText: String? @Immutable
+
+    data class Action(
+        override val label: String,
+        val onClick: () -> Unit,
+        override val icon: ImageVector? = null,
+        override val contentDescription: String? = null,
+        override val enabled: Boolean = true,
+        override val accent: KlickAccent? = null,
+        val highlighted: Boolean = false,
+        val destructive: Boolean = false,
+        override val supportingText: String? = null,
+    ) : KlickButtonGroupItem
+
+    @Immutable
+    data class Toggle(
+        override val label: String,
+        val checked: Boolean,
+        val onCheckedChange: (Boolean) -> Unit,
+        override val icon: ImageVector? = null,
+        val checkedIcon: ImageVector? = null,
+        override val contentDescription: String? = null,
+        override val enabled: Boolean = true,
+        override val accent: KlickAccent? = null,
+        val showCheckIcon: Boolean = true,
+        override val supportingText: String? = null,
+    ) : KlickButtonGroupItem
+}
+
+@Composable
+fun KlickButtonGroup(
+    items: List<KlickButtonGroupItem>,
+    modifier: Modifier = Modifier,
+    style: KlickButtonGroupStyle = KlickButtonGroupStyle.Standard,
+    accent: KlickAccent = KlickAccent.Primary,
+    shape: CornerBasedShape = KlickTheme.shapes.medium,
+    checkedShape: Shape = CircleShape,
+    itemSpacing: Dp = KlickTheme.spacing.gutterSm,
+    minHeight: Dp = 42.dp,
+    maxVisibleItems: Int = Int.MAX_VALUE,
+    overflowIcon: ImageVector = KlickIcons.MoreVert,
+    overflowContentDescription: String? = null,
+    dismissOverflowOnToggle: Boolean = false,
+    enabled: Boolean = true,
 )
 ```
 
@@ -559,6 +669,46 @@ fun <T> KlickDropdown(
     enabled: Boolean = true,
     expanded: Boolean? = null,
     onExpandedChange: ((Boolean) -> Unit)? = null,
+)
+```
+
+### `KlickFabMenu.kt`
+```kotlin
+@Immutable
+data class KlickFabMenuItem(
+    val label: String,
+    val icon: ImageVector,
+    val onClick: () -> Unit,
+    val contentDescription: String? = null,
+    val accent: KlickAccent? = null,
+    val enabled: Boolean = true,
+    val dismissOnClick: Boolean = true,
+)
+
+@Composable
+fun KlickFabMenu(
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    items: List<KlickFabMenuItem>,
+    modifier: Modifier = Modifier,
+    fabIcon: ImageVector = KlickIcons.Add,
+    closeIcon: ImageVector? = null,
+    fabText: String? = null,
+    fabContentDescription: String? = null,
+    closeContentDescription: String? = null,
+    fabAccent: KlickAccent = KlickAccent.Primary,
+    expandedFabAccent: KlickAccent? = null,
+    itemAccent: KlickAccent? = null,
+    fabSize: Dp = 56.dp,
+    fabShape: Shape = KlickTheme.shapes.large,
+    itemShape: Shape = CircleShape,
+    fabAlignment: Alignment = Alignment.BottomEnd,
+    contentPadding: PaddingValues = PaddingValues(KlickTheme.spacing.pageMargin),
+    windowInsets: WindowInsets = WindowInsets(0),
+    scrimEnabled: Boolean = true,
+    dismissOnScrimClick: Boolean = true,
+    dismissOnBackPress: Boolean = true,
+    enabled: Boolean = true,
 )
 ```
 

@@ -75,10 +75,10 @@ object ShowcaseCatalog {
         CatalogCategoryEntry(
             category = ComponentCategory.BasicsAndButtons,
             title = "基础与按钮",
-            subtitle = "Surface、Button、FAB 与排版",
+            subtitle = "Surface、Button、按钮组与 FAB 菜单",
             icon = Icons.Outlined.SmartButton,
             accent = KlickAccent.Yellow,
-            keywords = listOf("surface", "button", "splitbutton", "split", "iconbutton", "swap", "fab", "extendedfab", "typography", "text", "iconbadge", "icons", "klickicons", "基础", "按钮", "分裂按钮", "下拉按钮", "折叠", "排版", "徽章", "图标"),
+            keywords = listOf("surface", "button", "buttongroup", "connected", "overflow", "splitbutton", "split", "iconbutton", "swap", "fab", "extendedfab", "fabmenu", "speeddial", "typography", "text", "iconbadge", "icons", "klickicons", "基础", "按钮", "按钮组", "连接按钮组", "溢出菜单", "分裂按钮", "下拉按钮", "悬浮菜单", "展开菜单", "折叠", "排版", "徽章", "图标"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.FormsAndControls,
@@ -99,18 +99,18 @@ object ShowcaseCatalog {
         CatalogCategoryEntry(
             category = ComponentCategory.OverlaysAndDialogs,
             title = "弹窗与浮层",
-            subtitle = "弹窗、抽屉、菜单与 Toast",
+            subtitle = "弹窗、全屏表单、抽屉与菜单",
             icon = Icons.Outlined.ViewAgenda,
             accent = KlickAccent.Coral,
-            keywords = listOf("alertdialog", "modaldialog", "bottomdrawer", "adaptivesheet", "persistentsheet", "tabbeddialog", "dropdown", "popupmenu", "toast", "弹窗", "抽屉", "菜单", "勾选菜单", "提示"),
+            keywords = listOf("alertdialog", "modaldialog", "fullscreendialog", "fullscreen", "bottomdrawer", "adaptivesheet", "persistentsheet", "tabbeddialog", "dropdown", "popupmenu", "toast", "弹窗", "全屏弹窗", "全屏表单", "抽屉", "菜单", "勾选菜单", "提示"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.LayoutAndCards,
             title = "布局与卡片",
-            subtitle = "Bento、列表行、折叠与滚轮",
+            subtitle = "Bento、轮播、列表行与滚轮",
             icon = Icons.Outlined.Dashboard,
             accent = KlickAccent.Purple,
-            keywords = listOf("bento", "toolgrid", "listitem", "expandable", "collapsible", "twopanel", "wheelpicker", "布局", "卡片", "列表行", "折叠", "双栏", "滚轮"),
+            keywords = listOf("bento", "toolgrid", "carousel", "hero", "multibrowse", "pager", "listitem", "expandable", "collapsible", "twopanel", "wheelpicker", "布局", "卡片", "轮播", "横滑", "画廊", "列表行", "折叠", "双栏", "滚轮"),
         ),
         CatalogCategoryEntry(
             category = ComponentCategory.DataAndStatus,

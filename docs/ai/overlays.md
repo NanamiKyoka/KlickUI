@@ -6,6 +6,7 @@
 | Component | Modal? | Presentation | Scrollable Content by Default? | Footer / Actions | Auto-dismiss on `onConfirm`? |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `KlickModalDialog` | Yes (`Dialog`) | Centered dialog (`maxWidth = 380.dp`) | **Yes** (`scrollableContent = true`) | `actions = KlickDialogActions()` (**non-null default!**); `footer: RowScope` overrides `actions` | **No** (caller sets `visible = false`) |
+| `KlickFullScreenDialog` | Yes (`Dialog`) | Edge-to-edge full-screen dialog with top action bar (`systemBars` + `imePadding`) | **Yes** (`scrollableContent = true` via `klickShadowSafeVerticalScroll`) | Top bar `confirmText`/`onConfirm` + optional `topBarActions` + optional sticky `footer: RowScope` | **No** (caller validates & sets `visible = false`) |
 | `KlickAlertDialog` | Yes (`Dialog`) | Destructive/confirm dialog (`Warning` + `Coral` icon, `Destructive` confirm) | **Always yes** (no toggle) | Built-in Delete/Keep (`confirmText`/`dismissText`); `footer: RowScope` overrides | **No** (caller sets `visible = false`) |
 | `KlickBottomDrawer` | Yes (`Dialog`) | Bottom modal sheet, drag-to-dismiss (`96.dp`) | **No** (`LazyColumn` safe directly) | `footer: (() -> Unit)?` (**not** `RowScope`) | N/A |
 | `KlickAdaptiveSheet` | Yes (`Dialog`) | `< 600.dp` → `BottomDrawer`; `>= 600.dp` → `ModalDialog` | **Yes** (`scrollableContent = true`) | `actions: KlickDialogActions? = null` (`footer: RowScope` overrides) | **No** |
@@ -147,12 +148,55 @@ fun PersistentSheetSample(mainContent: @Composable () -> Unit) {
 }
 ```
 
+### 5. `KlickFullScreenDialog` (Complex Form with Validation & Nested Pickers)
+```kotlin
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import com.nanami.klickui.components.controls.KlickTextField
+import com.nanami.klickui.components.overlays.KlickFullScreenDialog
+import com.nanami.klickui.theme.KlickAccent
+
+@Composable
+fun FullScreenFormSample(visible: Boolean, onDismiss: () -> Unit, onSaved: (String) -> Unit) {
+    var name by remember { mutableStateOf("") }
+    var hasError by remember { mutableStateOf(false) }
+
+    KlickFullScreenDialog(
+        visible = visible,
+        onDismissRequest = onDismiss,
+        title = "New Preset",
+        confirmText = "Save",
+        confirmAccent = KlickAccent.Mint,
+        onConfirm = {
+            if (name.isBlank()) {
+                hasError = true // stays open on validation failure
+            } else {
+                hasError = false
+                onSaved(name)
+                onDismiss()
+            }
+        },
+    ) {
+        KlickTextField(
+            value = name,
+            onValueChange = { name = it; if (hasError) hasError = false },
+            label = "Name",
+            isError = hasError,
+            supportingText = if (hasError) "Name is required" else null,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+```
+
 ---
 
 ## Do / Don't Pitfalls
 
-- **`LazyColumn` crash inside scrollable overlays**: `KlickModalDialog` (`scrollableContent = true`), `KlickAdaptiveSheet` (`scrollableContent = true`), `KlickAlertDialog` (always), `KlickTabbedDialog` (every page), and `KlickPopover` (always) wrap content in `verticalScroll`. Putting an unbounded `LazyColumn` inside throws an infinite-height constraint crash — pass `scrollableContent = false` (where supported) or bound the list with `Modifier.heightIn(max = ...)`. (`KlickBottomDrawer` and `KlickPersistentSheet` do NOT wrap in `verticalScroll`.)
-- **Manual dismiss on `onConfirm`**: Unlike control picker dialogs, `KlickModalDialog`, `KlickAlertDialog`, `KlickAdaptiveSheet`, and `KlickTabbedDialog` do **NOT** call `onDismissRequest()` when `onConfirm` is provided — always set `visible = false` inside `onConfirm`.
+- **`LazyColumn` crash inside scrollable overlays**: `KlickModalDialog` (`scrollableContent = true`), `KlickFullScreenDialog` (`scrollableContent = true`), `KlickAdaptiveSheet` (`scrollableContent = true`), `KlickAlertDialog` (always), `KlickTabbedDialog` (every page), and `KlickPopover` (always) wrap content in `verticalScroll`. Putting an unbounded `LazyColumn` inside throws an infinite-height constraint crash — pass `scrollableContent = false` (where supported) or bound the list with `Modifier.heightIn(max = ...)`. (`KlickBottomDrawer` and `KlickPersistentSheet` do NOT wrap in `verticalScroll`.)
+- **Manual dismiss on `onConfirm`**: Unlike control picker dialogs, `KlickModalDialog`, `KlickFullScreenDialog`, `KlickAlertDialog`, `KlickAdaptiveSheet`, and `KlickTabbedDialog` do **NOT** call `onDismissRequest()` when `onConfirm` is provided — always validate and set `visible = false` inside `onConfirm`.
+- **`KlickFullScreenDialog` insets & nested dialogs**: Handles `WindowInsets.systemBars` + `imePadding()` edge-to-edge (and shifts bottom inset cleanly to `footer` when provided). Because it hosts a full-screen Compose `Dialog`, secondary pickers such as `KlickDatePickerDialog`, `KlickTimePickerDialog`, `KlickColorPickerDialog`, and discard-confirmation `KlickAlertDialog` stack cleanly above it. Pass `onConfirm = null` (or blank `confirmText`) to hide the top-bar confirm button.
 - **`KlickModalDialog` default footer**: `actions` defaults to `KlickDialogActions()` (shows Cancel + Confirm buttons). Pass `actions = null` to omit the footer (whereas `KlickAdaptiveSheet` and `KlickTabbedDialog` default `actions = null`).
 - **`KlickAlertDialog` default labels**: `confirmText = null` renders localized "Delete", `dismissText = null` renders localized "Keep". Pass `dismissText = ""` to hide the dismiss button.
 - **`KlickPopupMenu` & `KlickPopover` anchoring**: Both use Compose `Popup` positioned relative to their parent layout — placing them outside the anchor's `Box` mispositions them at the screen edge.
@@ -234,6 +278,36 @@ fun KlickBottomDrawer(
     closeDescription: String? = null,
     dismissOnClickOutside: Boolean = true,
     footer: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+)
+```
+
+### `KlickFullScreenDialog.kt`
+```kotlin
+@Composable
+fun KlickFullScreenDialog(
+    visible: Boolean,
+    onDismissRequest: () -> Unit,
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    confirmText: String? = null,
+    onConfirm: (() -> Unit)? = null,
+    confirmEnabled: Boolean = true,
+    confirmLoading: Boolean = false,
+    confirmAccent: KlickAccent = KlickAccent.Primary,
+    confirmVariant: KlickButtonVariant = KlickButtonVariant.Primary,
+    closeIcon: ImageVector = KlickIcons.Close,
+    closeContentDescription: String? = null,
+    closeEnabled: Boolean = true,
+    dismissOnBackPress: Boolean = true,
+    scrollableContent: Boolean = true,
+    containerColor: Color = KlickTheme.colors.canvas,
+    headerContainerColor: Color = KlickTheme.colors.surfaceElevated,
+    windowInsets: WindowInsets = WindowInsets.systemBars,
+    contentPadding: PaddingValues = PaddingValues(KlickTheme.spacing.pageMargin),
+    topBarActions: (@Composable RowScope.() -> Unit)? = null,
+    footer: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 )
 ```

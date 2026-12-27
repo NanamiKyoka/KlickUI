@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -12,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,9 +23,12 @@ import com.nanami.klickui.components.controls.KlickButtonVariant
 import com.nanami.klickui.components.controls.KlickSegmentedControl
 import com.nanami.klickui.components.controls.KlickSwitch
 import com.nanami.klickui.components.controls.KlickWheelPicker
+import com.nanami.klickui.components.display.KlickCarousel
+import com.nanami.klickui.components.display.KlickCarouselStyle
 import com.nanami.klickui.components.display.KlickIconBadge
 import com.nanami.klickui.components.display.KlickStatusBadge
 import com.nanami.klickui.components.display.KlickToolGridCard
+import com.nanami.klickui.components.display.rememberKlickCarouselState
 import com.nanami.klickui.components.foundation.KlickBentoCard
 import com.nanami.klickui.components.foundation.KlickIcon
 import com.nanami.klickui.components.foundation.KlickSurface
@@ -37,6 +42,8 @@ import com.nanami.klickui.components.overlays.KlickToastTone
 import com.nanami.klickui.icons.KlickIcons
 import com.nanami.klickui.theme.KlickAccent
 import com.nanami.klickui.theme.KlickTheme
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 @Composable
 fun LayoutAndCardsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
@@ -49,8 +56,21 @@ fun LayoutAndCardsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     var twoPanelMode by remember { mutableStateOf("自动") }
     var wheelFormatIndex by remember { mutableIntStateOf(1) }
     var wheelMinutes by remember { mutableIntStateOf(20) }
+    var carouselStyle by remember { mutableStateOf(KlickCarouselStyle.Hero) }
+    var carouselWideRatio by remember { mutableStateOf(true) }
+    val carouselState = rememberKlickCarouselState()
+    val scope = rememberCoroutineScope()
 
     val wheelFormats = remember { listOf("PNG", "WebP", "AVIF", "JPEG") }
+    val carouselCards = remember {
+        listOf(
+            Triple("电光黄主题引擎", "实时生成高对比度亮暗与 AMOLED 令牌", KlickAccent.Yellow to KlickIcons.Palette),
+            Triple("机械硬阴影容器", "底部与尾部自动预留 shadowOffset 安全区", KlickAccent.Mint to KlickIcons.Layers),
+            Triple("吸附横滑浏览", "基于 LazyRow + rememberSnapFlingBehavior", KlickAccent.Blue to KlickIcons.Widgets),
+            Triple("高速批处理管线", "多图压缩与无损导出状态一眼掌握", KlickAccent.Coral to KlickIcons.Compress),
+            Triple("克制机械动效", "零过冲弹簧，固定曲线即时到位", KlickAccent.ElectricPurple to KlickIcons.Bolt),
+        )
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(title = "KlickBentoCard · KlickToolGridCard") {
@@ -102,6 +122,104 @@ fun LayoutAndCardsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                     onClick = {},
                     modifier = Modifier.weight(1f),
                 )
+            }
+        }
+
+        DemoSection(title = "KlickCarousel 轮播横滑容器（Hero / Multi-browse）") {
+            KlickSegmentedControl(
+                options = listOf(
+                    KlickCarouselStyle.Hero,
+                    KlickCarouselStyle.MultiBrowse,
+                    KlickCarouselStyle.Uncontained,
+                ),
+                selectedOption = carouselStyle,
+                onOptionSelected = { carouselStyle = it },
+                optionLabel = { style ->
+                    when (style) {
+                        KlickCarouselStyle.Hero -> "Hero"
+                        KlickCarouselStyle.MultiBrowse -> "Multi-browse"
+                        KlickCarouselStyle.Uncontained -> "Uncontained"
+                    }
+                },
+                accent = KlickAccent.Yellow,
+            )
+            KlickCarousel(
+                items = carouselCards,
+                state = carouselState,
+                style = carouselStyle,
+                key = { index, _ -> index },
+                itemAspectRatio = if (carouselWideRatio) 16f / 10f else 4f / 3f,
+                contentPadding = PaddingValues(horizontal = 0.dp),
+                indicatorAccent = KlickAccent.Yellow,
+            ) { (title, subtitle, visual), info ->
+                val (accent, icon) = visual
+                val bg = accent.resolve(KlickTheme.colors)
+                val fg = KlickTheme.colors.contentColorFor(bg)
+                val border = KlickTheme.colors.borderColorFor(bg)
+                KlickSurface(
+                    modifier = Modifier.fillMaxSize(),
+                    shape = KlickTheme.shapes.large,
+                    backgroundColor = bg,
+                    contentColor = fg,
+                    borderColor = border,
+                    onClick = { onShowToast("点击轮播卡片 #${info.index + 1}：$title", KlickToastTone.Default) },
+                    contentPadding = PaddingValues(spacing.gutterLg),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            KlickIcon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = fg,
+                                modifier = Modifier.size(22.dp),
+                            )
+                            KlickStatusBadge(
+                                text = "焦点 ${(info.focalProgress * 100).roundToInt()}%",
+                                backgroundColor = KlickTheme.colors.surface,
+                            )
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterXs)) {
+                            KlickText(text = title, style = KlickTextStyle.HeadlineMedium, color = fg)
+                            KlickText(text = subtitle, style = KlickTextStyle.BodyMedium, color = fg)
+                        }
+                    }
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                KlickText(
+                    text = "当前第 ${carouselState.currentIndex + 1} / ${carouselCards.size} 张",
+                    style = KlickTextStyle.LabelMedium,
+                    muted = true,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
+                    KlickButton(
+                        text = if (carouselWideRatio) "比例 16:10" else "比例 4:3",
+                        variant = KlickButtonVariant.Surface,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        onClick = { carouselWideRatio = !carouselWideRatio },
+                    )
+                    KlickButton(
+                        text = "下一张",
+                        variant = KlickButtonVariant.Accent,
+                        accent = KlickAccent.Mint,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        onClick = {
+                            val next = (carouselState.currentIndex + 1) % carouselCards.size
+                            scope.launch { carouselState.animateScrollToItem(next) }
+                        },
+                    )
+                }
             }
         }
 

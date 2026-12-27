@@ -1,5 +1,7 @@
 package com.nanami.klickui.sample.demos
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,8 +13,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -21,14 +25,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.nanami.klickui.components.controls.KlickButton
 import com.nanami.klickui.components.controls.KlickButtonVariant
 import com.nanami.klickui.components.controls.KlickChip
+import com.nanami.klickui.components.controls.KlickColorPickerDialog
+import com.nanami.klickui.components.controls.KlickDate
+import com.nanami.klickui.components.controls.KlickDatePickerDialog
 import com.nanami.klickui.components.controls.KlickDropdown
 import com.nanami.klickui.components.controls.KlickIconButton
 import com.nanami.klickui.components.controls.KlickSwitch
 import com.nanami.klickui.components.controls.KlickTextField
+import com.nanami.klickui.components.controls.formatKlickHexColor
 import com.nanami.klickui.components.display.KlickStatusBadge
 import com.nanami.klickui.components.foundation.KlickSurface
 import com.nanami.klickui.components.foundation.KlickText
@@ -39,6 +48,7 @@ import com.nanami.klickui.components.overlays.KlickAdaptiveSheetPresentation
 import com.nanami.klickui.components.overlays.KlickAlertDialog
 import com.nanami.klickui.components.overlays.KlickBottomDrawer
 import com.nanami.klickui.components.overlays.KlickDialogActions
+import com.nanami.klickui.components.overlays.KlickFullScreenDialog
 import com.nanami.klickui.components.overlays.KlickModalDialog
 import com.nanami.klickui.components.overlays.KlickPersistentSheet
 import com.nanami.klickui.components.overlays.KlickPopover
@@ -76,6 +86,16 @@ fun OverlaysAndDialogsDemo(
     var showAlert by remember { mutableStateOf(false) }
     var showDrawer by remember { mutableStateOf(false) }
     var drawerInput by remember { mutableStateOf("output_v2") }
+    var showFullScreenForm by remember { mutableStateOf(false) }
+    var showFullScreenLazyList by remember { mutableStateOf(false) }
+    var fullScreenTaskTitle by remember { mutableStateOf("KlickUI 组件发布清单") }
+    var fullScreenTaskNote by remember { mutableStateOf("验证全屏表单、软键盘顶起与二次弹取色/日期弹窗。") }
+    var fullScreenTitleError by remember { mutableStateOf(false) }
+    var fullScreenDueDate by remember { mutableStateOf(KlickDate.today()) }
+    var fullScreenTagColor by remember { mutableStateOf(Color(0xFF2EC4B6)) }
+    var fullScreenPriority by remember { mutableStateOf(true) }
+    var showNestedDatePicker by remember { mutableStateOf(false) }
+    var showNestedColorPicker by remember { mutableStateOf(false) }
 
     var showAdaptiveSheet by remember { mutableStateOf(false) }
     var adaptiveOverride by remember { mutableStateOf<KlickAdaptiveSheetPresentation?>(null) }
@@ -117,6 +137,20 @@ fun OverlaysAndDialogsDemo(
                     text = "底部抽屉",
                     variant = KlickButtonVariant.Surface,
                     onClick = { showDrawer = true },
+                )
+                KlickButton(
+                    text = "全屏表单弹窗",
+                    variant = KlickButtonVariant.Accent,
+                    accent = KlickAccent.Yellow,
+                    onClick = {
+                        fullScreenTitleError = false
+                        showFullScreenForm = true
+                    },
+                )
+                KlickButton(
+                    text = "全屏列表 (LazyColumn)",
+                    variant = KlickButtonVariant.Surface,
+                    onClick = { showFullScreenLazyList = true },
                 )
             }
         }
@@ -709,6 +743,197 @@ fun OverlaysAndDialogsDemo(
                     variant = KlickButtonVariant.Surface,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = { filterStatus = "全部" },
+                )
+            }
+        }
+    }
+
+    KlickFullScreenDialog(
+        visible = showFullScreenForm,
+        onDismissRequest = { showFullScreenForm = false },
+        title = "编辑发布任务",
+        subtitle = "手动关闭契约 · 支持输入法与二次日期/取色弹窗",
+        confirmText = "保存",
+        confirmVariant = KlickButtonVariant.Accent,
+        confirmAccent = KlickAccent.Mint,
+        onConfirm = {
+            if (fullScreenTaskTitle.isBlank()) {
+                fullScreenTitleError = true
+            } else {
+                fullScreenTitleError = false
+                showFullScreenForm = false
+                onShowToast(
+                    "已保存：$fullScreenTaskTitle（截止 ${fullScreenDueDate.formatIso()}）",
+                    KlickToastTone.Success,
+                )
+            }
+        },
+        footer = {
+            KlickButton(
+                text = "清空标题测试校验",
+                variant = KlickButtonVariant.Surface,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                onClick = {
+                    fullScreenTaskTitle = ""
+                    fullScreenTitleError = false
+                },
+            )
+            KlickButton(
+                text = "恢复示例",
+                variant = KlickButtonVariant.Surface,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                onClick = {
+                    fullScreenTaskTitle = "KlickUI 组件发布清单"
+                    fullScreenTitleError = false
+                },
+            )
+        },
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+        ) {
+            KlickTextField(
+                value = fullScreenTaskTitle,
+                onValueChange = {
+                    fullScreenTaskTitle = it
+                    if (fullScreenTitleError && it.isNotBlank()) {
+                        fullScreenTitleError = false
+                    }
+                },
+                label = "任务名称（必填）",
+                placeholder = "留空后点击右上角保存可验证停留校验",
+                isError = fullScreenTitleError,
+                supportingText = if (fullScreenTitleError) "任务名称不能为空，保存后不会误关闭弹窗" else "输入完整标题后点击右上角保存",
+                modifier = Modifier.fillMaxWidth(),
+            )
+            KlickTextField(
+                value = fullScreenTaskNote,
+                onValueChange = { fullScreenTaskNote = it },
+                label = "详细说明",
+                singleLine = false,
+                maxLines = 4,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterMd),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            KlickText(text = "截止日期", style = KlickTextStyle.LabelLarge)
+                            KlickText(
+                                text = fullScreenDueDate.formatIso(),
+                                style = KlickTextStyle.LabelSmall,
+                                muted = true,
+                            )
+                        }
+                        KlickButton(
+                            text = "选择日期",
+                            variant = KlickButtonVariant.Surface,
+                            leadingIcon = KlickIcons.Timer,
+                            onClick = { showNestedDatePicker = true },
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .background(fullScreenTagColor, CircleShape)
+                                    .border(
+                                        width = KlickTheme.elevation.borderWidth,
+                                        color = KlickTheme.colors.outline,
+                                        shape = CircleShape,
+                                    ),
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                KlickText(text = "标签强调色", style = KlickTextStyle.LabelLarge)
+                                KlickText(
+                                    text = formatKlickHexColor(fullScreenTagColor),
+                                    style = KlickTextStyle.LabelSmall,
+                                    muted = true,
+                                )
+                            }
+                        }
+                        KlickButton(
+                            text = "打开取色器",
+                            variant = KlickButtonVariant.Surface,
+                            leadingIcon = KlickIcons.Palette,
+                            onClick = { showNestedColorPicker = true },
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        KlickText(text = "高优先级提醒", style = KlickTextStyle.LabelLarge)
+                        KlickSwitch(
+                            checked = fullScreenPriority,
+                            onCheckedChange = { fullScreenPriority = it },
+                            checkedAccent = KlickAccent.Mint,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    KlickDatePickerDialog(
+        visible = showNestedDatePicker,
+        onDismissRequest = { showNestedDatePicker = false },
+        initialSelectedDate = fullScreenDueDate,
+        accent = KlickAccent.Yellow,
+        onConfirm = { chosen -> fullScreenDueDate = chosen },
+    )
+
+    KlickColorPickerDialog(
+        visible = showNestedColorPicker,
+        onDismissRequest = { showNestedColorPicker = false },
+        initialColor = fullScreenTagColor,
+        showAlpha = false,
+        accent = KlickAccent.Mint,
+        onConfirm = { chosen -> fullScreenTagColor = chosen },
+    )
+
+    KlickFullScreenDialog(
+        visible = showFullScreenLazyList,
+        onDismissRequest = { showFullScreenLazyList = false },
+        title = "全屏 LazyColumn 容器",
+        subtitle = "scrollableContent = false · 避免嵌套滚动崩溃",
+        confirmText = "完成",
+        onConfirm = { showFullScreenLazyList = false },
+        scrollableContent = false,
+        contentPadding = PaddingValues(0.dp),
+    ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = spacing.pageMargin,
+                top = spacing.gutterMd,
+                end = spacing.pageMargin + KlickTheme.elevation.shadowOffset,
+                bottom = spacing.gutterMd + KlickTheme.elevation.shadowOffset,
+            ),
+            verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+        ) {
+            items((1..18).toList()) { idx ->
+                KlickListItem(
+                    headline = "批次配置项 #$idx",
+                    supportingText = "关闭 scrollableContent 后可安全承载长列表",
+                    onClick = { onShowToast("选中配置项 #$idx", KlickToastTone.Default) },
                 )
             }
         }

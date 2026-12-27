@@ -1,13 +1,18 @@
 package com.nanami.klickui.sample.demos
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,7 +24,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nanami.klickui.components.controls.KlickButton
+import com.nanami.klickui.components.controls.KlickButtonGroup
+import com.nanami.klickui.components.controls.KlickButtonGroupItem
+import com.nanami.klickui.components.controls.KlickButtonGroupStyle
 import com.nanami.klickui.components.controls.KlickButtonVariant
+import com.nanami.klickui.components.controls.KlickFabMenu
+import com.nanami.klickui.components.controls.KlickFabMenuItem
 import com.nanami.klickui.components.controls.KlickFloatingActionButton
 import com.nanami.klickui.components.controls.KlickIconButton
 import com.nanami.klickui.components.controls.KlickSplitButton
@@ -48,6 +58,13 @@ fun BasicsAndButtonsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
     var splitPrimaryEnabled by remember { mutableStateOf(true) }
     var splitMenuEnabled by remember { mutableStateOf(true) }
     var customMenuOpen by remember { mutableStateOf(false) }
+    var groupShowGrid by remember { mutableStateOf(true) }
+    var groupShowRuler by remember { mutableStateOf(false) }
+    var groupPreviewEnabled by remember { mutableStateOf(true) }
+    var groupCompactWidth by remember { mutableStateOf(false) }
+    var fabMenuExpanded by remember { mutableStateOf(false) }
+    var fabMenuUseCustomClose by remember { mutableStateOf(false) }
+    var fabMenuShowLabel by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
         DemoSection(title = "KlickSurface 基础材质与形状") {
@@ -299,6 +316,107 @@ fun BasicsAndButtonsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
             }
         }
 
+        DemoSection(title = "KlickButtonGroup 通用按钮组（Standard / Connected / 溢出）") {
+            val groupItems = remember(groupShowGrid, groupShowRuler, groupPreviewEnabled) {
+                listOf(
+                    KlickButtonGroupItem.Toggle(
+                        label = "网格",
+                        icon = KlickIcons.GridView,
+                        checked = groupShowGrid,
+                        onCheckedChange = {
+                            groupShowGrid = it
+                            onShowToast(if (it) "开启参考网格" else "关闭参考网格", KlickToastTone.Default)
+                        },
+                    ),
+                    KlickButtonGroupItem.Toggle(
+                        label = "标尺",
+                        checked = groupShowRuler,
+                        accent = KlickAccent.Mint,
+                        onCheckedChange = {
+                            groupShowRuler = it
+                            onShowToast(if (it) "开启标尺" else "关闭标尺", KlickToastTone.Default)
+                        },
+                    ),
+                    KlickButtonGroupItem.Toggle(
+                        label = "预览",
+                        icon = KlickIcons.VisibilityOff,
+                        checkedIcon = KlickIcons.Visibility,
+                        checked = groupPreviewEnabled,
+                        accent = KlickAccent.Blue,
+                        onCheckedChange = {
+                            groupPreviewEnabled = it
+                            onShowToast(if (it) "显示实时预览" else "隐藏实时预览", KlickToastTone.Default)
+                        },
+                    ),
+                    KlickButtonGroupItem.Action(
+                        label = "导出",
+                        icon = KlickIcons.Download,
+                        highlighted = true,
+                        accent = KlickAccent.Yellow,
+                        onClick = { onShowToast("执行按钮组动作：导出", KlickToastTone.Success) },
+                    ),
+                    KlickButtonGroupItem.Action(
+                        label = "分享",
+                        icon = KlickIcons.Share,
+                        onClick = { onShowToast("执行按钮组动作：分享", KlickToastTone.Default) },
+                    ),
+                    KlickButtonGroupItem.Action(
+                        label = "重置",
+                        icon = KlickIcons.Delete,
+                        destructive = true,
+                        onClick = {
+                            groupShowGrid = true
+                            groupShowRuler = false
+                            groupPreviewEnabled = true
+                            onShowToast("已重置按钮组开关", KlickToastTone.Warning)
+                        },
+                    ),
+                )
+            }
+            val groupWidthModifier = if (groupCompactWidth) Modifier.width(220.dp) else Modifier.fillMaxWidth()
+
+            KlickSurface(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(spacing.gutterLg),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterMd)) {
+                    KlickText(
+                        text = "Standard 模式（独立间距 + 选中胶囊变形 + 宽度不足自动溢出）",
+                        style = KlickTextStyle.LabelSmall,
+                        muted = true,
+                    )
+                    KlickButtonGroup(
+                        items = groupItems,
+                        style = KlickButtonGroupStyle.Standard,
+                        accent = KlickAccent.Yellow,
+                        modifier = groupWidthModifier,
+                    )
+                    KlickText(
+                        text = "Connected 模式（共享外边框与垂直分割线 + 外侧圆角 + 溢出菜单）",
+                        style = KlickTextStyle.LabelSmall,
+                        muted = true,
+                    )
+                    KlickButtonGroup(
+                        items = groupItems,
+                        style = KlickButtonGroupStyle.Connected,
+                        accent = KlickAccent.Mint,
+                        modifier = groupWidthModifier,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                        verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                    ) {
+                        KlickButton(
+                            text = if (groupCompactWidth) "恢复全宽排布" else "模拟窄容器 (220dp 溢出)",
+                            variant = KlickButtonVariant.Surface,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            onClick = { groupCompactWidth = !groupCompactWidth },
+                        )
+                    }
+                }
+            }
+        }
+
         DemoSection(title = "KlickIconButton · KlickSwapButton · FAB") {
             KlickSurface(
                 modifier = Modifier.fillMaxWidth(),
@@ -350,6 +468,87 @@ fun BasicsAndButtonsDemo(onShowToast: (String, KlickToastTone) -> Unit) {
                         variant = KlickButtonVariant.Surface,
                         onClick = { fabExpanded = !fabExpanded },
                     )
+                }
+            }
+        }
+
+        DemoSection(title = "KlickFabMenu 悬浮按钮展开菜单（Speed Dial）") {
+            val fabMenuItems = remember {
+                listOf(
+                    KlickFabMenuItem(
+                        label = "导入素材",
+                        icon = KlickIcons.UploadFile,
+                        accent = KlickAccent.Blue,
+                        onClick = { onShowToast("触发 Speed Dial：导入素材", KlickToastTone.Default) },
+                    ),
+                    KlickFabMenuItem(
+                        label = "扫码识别",
+                        icon = KlickIcons.QrCodeScanner,
+                        accent = KlickAccent.Mint,
+                        onClick = { onShowToast("触发 Speed Dial：扫码识别", KlickToastTone.Success) },
+                    ),
+                    KlickFabMenuItem(
+                        label = "新建预设",
+                        icon = KlickIcons.Edit,
+                        onClick = { onShowToast("触发 Speed Dial：新建预设", KlickToastTone.Warning) },
+                    ),
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.gutterSm)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                    verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                ) {
+                    KlickButton(
+                        text = if (fabMenuExpanded) "收起菜单" else "展开菜单",
+                        variant = KlickButtonVariant.Primary,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        onClick = { fabMenuExpanded = !fabMenuExpanded },
+                    )
+                    KlickButton(
+                        text = if (fabMenuUseCustomClose) "主图标：Edit ↔ Close" else "主图标：Add 旋转 45°",
+                        variant = KlickButtonVariant.Surface,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        onClick = { fabMenuUseCustomClose = !fabMenuUseCustomClose },
+                    )
+                    KlickButton(
+                        text = if (fabMenuShowLabel) "隐藏 FAB 文本" else "显示 FAB 文本",
+                        variant = KlickButtonVariant.Surface,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        onClick = { fabMenuShowLabel = !fabMenuShowLabel },
+                    )
+                }
+                KlickSurface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(340.dp),
+                    shape = shapes.large,
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(spacing.gutterLg),
+                            verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
+                        ) {
+                            KlickText(text = "Speed Dial 预览舞台", style = KlickTextStyle.TitleMedium)
+                            KlickText(
+                                text = "点击右下角主 FAB 压暗背景遮罩并按顺序以机械错峰动效展开操作项；支持遮罩点击与返回键关闭。",
+                                style = KlickTextStyle.BodyMedium,
+                                muted = true,
+                            )
+                        }
+                        KlickFabMenu(
+                            expanded = fabMenuExpanded,
+                            onExpandedChange = { fabMenuExpanded = it },
+                            items = fabMenuItems,
+                            fabIcon = if (fabMenuUseCustomClose) KlickIcons.Edit else KlickIcons.Add,
+                            closeIcon = if (fabMenuUseCustomClose) KlickIcons.Close else null,
+                            fabText = if (fabMenuShowLabel) "快捷新建" else null,
+                            fabAccent = KlickAccent.Yellow,
+                        )
+                    }
                 }
             }
         }
